@@ -6,6 +6,8 @@ This wrapper is part of the training recipe and must match across data controls.
 from __future__ import annotations
 
 import argparse
+import functools
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -56,6 +58,44 @@ def install_local_audio_loader(data_module, dataset_dir):
     data_module.load_dataset = load
 
 
+def install_codec_training_compat(codec, num_codebooks):
+    """Adapt codec kwargs/shapes to the pinned trainer's EnCodec-style interface.
+
+    Native Transformers DAC accepts n_quantizers and returns [batch, books, time].
+    The trainer expects [frames, batch, books, time]. Tensor values and the codec
+    weights are unchanged; the extra frame dimension is just a view.
+    """
+    original = codec.encode
+    parameters = inspect.signature(original).parameters
+
+    @functools.wraps(original)
+    def encode(*args, **kwargs):
+        if "bandwidth" not in parameters and "bandwidth" in kwargs:
+            if kwargs.pop("bandwidth") is not None:
+                raise ValueError("This codec does not support bandwidth; configure bandwidth=null")
+        # DAC has no mask input. Microbatch 1 needs no cross-example padding mask.
+        for name in ("padding_mask", "attention_mask"):
+            if name not in parameters:
+                kwargs.pop(name, None)
+        for name in ("n_quantizers", "num_quantizers", "num_codebooks"):
+            if name in parameters:
+                if name in kwargs and kwargs[name] != num_codebooks:
+                    raise ValueError("Codec quantizer count differs from the decoder")
+                kwargs[name] = num_codebooks
+                break
+        if "return_dict" in parameters:
+            kwargs["return_dict"] = True
+        output = original(*args, **kwargs)
+        codes = output["audio_codes"]
+        if codes.ndim == 3:
+            codes = codes.unsqueeze(0)
+        if codes.ndim != 4 or codes.shape[0] != 1 or codes.shape[2] != num_codebooks:
+            raise ValueError(f"Unexpected codec codes shape {codes.shape}; expected one frame and {num_codebooks} codebooks")
+        return {**output, "audio_codes": codes}
+
+    codec.encode = encode
+
+
 def select_trainable_parts(model, last_layers):
     layers = model.decoder.model.decoder.layers
     if not 1 <= last_layers <= len(layers):
@@ -78,7 +118,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-dir", required=True)
     parser.add_argument("--config", required=True)
-    parser.add_argument("--train-last-layers", type=int, default=2)
+    parser.add_argument("--train-last-layers", type=int, default=1)
     args = parser.parse_args()
     sys.path.insert(0, str(Path(args.source_dir).resolve()))
     import torch
@@ -101,6 +141,7 @@ def main():
 
     def load_selected(cls, *load_args, **load_kwargs):
         model = original_load(cls, *load_args, **load_kwargs)
+        install_codec_training_compat(model.audio_encoder, model.decoder.config.num_codebooks)
         recipe = select_trainable_parts(model, args.train_last_layers)
         if not recipe["trainable_parameters"]:
             raise RuntimeError("No trainable parameters selected")

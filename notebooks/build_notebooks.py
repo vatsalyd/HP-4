@@ -112,21 +112,22 @@ save("02_Indic_Parler_Training_and_Dev_Scores.ipynb", [
 
     **Optional later workflow: not needed for the current data-only task.** First run `bash notebooks/setup_server.sh train` on the remote GPU server. This notebook uses `rime_training_cli.py`, separately from the baseline-data CLI. All pairs in the complete baseline manifest are training data. Separate unseen text is used for development listening.
 
-    Backbone: `ai4bharat/indic-parler-tts-pretrained`. To reduce optimizer/gradient memory, only the last two decoder layers, final decoder normalization and audio-output heads train. Other weights are frozen. Batch size is 1, accumulation 8, attention uses SDPA and checkpointing is non-reentrant. This is partial fine-tuning, not full-model tuning or LoRA. It is intended for your 12 GB card; GPU execution remains to be verified there.
+    Backbone: `ai4bharat/indic-parler-tts-pretrained`. To reduce optimizer/gradient memory, only the last decoder layer, final decoder normalization and audio-output heads train. Other weights are frozen. Batch size is 1, accumulation 8, attention uses SDPA and checkpointing is non-reentrant. This is partial fine-tuning, not full-model tuning or LoRA. Run the real GPU smoke test first; local contract tests do not establish GPU fit.
 
     **Output:** a baseline-data TTS checkpoint and native development samples. The complete formal voice-gain comparison additionally uses the identical Part 2 enrollment/voice-conversion backend and matched later training. These scripts do not implement Seed-VC or the official enrolled-speaker CMOS evaluation.
     '''),
     setup,
     code('''
 MANIFEST = PROJECT/"artifacts/part1_maithili_full/baseline_pipeline_manifest.csv"
-RUN_DIR = PROJECT/"artifacts/baseline_tts_3060_v1"
+RUN_DIR = PROJECT/"artifacts/baseline_tts_3060_minimal_v4"
+SMOKE_DIR = PROJECT/"artifacts/baseline_tts_smoke_v4"
 EPOCHS = 1
 MAX_STEPS = None  # Optional explicit early-budget override. Recorded honestly if set.
 assert MANIFEST.is_file(), "Build the baseline CSV first, or set the correct manifest path."
 RUN_DIR.mkdir(parents=True, exist_ok=True)
 command = [sys.executable, str(NB_DIR/"rime_training_cli.py"), "train-baseline",
            "--manifest", str(MANIFEST), "--run-dir", str(RUN_DIR),
-           "--epochs", str(EPOCHS), "--train-last-layers", "2"]
+           "--epochs", str(EPOCHS), "--train-last-layers", "1"]
 if MAX_STEPS is not None:
     command += ["--max-steps", str(MAX_STEPS)]
 '''),
@@ -137,8 +138,16 @@ if MAX_STEPS is not None:
 
     In full-baseline mode, the small validation split is a subset of training used only as a **training-loss monitor** because upstream preprocessing expects that split. It is **not held-out performance**. Development listening below uses separately supplied unseen text.
 
-    Start a new run directory if you change data, seeds, steps or trainable layers. Re-run an unchanged command to resume official checkpoints. No eligible clip is silently discarded or shortened to fit GPU memory.
+    Start a new run directory if you change data, seeds, steps or trainable layers. The upstream optimizer resume can reshuffle data: record interruptions and do not assume uninterrupted sample-order equivalence. No eligible clip is silently discarded or shortened to fit GPU memory.
     '''),
+    code('''
+if not (SMOKE_DIR/"smoke_completed.json").exists():
+    run_logged([sys.executable, str(NB_DIR/"rime_training_cli.py"), "smoke-test",
+                "--manifest", str(MANIFEST), "--run-dir", str(SMOKE_DIR), "--train-last-layers", "1"],
+               SMOKE_DIR/"driver.log", cwd=PROJECT)
+assert (SMOKE_DIR/"smoke_completed.json").is_file(), "Pass the GPU smoke test before full training."
+print("Smoke output is diagnostic only, not a baseline score.")
+'''),
     code('''
 run_logged(command, RUN_DIR/"driver.log", cwd=PROJECT)
 print(json.dumps(json.loads((RUN_DIR/"training_completed.json").read_text()), indent=2))
@@ -148,13 +157,13 @@ print("Exact trainable parameters:", RUN_DIR/"trainable_parameters.json")
     md('''
     ## Supply independent development text
 
-    Create a template and fill all eight `text` cells with native-checked Maithili sentences, not exact training text. Use native words in Devanagari and English words in Latin. **Do not use your 100 contributed official held-out sentences.** This is a development text file, not new training speech.
+    Create a template and fill all five `text` cells with native-checked Maithili sentences, not exact training text. Use native words in Devanagari and English words in Latin. **Do not use your 100 contributed official held-out sentences.** This is a preliminary development text file, not new training speech.
     '''),
     code('''
 DEV_SENTENCES = PROJECT/"artifacts/dev_sentences.csv"
 if not DEV_SENTENCES.exists():
     subprocess.check_call([sys.executable, str(NB_DIR/"rime_training_cli.py"), "dev-text-template",
-                           "--output", str(DEV_SENTENCES), "--count", "8"])
+                           "--output", str(DEV_SENTENCES), "--count", "5"])
 print("Fill the text cells in:", DEV_SENTENCES)
 '''),
     code('''

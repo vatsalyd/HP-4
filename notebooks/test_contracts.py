@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import inspect
 import json
 import shutil
 import sys
@@ -15,11 +16,13 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rime_dev import (
     MANIFEST_COLUMNS, build_manifest, clean_baseline_transcript, create_pair_review,
-    prepare_audiofolder, load_training_audiofolder, read_csv, score_pair_review, sha256_file, write_csv, write_baseline_dev_report,
+    prepare_audiofolder, load_training_audiofolder, make_training_config, read_csv, score_pair_review, sha256_file, write_csv, write_baseline_dev_report,
+    prepare_generation_resume, save_generation_progress, create_tts_review, score_tts_review, write_json,
 )
 from rime_cli import parser
-from rime_training_cli import parser as training_parser, download_snapshot, check_training_data
-from train_12gb import select_trainable_parts, install_dataset_metadata_compat, install_local_audio_loader
+from rime_training_cli import parser as training_parser, download_snapshot, check_training_data, smoke_test, evaluation_dir
+from synthesize_dev import parser as synthesis_parser
+from train_12gb import select_trainable_parts, install_dataset_metadata_compat, install_local_audio_loader, install_codec_training_compat
 from vaani_source import (
     download_shard, iter_source_records, read_local_shard,
     retry_network_call, validate_shard_list, SOURCE_COLUMNS,
@@ -202,7 +205,7 @@ class Contracts(unittest.TestCase):
         self.assertEqual(build.review_pairs, 50)
         self.assertEqual(build.reviewers, 1)
         train = training_parser().parse_args(["train-baseline", "--manifest", "a.csv", "--run-dir", "run"])
-        self.assertEqual(train.train_last_layers, 2)
+        self.assertEqual(train.train_last_layers, 1)
         self.assertIsNone(train.max_steps)
         self.assertEqual(train.epochs, 1)
 
@@ -232,6 +235,190 @@ class Contracts(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module
+
+    def native_dac_stub(self, books=9):
+        class Tensor:
+            def __init__(self, shape): self.shape = tuple(shape)
+            @property
+            def ndim(self): return len(self.shape)
+            def unsqueeze(self, dim):
+                shape = list(self.shape)
+                shape.insert(dim, 1)
+                return Tensor(shape)
+            def squeeze(self, dim):
+                return Tensor(self.shape[:dim] + self.shape[dim+1:]) if self.shape[dim] == 1 else self
+            def transpose(self, a, b):
+                shape = list(self.shape)
+                shape[a], shape[b] = shape[b], shape[a]
+                return Tensor(shape)
+        class Codec:
+            last_quantizers = None
+            def to(self, device): return self
+            def eval(self): return self
+            def forward(self, input_values, n_quantizers=None, return_dict=None): pass
+            def encode(self, input_values, n_quantizers=None, return_dict=None):
+                self.last_quantizers = n_quantizers
+                return dict(audio_codes=Tensor((1, books, 37)))
+        return Codec()
+
+    def test_exact_pinned_encoder_step_with_native_dac(self):
+        fixture = Path(__file__).parent / "test_fixtures" / "parler_codec_step.py"
+        spec = importlib.util.spec_from_file_location("pinned_parler_codec_step", fixture)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        codec = self.native_dac_stub()
+        module.audio_decoder = codec
+        module.encoder_signature = inspect.signature(codec.forward).parameters
+        module.num_codebooks = 9
+        module.padding = "longest"
+        module.torch = types.SimpleNamespace(no_grad=contextlib.nullcontext, ones_like=lambda value: 1.)
+        def batch():
+            return dict(input_values=types.SimpleNamespace(device="cpu"),
+                        len_audio=types.SimpleNamespace(max=lambda: 44100))
+        module.bandwidth = 6
+        with self.assertRaises(TypeError):
+            module.apply_audio_decoder(batch())
+        module.bandwidth = None
+        with self.assertRaises(IndexError):
+            module.apply_audio_decoder(batch())  # The second failure: missing frame dimension.
+        install_codec_training_compat(codec, 9)
+        result = module.apply_audio_decoder(batch())
+        self.assertEqual(result["labels"].shape, (1, 37, 9))
+        self.assertEqual(codec.last_quantizers, 9)
+
+    def test_codec_adapter_handles_masks_and_rejects_wrong_books_or_bandwidth(self):
+        codec = self.native_dac_stub()
+        install_codec_training_compat(codec, 9)
+        result = codec.encode(input_values="waveform", padding_mask="mask", attention_mask="mask", bandwidth=None)
+        self.assertEqual(result["audio_codes"].shape, (1, 1, 9, 37))
+        with self.assertRaises(ValueError):
+            codec.encode(input_values="waveform", bandwidth=6)
+        with self.assertRaises(ValueError):
+            codec.encode(input_values="waveform", n_quantizers=8)
+        wrong = self.native_dac_stub(books=8)
+        install_codec_training_compat(wrong, 9)
+        with self.assertRaises(ValueError):
+            wrong.encode(input_values="waveform")
+
+    def test_config_disables_encodec_bandwidth_and_generation_metrics(self):
+        config = make_training_config(self.root, self.root, self.root, self.root,
+                                      dict(max_duration_seconds=10))
+        self.assertIsNone(config["bandwidth"])
+        self.assertFalse(config["predict_with_generate"])
+        self.assertEqual(config["per_device_train_batch_size"], 1)
+
+    def test_smoke_population_is_small_but_keeps_duration_and_text_extremes(self):
+        source = [dict(audio={"bytes": wav_bytes(i+1)}, transcript="word "*(i+1), speakerID="a")
+                  for i in range(10)]
+        with mock.patch.dict(sys.modules, {"soundfile": types.SimpleNamespace(info=wav_info)}):
+            manifest, _, = build_manifest(source, self.root / "source", expected_source_rows=10)
+        with mock.patch.object(Path, "symlink_to", lambda link, target: shutil.copyfile(target, link)):
+            _, recipe = prepare_audiofolder(manifest, self.root / "smoke", diagnostic=True)
+        self.assertFalse(recipe["full_baseline_data"])
+        self.assertTrue(recipe["diagnostic_only"])
+        self.assertLessEqual(recipe["train_pairs"], 5)
+        self.assertEqual(recipe["train_pairs"], recipe["dev_pairs"])
+        ids = {r["pair_id"] for r in read_csv(self.root / "smoke" / "train_population.csv")}
+        rows = read_csv(manifest)
+        for row in (min(rows, key=lambda r: float(r["duration_seconds"])),
+                    max(rows, key=lambda r: float(r["duration_seconds"])),
+                    max(rows, key=lambda r: len(r["transcript"]))):
+            self.assertIn(row["pair_id"], ids)
+
+    def test_smoke_command_is_explicitly_diagnostic(self):
+        args = training_parser().parse_args(["smoke-test", "--manifest", "baseline.csv", "--run-dir", "smoke"])
+        self.assertTrue(args.diagnostic)
+        self.assertEqual(args.accumulation_steps, 1)
+        self.assertIsNone(args.max_steps)
+
+    def test_synthesis_limits_default_to_quality_mode(self):
+        args = synthesis_parser().parse_args(["--model", "model", "--description-tokenizer", "tokenizer",
+                    "--sentences", "sentences.csv", "--run-dir", "run", "--system", "baseline_tts"])
+        self.assertEqual(args.max_new_tokens, 2048)
+        self.assertFalse(args.allow_length_cap)
+
+    def test_new_evaluation_round_reuses_model_without_path_escape(self):
+        self.assertEqual(evaluation_dir(self.root), self.root)
+        self.assertEqual(evaluation_dir(self.root, "dev5_v2"), self.root / "evaluations" / "dev5_v2")
+        for name in ("../model", "a/b", ".", ".."):
+            with self.assertRaises(ValueError):
+                evaluation_dir(self.root, name)
+
+    def test_diagnostic_audio_cannot_be_scored_as_a_quality_result(self):
+        run = self.root / "run"
+        target = run / "samples" / "smoke_reloaded"
+        row = dict(system="smoke_reloaded", sentence_id="test", diagnostic_only="True")
+        write_csv(target / "samples.csv", [row], list(row))
+        with self.assertRaisesRegex(ValueError, "Diagnostic or length-capped"):
+            create_tts_review(run, systems=("smoke_reloaded",))
+
+    def test_generation_resume_checks_model_settings_and_audio_hashes(self):
+        run = self.root / "run"
+        target = run / "samples" / "baseline_tts"
+        settings = dict(weights={"model.safetensors": "fixture_hash"}, seed=42)
+        self.assertEqual(prepare_generation_resume(target, settings, run), [])
+        audio = target / "dev_1.wav"
+        audio.write_bytes(wav_bytes(16))
+        records = [dict(sentence_id="dev_1", audio_path=audio.relative_to(run).as_posix(),
+                        audio_sha256=sha256_file(audio))]
+        save_generation_progress(target, records, list(records[0]))
+        self.assertEqual(prepare_generation_resume(target, settings, run), records)
+        with self.assertRaises(ValueError):
+            prepare_generation_resume(target, {**settings, "seed": 43}, run)
+        audio.write_bytes(wav_bytes(32))
+        with self.assertRaises(ValueError):
+            prepare_generation_resume(target, settings, run)
+
+    def test_generation_resume_protects_untracked_existing_outputs(self):
+        run = self.root / "run"
+        target = run / "samples" / "baseline_tts"
+        target.mkdir(parents=True)
+        (target / "existing.wav").write_bytes(wav_bytes(16))
+        with self.assertRaises(ValueError):
+            prepare_generation_resume(target, dict(seed=42), run)
+
+    def test_smoke_receipt_requires_generation_success_and_verified_artifact(self):
+        run = self.root / "smoke"
+        manifest = self.root / "manifest.csv"
+        manifest.write_text("fixture", encoding="utf-8")
+        args = training_parser().parse_args(["smoke-test", "--manifest", str(manifest), "--run-dir", str(run)])
+        def trained(_):
+            run.mkdir(exist_ok=True)
+            write_json(run / "smoke_training_completed.json", dict(diagnostic_only=True, full_baseline_data=False, steps=2))
+            write_json(run / "local_paths.json", dict(description_tokenizer="cached-tokenizer"))
+            write_csv(run / "train_population.csv", [dict(transcript="test words")], ["transcript"])
+        with mock.patch("rime_training_cli.train", side_effect=trained), mock.patch("rime_training_cli.run_logged", side_effect=RuntimeError("decode failed")):
+            with self.assertRaises(RuntimeError):
+                smoke_test(args)
+        self.assertFalse((run / "smoke_completed.json").exists())
+        def generated(command, *a, **kw):
+            self.assertIn("--allow-length-cap", command)
+            target = run / "samples" / "smoke_reloaded"
+            target.mkdir(parents=True)
+            audio = target / "smoke_reload.wav"
+            audio.write_bytes(wav_bytes(16))
+            row = dict(audio_path=audio.relative_to(run).as_posix(), audio_sha256=sha256_file(audio))
+            write_csv(target / "samples.csv", [row], list(row))
+            return 1.0
+        with mock.patch("rime_training_cli.train", side_effect=trained), mock.patch("rime_training_cli.run_logged", side_effect=generated), contextlib.redirect_stdout(io.StringIO()):
+            smoke_test(args)
+        receipt = json.loads((run / "smoke_completed.json").read_text())
+        self.assertTrue(receipt["diagnostic_only"])
+        self.assertTrue(receipt["not_a_baseline_score"])
+        self.assertFalse((run / "training_completed.json").exists())
+
+    def test_listening_score_rejects_changed_audio(self):
+        run = self.root / "run"
+        audio = run / "samples" / "baseline_tts" / "dev.wav"
+        audio.parent.mkdir(parents=True)
+        audio.write_bytes(wav_bytes(16))
+        row = dict(system="baseline_tts", sentence_id="dev", reference_text="word",
+                   audio_path=audio.relative_to(run).as_posix())
+        write_csv(audio.parent / "samples.csv", [row], list(row))
+        review = create_tts_review(run, systems=("baseline_tts",))
+        (review / "audio" / "sample_0001.wav").write_bytes(wav_bytes(32))
+        with self.assertRaisesRegex(ValueError, "Listening audio changed"):
+            score_tts_review(run)
 
     def test_pinned_metadata_failure_and_fix_for_both_splits(self):
         module = self.upstream_dataset_converter()

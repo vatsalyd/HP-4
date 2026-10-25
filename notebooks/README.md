@@ -1,6 +1,6 @@
 # Part 1 baselines: prescribed data and trained voice control
 
-**Current next step:** the baseline data collection is complete. Prepare/train the second baseline using [TTS_TRAINING_LATER.md](TTS_TRAINING_LATER.md). It has the commands for the pinned Indic Parler checkpoint, full 10,031-pair training population and RTX 3060 12 GB recipe. The sections below describe the separate data/precision workflow.
+**Current next step:** the baseline data collection is complete. Follow [TTS_TRAINING_LATER.md](TTS_TRAINING_LATER.md): run the short GPU smoke test first, then the minimal one-decoder-layer training recipe on all 10,031 pairs. The smoke test checks codec encoding, batching, backward gradients, checkpoint save/reload and short synthesis; its outputs are diagnostic only. The sections below describe the separate data/precision workflow.
 
 Use [REMOTE_RUNBOOK.md](REMOTE_RUNBOOK.md). The current workflow:
 

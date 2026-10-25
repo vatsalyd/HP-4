@@ -1,116 +1,109 @@
-# Part 1 second baseline: TTS training
+# Part 1 baseline TTS: current remote workflow
 
-This is the training stage of the **Part 1 voice-gain control**. It uses the complete prescribed baseline manifest already built: **10,031 pairs, 18.437197 hours and 927 speakers**. The data-only `rime_cli.py` remains separate. Training can begin without enrollment recordings or development-sentence inputs.
+Run these steps on the Linux RTX 3060 12 GB server after publishing/pulling the updated `notebooks` directory. No new dependencies are required for the compatibility fixes if training setup already succeeded.
 
-The preserved model is `ai4bharat/indic-parler-tts-pretrained`, adapted on the complete baseline manifest using the final two decoder layers, final normalization and output heads. Batch size 1, accumulation 8, SDPA and non-reentrant checkpointing are intended to reduce memory for the RTX 3060 12 GB; actual GPU execution and quality remain to be verified. This is partial fine-tuning, not LoRA or full-model fine-tuning.
+## Model and minimal recipe
 
-## 1. Prepare the remote environment
+- Checkpoint: `ai4bharat/indic-parler-tts-pretrained`.
+- Revision: `faa38664b5cd23884dfa2a80ecd36a8c10f606e1`.
+- Complete baseline: **10,031 pairs, 18.437197 hours, 927 speakers**.
+- Train the final **one decoder layer**, final normalization and output heads. Freeze the other parameters.
+- Microbatch 1, accumulation 8, one-pass budget: **1,254 optimizer updates**.
+- SDPA, BF16 autocast where supported, non-reentrant gradient checkpointing.
+- One pass is our recipe choice, not a minimum imposed by the PS. Match this recipe and actual update budget in the later improved-data control.
 
-Publish the changed notebook/scripts from your Windows copy, then pull on SSH. The commands below run only on the remote server, from `~/HP-4`. Existing environments and caches are reused.
+The complete baseline manifest and original recordings are retained. No ASR corrections, extra filters, silent truncation or external Maithili speech are introduced. The 32-example validation split overlaps training and is only a training-loss monitor.
+
+## 1. Activate the existing environment
 
 ```bash
+cd ~/HP-4
 git pull --ff-only origin main
 source notebooks/.venv/bin/activate
-bash notebooks/setup_server.sh train
 export CUDA_VISIBLE_DEVICES=0
 export HF_HOME="$PWD/.cache/huggingface"
-python -c "import torch; print(torch.__version__); print(torch.cuda.get_device_name(0))"
+nvidia-smi
 ```
 
-Accept access to [Indic Parler-TTS Pretrained](https://huggingface.co/ai4bharat/indic-parler-tts-pretrained) using the same account as your token. That is separate from Vaani access. Fine-grained tokens need access to public gated repositories. The training CLI prompts for a hidden token when `HF_TOKEN` is absent; do not put token values in source or shell history.
+If training dependencies were never installed, run `PYTHON_BIN="$(command -v python)" bash notebooks/setup_server.sh train` first. Accept access to the gated model on Hugging Face. The CLI asks for a hidden HF token if `HF_TOKEN` is absent; GitHub credentials are separate.
 
-The starting checkpoint is exactly the script pin: `ai4bharat/indic-parler-tts-pretrained` at `faa38664b5cd23884dfa2a80ecd36a8c10f606e1`. Model/tokenizer downloads use one worker and retries for temporary connection failures. Download and configuration preparation do not establish that GPU training fits.
+Keep the same `HF_HOME` to reuse downloaded weights. Use an existing `tmux`/`screen` session for long commands if available.
 
-## 2. Optional preparation check before the long run
+## 2. Run the end-to-end GPU smoke test first
+
+```bash
+python -u notebooks/rime_training_cli.py smoke-test \
+  --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
+  --run-dir artifacts/baseline_tts_smoke_v4 \
+  --train-last-layers 1
+```
+
+This selects at most five diagnostic clips, including the shortest/longest recordings and longest transcript. It uses real audio decoding, codec labels, the pinned trainer, forward/backward updates, checkpoint saving, a fresh-process checkpoint reload and short waveform generation. Every selected training case receives an update. The generation is capped at 128 tokens to test the machinery, not pronunciation or quality.
+
+Continue only after `END-TO-END SMOKE TEST PASSED`. Its receipt is `artifacts/baseline_tts_smoke_v4/smoke_completed.json`. Diagnostic files are explicitly labelled and are **not baseline scores or held-out evaluation**. The real baseline run starts again from the public checkpoint, not the smoke-trained weights.
+
+This test is designed to expose compatibility, memory and context failures early. It cannot guarantee that every subsequent clip or hardware state will succeed. Local contract tests do not establish GPU success; the receipt comes only from the actual server run.
+
+## 3. Train the complete-data baseline
 
 ```bash
 python -u notebooks/rime_training_cli.py train-baseline \
   --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
-  --run-dir artifacts/baseline_tts_3060_v1 \
-  --epochs 1 \
-  --train-last-layers 2 \
-  --prepare-only
-```
-
-This verifies the complete input manifest and audio hashes, downloads the pinned model/tokenizers, creates the exact full-data population and writes `preparation.json`, `train_config.json`, `training_policy.json`, `source_pins.json` and hardware/package records. Check that `training_pairs` is **10031**, `training_speakers` is **927** and `optimizer_steps` is **1254**. It stops before codec encoding and model training. It does not load the full model for a forward/backward pass or prove GPU fit.
-
-## 3. Start training
-
-Use your existing `tmux`/`screen` if available so an SSH disconnect does not end the process. Run the same configuration without the preparation-only flag:
-
-```bash
-
-python -u notebooks/rime_training_cli.py train-baseline \
-  --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
-  --run-dir artifacts/baseline_tts_3060_v1 \
-  --epochs 1 \
-  --train-last-layers 2
-```
-
-The command encodes all original recordings through the frozen audio codec and partially fine-tunes the TTS. Its exact source pins, data membership, parameter selection, hardware, loss, retry times, finite nonzero gradient check and final weight hashes are saved. Reuse an unchanged command to resume; changed source/data/recipe pins require a new run directory. Full training includes every pair in the complete baseline. A small overlapping training-monitor split exists for upstream preprocessing and is not held-out quality.
-
-On success, the trained checkpoint is `artifacts/baseline_tts_3060_v1/model/`, with `training_completed.json`, `trainable_parameters.json`, `gradient_check.json` and logs beside it. No success is claimed until the actual run produces these. No training-time estimate or guaranteed fit on 12 GB is assumed.
-
-### Retry after the optional-metadata loader error
-
-If preprocessing failed with `TypeError: 'NoneType' object is not subscriptable` at
-`metadata_dataset_names[i]`, pull the updated scripts. The pinned upstream loader
-does not handle its own absent-metadata default. Our wrapper now passes one absent
-metadata entry per dataset, using the transcripts/descriptions already in the audio
-folder. The pinned vendor checkout and baseline population are not modified.
-
-Because the wrapper hash changed, preserve the failed run and use a new directory:
-
-```bash
-python -u notebooks/rime_training_cli.py train-baseline \
-  --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
-  --run-dir artifacts/baseline_tts_3060_v2 \
-  --epochs 1 \
-  --train-last-layers 2
-```
-
-Keep the same `HF_HOME` as the first attempt to reuse downloaded model weights.
-Read completion records and model files under `baseline_tts_3060_v2` for this retry.
-The failed attempt and its elapsed time remain part of the compute record.
-
-### Retry after a missing-audio-column CastError
-
-Folder auto-discovery can load `metadata.jsonl` as an ordinary JSON dataset,
-leaving only `file_name`, `text`, `text_description` and `id`. The trainer then
-fails while casting a nonexistent `audio` column. Both the CLI and trainer now
-build an explicit path column and cast that existing column to `datasets.Audio`,
-without folder discovery. Original audio files, transcripts and membership remain
-the same. No additional packages are needed.
-
-After publishing/pulling this fix, check the already prepared failed run on CPU:
-
-```bash
-python -u notebooks/rime_training_cli.py check-training-data \
-  --run-dir artifacts/baseline_tts_3060_v2
-```
-
-Expect `Audio data preflight passed`, 10,031 train pairs, 32 validation pairs,
-and `first_clip_decoded: true` at 44,100 Hz for both splits. This does not load model
-weights, use CUDA, or prove GPU training fit. Do not proceed if this check fails.
-
-For the user's minimal complete-data recipe, use one trainable decoder layer and
-a new run directory because the helper/wrapper hashes changed:
-
-```bash
-python -u notebooks/rime_training_cli.py train-baseline \
-  --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
-  --run-dir artifacts/baseline_tts_3060_minimal_v3 \
+  --run-dir artifacts/baseline_tts_3060_minimal_v4 \
   --epochs 1 \
   --train-last-layers 1
 ```
 
-This still encodes the complete data and budgets 1,254 optimizer updates with
-microbatch 1 / accumulation 8. A one-layer configuration reduces trainable work;
-it does not establish a particular run duration. Match the selected recipe in the
-later improved-data control. Keep the same `HF_HOME` to reuse model downloads.
+The command checks the original audio hashes and exact population, prepares full-data codec labels and trains. All 10,031 pairs remain in the training population. The full run also checks actual decoder context requirements; it fails explicitly rather than dropping an eligible pair. Audio encoding and training are separate runtime stages: use their measured throughput for ETA, not the number of unfrozen parameters alone.
 
-## Later evaluation
+A new directory is required because the recorded helper/wrapper hashes changed. Preserve failed `v1`/`v2`/`v3` runs and their timing records. Reuse an unchanged command for a failed stage. Completed codec data is reused; interrupted codec batches have upstream checkpoints. A non-empty but incomplete final encoded dataset requires inspection, rather than automatic deletion.
 
-Development speech generation remains available through `rime_training_cli.py dev-text-template`, `generate-baseline` and `score-tts`; notebook 02 shows the workflow. Use separate native-checked dev text, never your 100 official held-out contributions. These listening diagnostics are not official CMOS/identity points.
+The pinned upstream trainer may reshuffle data when resuming optimizer checkpoints with a positive `max_steps`; that resume is not guaranteed to reproduce an uninterrupted sample order. Record any training interruption. If exact sample-order matching is needed for the final controlled comparison, use uninterrupted runs or validate an explicit resume procedure for both arms.
 
-For the formal voice-gain control, apply the same Part 2 enrollment/conversion backend and matched later training as the improved-data system. Match actual optimizer steps across the data controls; one epoch on differently sized datasets would not match steps. The separate conversion backend and official voice evaluation are not implemented here.
+## 4. Check the actual completion artifacts
+
+```bash
+cat artifacts/baseline_tts_3060_minimal_v4/training_completed.json
+cat artifacts/baseline_tts_3060_minimal_v4/gradient_check.json
+ls -lh artifacts/baseline_tts_3060_minimal_v4/model/
+```
+
+Success requires saved weight hashes and a finite, nonzero backward gradient. A preparation receipt, printed loss or existing output directory alone is not completion. Training loss is not a PS voice score.
+
+## 5. Generate the five separate development sentences
+
+```bash
+python notebooks/rime_training_cli.py dev-text-template \
+  --output artifacts/maithili_dev_5.csv --count 5
+```
+
+Fill the five text rows with native-checked Maithili development sentences. Public research-permitted text is allowed; avoid exact training transcripts and keep these separate from the 100 original mid-term sentence contributions. Write native words in Devanagari and English words in Latin.
+
+```bash
+python -u notebooks/rime_training_cli.py generate-baseline \
+  --run-dir artifacts/baseline_tts_3060_minimal_v4 \
+  --sentences artifacts/maithili_dev_5.csv
+```
+
+Generation reloads the saved model strictly, uses SDPA, rejects invalid/capped quality outputs and saves hash-verified progress after each sentence. An interrupted generation can resume unchanged without rerunning training. A changed model, sentence file or decoding setting requires a new output system/run; existing verified audio is not silently reused across changed settings.
+
+To evaluate a new sentence file later without retraining, add `--evaluation-name dev_round_2` to both `generate-baseline` and `score-tts`. That round's audio and listener sheets are saved under `evaluations/dev_round_2/` within the training run. Existing review rounds remain protected.
+
+For the current TTS diagnostic, fill both `tts_review/reviewer_A.csv` and `reviewer_B.csv`. Keep the private reference key hidden while listeners write what they heard. Then run:
+
+```bash
+python notebooks/rime_training_cli.py score-tts \
+  --run-dir artifacts/baseline_tts_3060_minimal_v4
+```
+
+These scripts expect two TTS reviewers as an implementation choice; the organisers allow a small disclosed listening check or proxy for Week 1 without setting a reviewer quota. The report contains raw native-transcription CER and binary intelligibility/naturalness checks. These are not prescribed Whisper CER, official CMOS or enrolled-speaker identity points. Seed-VC enrollment/conversion and the complete voice-gain comparison are separate stages and are not implemented here.
+
+## Compatibility fixes and evidence
+
+- Optional metadata: aligned absent-metadata entries instead of indexing `None`.
+- Local data: construct the `audio` path column explicitly, avoiding JSON-only folder discovery. Both splits are decoded before model preparation.
+- Native Transformers DAC: `bandwidth=null`; select the decoder's quantizer count and adapt `[batch, books, time]` to the trainer's `[frames, batch, books, time]`. Codec weights/code values are unchanged.
+- Checkpoint reload, finite waveform checks, resumable hash-verified generation, and review-audio hash checks.
+- The pinned vendor source remains clean. Our versioned wrapper is recorded in `source_pins.json`.
+
+Reference APIs: [Datasets 2.21 audio loading](https://huggingface.co/docs/datasets/v2.21.0/en/audio_load), [Transformers 4.46.1 native DAC](https://github.com/huggingface/transformers/blob/v4.46.1/src/transformers/models/dac/modeling_dac.py).

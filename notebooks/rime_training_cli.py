@@ -92,7 +92,9 @@ def pinned_model(run, api):
                 official_training_commit=PARLER_COMMIT,
                 description_tokenizer=desc_repo, description_tokenizer_revision=desc_revision,
                 low_vram_wrapper_sha256=sha256_file(HERE / "train_12gb.py"),
-                data_and_config_helper_sha256=sha256_file(HERE / "rime_dev.py"))
+                data_and_config_helper_sha256=sha256_file(HERE / "rime_dev.py"),
+                training_cli_sha256=sha256_file(HERE / "rime_training_cli.py"),
+                synthesis_helper_sha256=sha256_file(HERE / "synthesize_dev.py"))
     if existing and existing != pins:
         raise ValueError("Source/checkpoint pins changed; start a new run")
     write_json(pins_path, pins)
@@ -120,6 +122,7 @@ def check_training_data(run_dir):
 
 def train(args):
     torch = require_gpu()
+    diagnostic = bool(getattr(args, "diagnostic", False))
     manifest, run = Path(args.manifest).resolve(), Path(args.run_dir).resolve()
     # Fail on an absent/incomplete baseline before cloning source or downloading weights.
     validate_complete_baseline(manifest)
@@ -128,12 +131,13 @@ def train(args):
     if dataset_dir.exists():
         recipe = json.loads((run / "data_recipe.json").read_text(encoding="utf-8"))
         if (recipe["input_manifest_sha256"] != sha256_file(manifest)
-                or not recipe.get("full_baseline_data", False)
+                or recipe.get("full_baseline_data", False) != (not diagnostic)
+                or recipe.get("diagnostic_only", False) != diagnostic
                 or recipe["seed"] != args.seed):
             raise ValueError("Existing run has a different data recipe; use a new run directory")
         validate_complete_baseline(manifest)
     else:
-        dataset_dir, recipe = prepare_audiofolder(manifest, run, seed=args.seed)
+        dataset_dir, recipe = prepare_audiofolder(manifest, run, seed=args.seed, diagnostic=diagnostic)
     from datasets import load_from_disk
     from transformers import AutoTokenizer
     raw = check_training_data(run)
@@ -148,7 +152,8 @@ def train(args):
                     accumulation_steps=args.accumulation_steps, seed=args.seed, dtype=dtype)
     config.update(attn_implementation="sdpa", cross_attention_implementation_strategy="always_sdpa",
                   save_steps=min(100, steps), eval_steps=steps)
-    policy = dict(last_decoder_layers=args.train_last_layers, full_baseline_data=True,
+    policy = dict(last_decoder_layers=args.train_last_layers, full_baseline_data=not diagnostic,
+                  diagnostic_only=diagnostic,
                   requested_epochs=args.epochs if args.max_steps is None else None,
                   max_steps_override=args.max_steps,
                   validation_meaning=recipe["evaluation_split"],
@@ -166,7 +171,8 @@ def train(args):
     preparation = dict(stage="training inputs and configuration prepared",
                        training_pairs=recipe["train_pairs"],
                        training_speakers=recipe["train_speakers"],
-                       full_baseline_data=True, manifest_sha256=sha256_file(manifest),
+                       full_baseline_data=not diagnostic, diagnostic_only=diagnostic,
+                       manifest_sha256=sha256_file(manifest),
                        model=MODEL_REPO, model_revision=MODEL_REVISION,
                        optimizer_steps=steps, microbatch=1,
                        gradient_accumulation=args.accumulation_steps,
@@ -197,9 +203,10 @@ def train(args):
                 raise ValueError("Encoded cache text order/membership changed")
             if len(row["labels"]) != model_config["decoder"]["num_codebooks"]:
                 raise ValueError("Wrong number of audio codebooks")
-            if len(row["labels"][0]) + len(row["prompt_input_ids"]) >= model_config["decoder"]["max_position_embeddings"]:
-                raise ValueError("An eligible pair exceeds the model context. Do not silently truncate/drop it; revise the training method.")
-    completed_path = run / "training_completed.json"
+            prompt_length = 0 if model_config.get("prompt_cross_attention", False) else 2 * math.ceil(len(row["prompt_input_ids"]) / 2)
+            if len(row["labels"][0]) + prompt_length >= model_config["decoder"]["max_position_embeddings"]:
+                raise ValueError(f"Eligible {raw_split} pair {i} exceeds the configured model context. Do not silently truncate/drop it; revise the training method.")
+    completed_path = run / ("smoke_training_completed.json" if diagnostic else "training_completed.json")
     if completed_path.exists():
         completed = json.loads(completed_path.read_text(encoding="utf-8"))
         if completed["config_sha256"] != sha256_file(run / "train_config.json"):
@@ -216,7 +223,8 @@ def train(args):
     if not weights or not (run / "gradient_check.json").exists():
         raise RuntimeError("Missing final weights or verified training gradients")
     write_json(completed_path, dict(config_sha256=sha256_file(run / "train_config.json"),
-               steps=steps, full_baseline_data=True, wall_seconds_this_invocation=seconds,
+               steps=steps, full_baseline_data=not diagnostic, diagnostic_only=diagnostic,
+               wall_seconds_this_invocation=seconds,
                weights={p.name: sha256_file(p) for p in weights},
                note="Baseline-data TTS stage. Use the same full backend/enrollment for the formal voice comparison."))
     losses = re.findall(r"Eval results for step \((\d+) / (\d+) \| Eval Loss: ([0-9.eE+\-]+)",
@@ -225,7 +233,42 @@ def train(args):
         write_json(run / "loss_diagnostic.json", dict(loss=float(losses[-1][2]),
                    step=int(losses[-1][0]), evaluation=recipe["evaluation_split"],
                    note="Codec-token cross-entropy diagnostic, NOT PS voice points"))
-    print("Trained baseline-data TTS checkpoint:", run / "model")
+    print("Diagnostic-only checkpoint:" if diagnostic else "Trained baseline-data TTS checkpoint:", run / "model")
+
+
+def smoke_test(args):
+    """Real codec -> trainer -> save/reload -> generation, on a few edge cases."""
+    run = Path(args.run_dir).resolve()
+    completed = run / "smoke_completed.json"
+    if completed.exists():
+        raise ValueError("This smoke test already completed; preserve its receipt or choose a new directory")
+    train(args)
+    receipt = json.loads((run / "smoke_training_completed.json").read_text(encoding="utf-8"))
+    if receipt.get("full_baseline_data") or not receipt.get("diagnostic_only"):
+        raise ValueError("Smoke-test receipt must explicitly identify diagnostic-only data")
+    rows = read_csv(run / "train_population.csv")
+    sample = min(rows, key=lambda r: len(r["transcript"]))
+    sentences = run / "smoke_sentences.csv"
+    write_csv(sentences, [dict(sentence_id="smoke_reload", text=sample["transcript"])],
+              ["sentence_id", "text"])
+    paths = json.loads((run / "local_paths.json").read_text(encoding="utf-8"))
+    seconds = run_logged([sys.executable, str(HERE / "synthesize_dev.py"),
+                    "--model", str(run / "model"),
+                    "--description-tokenizer", paths["description_tokenizer"],
+                    "--sentences", str(sentences), "--run-dir", str(run),
+                    "--system", "smoke_reloaded", "--max-new-tokens", "128", "--allow-length-cap"],
+                    run / "smoke_generation.log")
+    generated = read_csv(run / "samples" / "smoke_reloaded" / "samples.csv")
+    if len(generated) != 1 or sha256_file(run / generated[0]["audio_path"]) != generated[0]["audio_sha256"]:
+        raise ValueError("Smoke generation did not produce its verified audio artifact")
+    write_json(completed, dict(diagnostic_only=True, not_a_baseline_score=True,
+               source_manifest_sha256=sha256_file(args.manifest),
+               cases=len(rows), optimizer_steps=receipt["steps"],
+               codec_and_batching=True, finite_nonzero_gradients=True,
+               checkpoint_saved_and_reloaded=True, finite_waveform_generated=True,
+               generation_seconds=seconds,
+               note="Technical smoke test only. Training text and capped output do not measure held-out quality or prove every clip fits."))
+    print("END-TO-END SMOKE TEST PASSED:", completed, flush=True)
 
 def dev_text_template(args):
     path = Path(args.output)
@@ -236,9 +279,19 @@ def dev_text_template(args):
     print("Fill every text cell with native-checked, unseen Maithili text:", path)
     print("Do NOT use your 100 official held-out sentence contributions.")
 
+def evaluation_dir(run_dir, name=None):
+    run = Path(run_dir).resolve()
+    if name is None:
+        return run
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        raise ValueError("Use letters, numbers, underscores or hyphens for evaluation-name")
+    return run / "evaluations" / name
+
+
 def generate(args):
     require_gpu()
     run, sentences = Path(args.run_dir).resolve(), Path(args.sentences).resolve()
+    evaluation = evaluation_dir(run, getattr(args, "evaluation_name", None))
     completed = json.loads((run / "training_completed.json").read_text(encoding="utf-8"))
     for name, digest in completed["weights"].items():
         if sha256_file(run / "model" / name) != digest:
@@ -254,19 +307,19 @@ def generate(args):
     paths = json.loads((run / "local_paths.json").read_text(encoding="utf-8"))
     if not Path(paths["description_tokenizer"]).exists():
         raise ValueError("Description tokenizer cache moved; rerun train-baseline unchanged to restore paths")
-    selection_path = run / "listening_selection.json"
+    selection_path = evaluation / "listening_selection.json"
     selection = dict(sentences_sha256=sha256_file(sentences), seed=args.seed, system="baseline_tts")
     if selection_path.exists() and json.loads(selection_path.read_text()) != selection:
-        raise ValueError("Listening set/settings changed; use a new run for another experiment")
+        raise ValueError("Listening set/settings changed; choose a new --evaluation-name to reuse this model")
     write_json(selection_path, selection)
-    if not (run / "samples" / "baseline_tts" / "samples.csv").exists():
+    if not (evaluation / "samples" / "baseline_tts" / "samples.csv").exists():
         run_logged([sys.executable, str(HERE / "synthesize_dev.py"), "--model", str(run / "model"),
                     "--description-tokenizer", paths["description_tokenizer"], "--sentences", str(sentences),
-                    "--run-dir", str(run), "--system", "baseline_tts", "--seed", str(args.seed)],
-                   run / "generation.log", cwd=HERE)
-    review = run / "tts_review"
+                    "--run-dir", str(evaluation), "--system", "baseline_tts", "--seed", str(args.seed)],
+                   evaluation / "generation.log", cwd=HERE)
+    review = evaluation / "tts_review"
     if not review.exists():
-        create_tts_review(run, seed=args.seed, systems=("baseline_tts",))
+        create_tts_review(evaluation, seed=args.seed, systems=("baseline_tts",))
     print("TTS audio and listener sheets:", review)
     print("This is TTS-only development listening, not the official enrolled-speaker CMOS evaluation.")
 
@@ -282,13 +335,19 @@ def parser():
     t.add_argument("--run-dir", required=True)
     t.add_argument("--epochs", type=int, default=1)
     t.add_argument("--max-steps", type=int)
-    t.add_argument("--train-last-layers", type=int, default=2)
+    t.add_argument("--train-last-layers", type=int, default=1)
     t.add_argument("--learning-rate", type=float, default=1e-5)
     t.add_argument("--accumulation-steps", type=int, default=8)
     t.add_argument("--seed", type=int, default=42)
     t.add_argument("--prepare-only", action="store_true",
                    help="Verify inputs, download pinned weights and write configuration; stop before codec/GPU training")
     t.set_defaults(handler=train)
+    smoke = commands.add_parser("smoke-test", help="Diagnostic edge cases: real encoding, backward, save/reload and short synthesis")
+    smoke.add_argument("--manifest", required=True)
+    smoke.add_argument("--run-dir", required=True)
+    smoke.add_argument("--train-last-layers", type=int, default=1)
+    smoke.set_defaults(handler=smoke_test, diagnostic=True, epochs=1, max_steps=None,
+                       accumulation_steps=1, learning_rate=1e-5, seed=42, prepare_only=False)
     d = commands.add_parser("dev-text-template")
     d.add_argument("--output", required=True)
     d.add_argument("--count", type=int, default=8)
@@ -297,10 +356,12 @@ def parser():
     g.add_argument("--run-dir", required=True)
     g.add_argument("--sentences", required=True)
     g.add_argument("--seed", type=int, default=42)
+    g.add_argument("--evaluation-name", help="New development round using the same trained model")
     g.set_defaults(handler=generate)
     s = commands.add_parser("score-tts")
     s.add_argument("--run-dir", required=True)
-    s.set_defaults(handler=lambda a: print(json.dumps(score_tts_review(a.run_dir), indent=2)))
+    s.add_argument("--evaluation-name")
+    s.set_defaults(handler=lambda a: print(json.dumps(score_tts_review(evaluation_dir(a.run_dir, a.evaluation_name)), indent=2)))
     return p
 
 

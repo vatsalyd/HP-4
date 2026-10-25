@@ -367,7 +367,7 @@ This is a development estimate. No minimum Week-1 review sample/reviewer count i
 DESCRIPTION = "A speaker speaks in Maithili."
 
 
-def prepare_audiofolder(manifest_path, run_dir, *, seed=42):
+def prepare_audiofolder(manifest_path, run_dir, *, seed=42, diagnostic=False):
     """Train on every pair of the complete prescribed baseline.
 
     In full-baseline mode, validation is a TRAINING monitor, not held-out data.
@@ -377,8 +377,17 @@ def prepare_audiofolder(manifest_path, run_dir, *, seed=42):
     rows = validate_complete_baseline(path)
     if len(rows) < 2:
         raise ValueError("Upstream preprocessing requires at least two monitor pairs")
-    train = rows
-    dev = random.Random(seed).sample(rows, min(32, len(rows)))
+    if diagnostic:
+        # Exercise edge cases before processing the full pool. Not a baseline.
+        selected = {r["pair_id"]: r for r in (
+            min(rows, key=lambda r: float(r["duration_seconds"])),
+            max(rows, key=lambda r: float(r["duration_seconds"])),
+            max(rows, key=lambda r: len(r["transcript"])), rows[0], rows[-1])}
+        train = sorted(selected.values(), key=lambda r: r["pair_id"])
+        dev = list(train)
+    else:
+        train = rows
+        dev = random.Random(seed).sample(rows, min(32, len(rows)))
     dev.sort(key=lambda row: row["pair_id"])
     dataset_dir = run_dir / "audiofolder"
     if dataset_dir.exists():
@@ -401,10 +410,11 @@ def prepare_audiofolder(manifest_path, run_dir, *, seed=42):
                    dev_speakers=len({r["speaker_id"] for r in dev}),
                    description=DESCRIPTION,
                    max_duration_seconds=math.ceil(max(float(r["duration_seconds"]) for r in rows)) + 1,
-                   training_population="entire prescribed baseline manifest",
+                   training_population="diagnostic edge-case subset; NOT a baseline" if diagnostic else "entire prescribed baseline manifest",
                    evaluation_split="training monitor: overlaps training, NOT held-out",
-                   purpose="baseline-data TTS control; use separate unseen text for listening",
-                   full_baseline_data=True,
+                   purpose="technical smoke test; not a baseline or development score" if diagnostic else "baseline-data TTS control; use separate unseen text for listening",
+                   full_baseline_data=not diagnostic,
+                   diagnostic_only=diagnostic,
                    not_full_formal_voice_gain_baseline=True,
                    voice_gain_note="TTS stage only. Connect to the identical Part 2 backend/enrollment procedure for the PS voice-gain comparison.")
     write_json(run_dir / "data_recipe.json", summary)
@@ -463,6 +473,10 @@ def score_tts_review(run_dir):
     run_dir = Path(run_dir)
     key = read_csv(run_dir / "tts_review" / "private_key.csv")
     originals = {r["sample_id"]: r for r in key}
+    for row in key:
+        audio = run_dir / "tts_review" / row["audio_path"]
+        if sha256_file(audio) != row["audio_sha256"]:
+            raise ValueError("Listening audio changed after review preparation")
     reviews = []
     for listener in ("A", "B"):
         entries = read_csv(run_dir / "tts_review" / f"reviewer_{listener}.csv")
@@ -501,6 +515,37 @@ def score_tts_review(run_dir):
     return report
 
 
+def prepare_generation_resume(target, settings, run_dir):
+    """Resume only hash-verified outputs made with identical generation settings."""
+    target, run_dir = Path(target).resolve(), Path(run_dir).resolve()
+    settings_path = target / "generation_settings.json"
+    if settings_path.exists():
+        if json.loads(settings_path.read_text(encoding="utf-8")) != settings:
+            raise ValueError("Generation inputs/model/settings changed; choose a new output system")
+    else:
+        if target.exists() and any(target.iterdir()):
+            raise ValueError("Existing generation folder has no verifiable settings; preserve it and choose a new system")
+        target.mkdir(parents=True, exist_ok=True)
+        write_json(settings_path, settings)
+    progress = target / "progress.csv"
+    records = read_csv(progress) if progress.exists() else []
+    ids = [row["sentence_id"] for row in records]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate sentence IDs in generation progress")
+    for row in records:
+        audio = (run_dir / row["audio_path"]).resolve()
+        if not audio.is_relative_to(target) or sha256_file(audio) != row["audio_sha256"]:
+            raise ValueError("Generated audio is missing, moved or changed; inspect before resuming")
+    return records
+
+
+def save_generation_progress(target, records, columns):
+    target = Path(target)
+    temporary = target / "progress.csv.partial"
+    write_csv(temporary, records, columns)
+    temporary.replace(target / "progress.csv")
+
+
 def make_training_config(run_dir, dataset_dir, model_dir, description_tokenizer_dir,
                          data_recipe, *, max_steps=100, learning_rate=1e-5,
                          accumulation_steps=8, seed=42, dtype="bfloat16"):
@@ -511,6 +556,8 @@ def make_training_config(run_dir, dataset_dir, model_dir, description_tokenizer_
         feature_extractor_name=str(Path(model_dir).resolve()),
         prompt_tokenizer_name=str(Path(model_dir).resolve()),
         description_tokenizer_name=str(Path(description_tokenizer_dir).resolve()),
+        # Native Transformers DAC selects quantizers, not EnCodec bandwidth.
+        bandwidth=None,
         train_dataset_name=str(Path(dataset_dir).resolve()),
         train_dataset_config_name="default", train_split_name="train",
         eval_dataset_name=str(Path(dataset_dir).resolve()),
@@ -594,6 +641,9 @@ def create_tts_review(run_dir, *, seed=42, systems=None):
     samples = []
     for system in systems:
         samples.extend(read_csv(run_dir / "samples" / system / "samples.csv"))
+    if any(str(r.get(key, "")).lower() in ("true", "1")
+           for r in samples for key in ("diagnostic_only", "length_cap_detected")):
+        raise ValueError("Diagnostic or length-capped audio cannot enter development quality scoring")
     # Ensure an exactly matched sentence set, with no failed/skipped generations.
     sets = [{r["sentence_id"] for r in samples if r["system"] == system} for system in systems]
     if not sets[0] or any(s != sets[0] for s in sets[1:]):
