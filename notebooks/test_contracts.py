@@ -15,11 +15,11 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rime_dev import (
     MANIFEST_COLUMNS, build_manifest, clean_baseline_transcript, create_pair_review,
-    prepare_audiofolder, read_csv, score_pair_review, sha256_file, write_csv, write_baseline_dev_report,
+    prepare_audiofolder, load_training_audiofolder, read_csv, score_pair_review, sha256_file, write_csv, write_baseline_dev_report,
 )
 from rime_cli import parser
-from rime_training_cli import parser as training_parser, download_snapshot
-from train_12gb import select_trainable_parts, install_dataset_metadata_compat
+from rime_training_cli import parser as training_parser, download_snapshot, check_training_data
+from train_12gb import select_trainable_parts, install_dataset_metadata_compat, install_local_audio_loader
 from vaani_source import (
     download_shard, iter_source_records, read_local_shard,
     retry_network_call, validate_shard_list, SOURCE_COLUMNS,
@@ -111,6 +111,69 @@ class Contracts(unittest.TestCase):
         self.assertEqual(len(read_csv(self.root / "run" / "train_population.csv")), len(read_csv(path)))
         self.assertTrue(recipe["full_baseline_data"])
         self.assertIn("NOT held-out", recipe["evaluation_split"])
+
+    def dataset_api_stub(self):
+        class Audio:
+            def __init__(self, sampling_rate=None): self.sampling_rate = sampling_rate
+        class Dataset:
+            def __init__(self, columns):
+                self.columns = columns
+                self.features = {k: None for k in columns}
+            @classmethod
+            def from_dict(cls, columns): return cls(columns)
+            def cast_column(self, name, feature):
+                if name not in self.columns:
+                    raise ValueError("Cannot cast a nonexistent column")
+                self.features[name] = feature
+                return self
+            def __len__(self): return len(self.columns["id"])
+            def __getitem__(self, key):
+                if isinstance(key, str): return self.columns[key]
+                row = {k: values[key] for k, values in self.columns.items()}
+                row["audio"] = dict(path=row["audio"], array=[0.0],
+                                    sampling_rate=self.features["audio"].sampling_rate)
+                return row
+        return types.SimpleNamespace(Audio=Audio, Dataset=Dataset, DatasetDict=dict)
+
+    def test_explicit_audio_loader_and_decode_preflight_preserve_population(self):
+        path, _, _, _ = self.make_manifest()
+        run = self.root / "run"
+        with mock.patch.object(Path, "symlink_to", lambda link, target: shutil.copyfile(target, link)):
+            folder, _ = prepare_audiofolder(path, run)
+        with mock.patch.dict(sys.modules, {"datasets": self.dataset_api_stub()}):
+            with contextlib.redirect_stdout(io.StringIO()):
+                raw = check_training_data(run)
+            for split in ("train", "validation"):
+                rows = read_csv(run / f"{split}_population.csv")
+                self.assertEqual(raw[split]["id"], [r["pair_id"] for r in rows])
+                self.assertEqual(raw[split]["text"], [r["transcript"] for r in rows])
+                self.assertTrue(all(Path(p).is_file() for p in raw[split]["audio"]))
+                self.assertEqual(raw[split].features["audio"].sampling_rate, 44100)
+            (folder / "train" / next((folder / "train").glob("*.wav")).name).unlink()
+            with self.assertRaises(FileNotFoundError):
+                load_training_audiofolder(folder)
+
+    def test_trainer_uses_same_explicit_loader_and_leaves_other_sources_alone(self):
+        path, _, _, _ = self.make_manifest()
+        with mock.patch.object(Path, "symlink_to", lambda link, target: shutil.copyfile(target, link)):
+            folder, _ = prepare_audiofolder(path, self.root / "run")
+        original = mock.Mock(return_value="other source")
+        upstream = types.SimpleNamespace(load_dataset=original)
+        install_local_audio_loader(upstream, folder)
+        with mock.patch.dict(sys.modules, {"datasets": self.dataset_api_stub()}):
+            for split in ("train", "validation"):
+                ds = upstream.load_dataset(str(folder), "default", split=split, streaming=False, num_proc=1)
+                self.assertIn("audio", ds.columns)
+            original.assert_not_called()
+            self.assertEqual(upstream.load_dataset("owner/other", "default"), "other source")
+            original.assert_called_once_with("owner/other", "default")
+        with self.assertRaises(ValueError):
+            upstream.load_dataset(str(folder), "default", split="train", streaming=True)
+
+    def test_training_data_check_requires_no_gpu_or_model_arguments(self):
+        args = training_parser().parse_args(["check-training-data", "--run-dir", "existing_run"])
+        self.assertEqual(args.command, "check-training-data")
+        self.assertEqual(args.run_dir, "existing_run")
 
     def test_subset_commands_are_rejected(self):
         for command in (["build-baseline", "--output", "unused", "--dev-pairs", "3"],

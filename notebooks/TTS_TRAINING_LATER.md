@@ -73,6 +73,42 @@ Keep the same `HF_HOME` as the first attempt to reuse downloaded model weights.
 Read completion records and model files under `baseline_tts_3060_v2` for this retry.
 The failed attempt and its elapsed time remain part of the compute record.
 
+### Retry after a missing-audio-column CastError
+
+Folder auto-discovery can load `metadata.jsonl` as an ordinary JSON dataset,
+leaving only `file_name`, `text`, `text_description` and `id`. The trainer then
+fails while casting a nonexistent `audio` column. Both the CLI and trainer now
+build an explicit path column and cast that existing column to `datasets.Audio`,
+without folder discovery. Original audio files, transcripts and membership remain
+the same. No additional packages are needed.
+
+After publishing/pulling this fix, check the already prepared failed run on CPU:
+
+```bash
+python -u notebooks/rime_training_cli.py check-training-data \
+  --run-dir artifacts/baseline_tts_3060_v2
+```
+
+Expect `Audio data preflight passed`, 10,031 train pairs, 32 validation pairs,
+and `first_clip_decoded: true` at 44,100 Hz for both splits. This does not load model
+weights, use CUDA, or prove GPU training fit. Do not proceed if this check fails.
+
+For the user's minimal complete-data recipe, use one trainable decoder layer and
+a new run directory because the helper/wrapper hashes changed:
+
+```bash
+python -u notebooks/rime_training_cli.py train-baseline \
+  --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
+  --run-dir artifacts/baseline_tts_3060_minimal_v3 \
+  --epochs 1 \
+  --train-last-layers 1
+```
+
+This still encodes the complete data and budgets 1,254 optimizer updates with
+microbatch 1 / accumulation 8. A one-layer configuration reduces trainable work;
+it does not establish a particular run duration. Match the selected recipe in the
+later improved-data control. Keep the same `HF_HOME` to reuse model downloads.
+
 ## Later evaluation
 
 Development speech generation remains available through `rime_training_cli.py dev-text-template`, `generate-baseline` and `score-tts`; notebook 02 shows the workflow. Use separate native-checked dev text, never your 100 official held-out contributions. These listening diagnostics are not official CMOS/identity points.

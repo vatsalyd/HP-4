@@ -411,6 +411,43 @@ def prepare_audiofolder(manifest_path, run_dir, *, seed=42):
     return dataset_dir, summary
 
 
+def load_training_audiofolder(dataset_dir, *, split=None, sampling_rate=None):
+    """Read our metadata explicitly and build an Audio column from original paths.
+
+    Folder auto-discovery can select the JSON loader when audio files are symlinks.
+    Avoid discovery entirely; casting an existing path column to Audio is the
+    documented datasets API. This neither copies nor rewrites source recordings.
+    """
+    from datasets import Audio, Dataset, DatasetDict
+
+    root = Path(dataset_dir).resolve()
+    splits = ("train", "validation") if split is None else (split,)
+    if any(name not in ("train", "validation") for name in splits):
+        raise ValueError("Expected train or validation split")
+    result = {}
+    for name in splits:
+        folder = root / name
+        columns = {key: [] for key in ("audio", "text", "text_description", "id")}
+        with (folder / "metadata.jsonl").open(encoding="utf-8") as stream:
+            for line in stream:
+                row = json.loads(line)
+                file_name = row["file_name"]
+                if not isinstance(file_name, str) or Path(file_name).name != file_name:
+                    raise ValueError("Audio metadata must reference a file in its split folder")
+                audio = (folder / file_name).resolve(strict=True)
+                if not audio.is_file():
+                    raise ValueError(f"Missing audio file: {audio}")
+                columns["audio"].append(str(audio))
+                for key in ("text", "text_description", "id"):
+                    if not isinstance(row[key], str) or not row[key].strip():
+                        raise ValueError(f"Missing {key} in audio metadata")
+                    columns[key].append(row[key])
+        if not columns["id"] or len(set(columns["id"])) != len(columns["id"]):
+            raise ValueError("Empty or duplicate audio metadata IDs")
+        result[name] = Dataset.from_dict(columns).cast_column("audio", Audio(sampling_rate=sampling_rate))
+    return DatasetDict(result) if split is None else result[split]
+
+
 def edit_distance(a, b):
     previous = list(range(len(b) + 1))
     for i, left in enumerate(a, 1):

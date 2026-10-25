@@ -39,6 +39,23 @@ def install_dataset_metadata_compat(data_module):
     data_module.convert_dataset_str_to_list = convert
 
 
+def install_local_audio_loader(data_module, dataset_dir):
+    """Route this run's local data through the same explicit loader as preflight."""
+    from rime_dev import load_training_audiofolder
+
+    root = Path(dataset_dir).resolve()
+    original = data_module.load_dataset
+
+    def load(path, *args, **kwargs):
+        if isinstance(path, (str, Path)) and Path(path).resolve() == root:
+            if kwargs.get("streaming", False):
+                raise ValueError("The complete local baseline is not a streaming dataset")
+            return load_training_audiofolder(root, split=kwargs.get("split"))
+        return original(path, *args, **kwargs)
+
+    data_module.load_dataset = load
+
+
 def select_trainable_parts(model, last_layers):
     layers = model.decoder.model.decoder.layers
     if not 1 <= last_layers <= len(layers):
@@ -104,6 +121,7 @@ def main():
     ParlerTTSForConditionalGeneration.gradient_checkpointing_enable = checkpointing
     from training import data as training_data
     install_dataset_metadata_compat(training_data)
+    install_local_audio_loader(training_data, config["train_dataset_name"])
     from training.run_parler_tts_training import main as official_main
     sys.argv = ["run_parler_tts_training", str(config_path)]
     official_main()

@@ -22,7 +22,7 @@ from pathlib import Path
 from rime_dev import (
     VAANI_REPO, VAANI_REVISION, VAANI_PREFIX, MODEL_REPO, MODEL_REVISION,
     PARLER_COMMIT, build_manifest, create_pair_review, create_tts_review,
-    make_training_config, prepare_audiofolder, read_csv, run_logged,
+    make_training_config, prepare_audiofolder, load_training_audiofolder, read_csv, run_logged,
     score_pair_review, score_tts_review, sha256_file, validate_complete_baseline,
     write_csv, write_json,
 )
@@ -99,15 +99,31 @@ def pinned_model(run, api):
     write_json(run / "local_paths.json", dict(model=str(model), description_tokenizer=str(description)))
     return model, description, config
 
+def check_training_data(run_dir):
+    """Check actual audio schema, population and decoding before a GPU run."""
+    run = Path(run_dir).resolve()
+    raw = load_training_audiofolder(run / "audiofolder", sampling_rate=44100)
+    report = {}
+    for split, file in (("train", "train_population.csv"), ("validation", "validation_population.csv")):
+        population = read_csv(run / file)
+        expected = {r["pair_id"]: r["transcript"] for r in population}
+        if len(raw[split]) != len(population) or dict(zip(raw[split]["id"], raw[split]["text"])) != expected:
+            raise ValueError("Audio dataset does not match the exact recorded population")
+        audio = raw[split][0]["audio"]
+        if audio["sampling_rate"] != 44100 or len(audio["array"]) == 0:
+            raise ValueError(f"Audio decoding preflight failed for {split}")
+        report[split] = dict(pairs=len(raw[split]), audio_column=True,
+                             first_clip_decoded=True, sampling_rate=audio["sampling_rate"])
+    print("Audio data preflight passed:", json.dumps(report), flush=True)
+    return raw
+
+
 def train(args):
     torch = require_gpu()
     manifest, run = Path(args.manifest).resolve(), Path(args.run_dir).resolve()
     # Fail on an absent/incomplete baseline before cloning source or downloading weights.
     validate_complete_baseline(manifest)
     run.mkdir(parents=True, exist_ok=True)
-    api = authenticate()
-    source = pin_training_source()
-    model, description, model_config = pinned_model(run, api)
     dataset_dir = run / "audiofolder"
     if dataset_dir.exists():
         recipe = json.loads((run / "data_recipe.json").read_text(encoding="utf-8"))
@@ -118,14 +134,13 @@ def train(args):
         validate_complete_baseline(manifest)
     else:
         dataset_dir, recipe = prepare_audiofolder(manifest, run, seed=args.seed)
-    from datasets import load_dataset, load_from_disk
+    from datasets import load_from_disk
     from transformers import AutoTokenizer
-    raw = load_dataset(str(dataset_dir), "default")
-    for split, file in (("train", "train_population.csv"), ("validation", "validation_population.csv")):
-        population = read_csv(run / file)
-        expected = {r["pair_id"]: r["transcript"] for r in population}
-        if len(raw[split]) != len(population) or dict(zip(raw[split]["id"], raw[split]["text"])) != expected:
-            raise ValueError("AudioFolder does not match the exact recorded population")
+    raw = check_training_data(run)
+    api = authenticate()
+    source = pin_training_source()
+    model, description, model_config = pinned_model(run, api)
+
     steps = args.max_steps or math.ceil(recipe["train_pairs"] / args.accumulation_steps) * args.epochs
     dtype = "bfloat16" if torch.cuda.is_bf16_supported() else "float32"
     config = make_training_config(run, dataset_dir, model, description, recipe,
@@ -259,6 +274,9 @@ def generate(args):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check-training-data", help="CPU-only schema, population and first-clip decode check; no model download")
+    check.add_argument("--run-dir", required=True)
+    check.set_defaults(handler=lambda a: check_training_data(a.run_dir))
     t = commands.add_parser("train-baseline", help="Train the Part 1 TTS control on every prescribed baseline pair")
     t.add_argument("--manifest", required=True)
     t.add_argument("--run-dir", required=True)
