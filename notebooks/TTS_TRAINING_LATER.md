@@ -51,6 +51,28 @@ The command encodes all original recordings through the frozen audio codec and p
 
 On success, the trained checkpoint is `artifacts/baseline_tts_3060_v1/model/`, with `training_completed.json`, `trainable_parameters.json`, `gradient_check.json` and logs beside it. No success is claimed until the actual run produces these. No training-time estimate or guaranteed fit on 12 GB is assumed.
 
+### Retry after the optional-metadata loader error
+
+If preprocessing failed with `TypeError: 'NoneType' object is not subscriptable` at
+`metadata_dataset_names[i]`, pull the updated scripts. The pinned upstream loader
+does not handle its own absent-metadata default. Our wrapper now passes one absent
+metadata entry per dataset, using the transcripts/descriptions already in the audio
+folder. The pinned vendor checkout and baseline population are not modified.
+
+Because the wrapper hash changed, preserve the failed run and use a new directory:
+
+```bash
+python -u notebooks/rime_training_cli.py train-baseline \
+  --manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv \
+  --run-dir artifacts/baseline_tts_3060_v2 \
+  --epochs 1 \
+  --train-last-layers 2
+```
+
+Keep the same `HF_HOME` as the first attempt to reuse downloaded model weights.
+Read completion records and model files under `baseline_tts_3060_v2` for this retry.
+The failed attempt and its elapsed time remain part of the compute record.
+
 ## Later evaluation
 
 Development speech generation remains available through `rime_training_cli.py dev-text-template`, `generate-baseline` and `score-tts`; notebook 02 shows the workflow. Use separate native-checked dev text, never your 100 official held-out contributions. These listening diagnostics are not official CMOS/identity points.

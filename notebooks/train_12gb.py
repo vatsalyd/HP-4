@@ -11,6 +11,34 @@ import sys
 from pathlib import Path
 
 
+def install_dataset_metadata_compat(data_module):
+    """Support audio folders with embedded metadata in the pinned upstream loader.
+
+    That revision indexes metadata_dataset_names even when its default is None.
+    Normalize its single-dataset strings to aligned lists and explicitly represent
+    the absent metadata source as None per dataset. Never load a second dataset.
+    The vendor checkout remains unchanged; this wrapper is hashed in source_pins.
+    """
+    original = data_module.convert_dataset_str_to_list
+
+    def convert(dataset_names, dataset_config_names, metadata_dataset_names=None,
+                splits=None, dataset_samples=None, default_split="train"):
+        if metadata_dataset_names is None:
+            if isinstance(dataset_names, str):
+                dataset_names = dataset_names.split("+")
+                dataset_config_names = dataset_config_names.split("+")
+                splits = splits.split("+") if splits is not None else None
+                dataset_samples = dataset_samples.split("+") if dataset_samples is not None else None
+            metadata_dataset_names = [None] * len(dataset_names)
+        return original(dataset_names=dataset_names,
+                        dataset_config_names=dataset_config_names,
+                        metadata_dataset_names=metadata_dataset_names,
+                        splits=splits, dataset_samples=dataset_samples,
+                        default_split=default_split)
+
+    data_module.convert_dataset_str_to_list = convert
+
+
 def select_trainable_parts(model, last_layers):
     layers = model.decoder.model.decoder.layers
     if not 1 <= last_layers <= len(layers):
@@ -74,6 +102,8 @@ def main():
 
     ParlerTTSForConditionalGeneration.from_pretrained = classmethod(load_selected)
     ParlerTTSForConditionalGeneration.gradient_checkpointing_enable = checkpointing
+    from training import data as training_data
+    install_dataset_metadata_compat(training_data)
     from training.run_parler_tts_training import main as official_main
     sys.argv = ["run_parler_tts_training", str(config_path)]
     official_main()

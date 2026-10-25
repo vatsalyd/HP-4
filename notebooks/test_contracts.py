@@ -19,7 +19,7 @@ from rime_dev import (
 )
 from rime_cli import parser
 from rime_training_cli import parser as training_parser, download_snapshot
-from train_12gb import select_trainable_parts
+from train_12gb import select_trainable_parts, install_dataset_metadata_compat
 from vaani_source import (
     download_shard, iter_source_records, read_local_shard,
     retry_network_call, validate_shard_list, SOURCE_COLUMNS,
@@ -162,6 +162,40 @@ class Contracts(unittest.TestCase):
         args = training_parser().parse_args(["train-baseline", "--manifest", "full.csv", "--run-dir", "run", "--prepare-only"])
         self.assertTrue(args.prepare_only)
         self.assertEqual(args.epochs, 1)
+
+    def upstream_dataset_converter(self):
+        fixture = Path(__file__).parent / "test_fixtures" / "parler_dataset_converter.py"
+        spec = importlib.util.spec_from_file_location("pinned_parler_dataset_converter", fixture)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_pinned_metadata_failure_and_fix_for_both_splits(self):
+        module = self.upstream_dataset_converter()
+        with self.assertRaises(TypeError):
+            module.convert_dataset_str_to_list("audiofolder", "default", splits="train")
+        install_dataset_metadata_compat(module)
+        for split in ("train", "validation"):
+            result = module.convert_dataset_str_to_list("audiofolder", "default", splits=split)
+            self.assertEqual(result, [dict(name="audiofolder", config="default", split=split,
+                                          metadata_dataset_name=None, samples=None)])
+
+    def test_metadata_fix_preserves_explicit_metadata_and_validation(self):
+        module = self.upstream_dataset_converter()
+        install_dataset_metadata_compat(module)
+        result = module.convert_dataset_str_to_list("audiofolder", "default", "metadata", "train")
+        self.assertEqual(result[0]["metadata_dataset_name"], "metadata")
+        with self.assertRaises(ValueError):
+            module.convert_dataset_str_to_list("one+two", "default", splits="train+train")
+
+    def test_metadata_fix_preserves_list_inputs_and_sample_weights(self):
+        module = self.upstream_dataset_converter()
+        install_dataset_metadata_compat(module)
+        result = module.convert_dataset_str_to_list(["one", "two"], ["default", "default"],
+                                                    splits=["train", "validation"],
+                                                    dataset_samples=["3", "7"])
+        self.assertEqual([r["samples"] for r in result], [3., 7.])
+        self.assertEqual([r["metadata_dataset_name"] for r in result], [None, None])
 
     def test_connection_reset_is_retried(self):
         operation = mock.Mock(side_effect=[ConnectionResetError(104, "reset"), "done"])
