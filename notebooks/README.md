@@ -17,6 +17,7 @@ The default development review budget is **50 pairs with one native reviewer**, 
 |---|---|
 | `rime_cli.py` | Build baseline, prepare dev review, score pairs, export report |
 | `rime_dev.py` | Prescribed cleaning, hashes, completeness checks and scoring |
+| `vaani_source.py` | Sequential cached shard downloads, temporary-network retries and local Parquet reading |
 | `setup_server.sh` | Remote CPU/data setup by default; existing setup can be reused |
 | `requirements-data.txt` | Core data dependencies; no Torch/training stack |
 | `01_Maithili_Baseline_CSV_and_Dev_Score.ipynb` | Optional notebook for the same data workflow |

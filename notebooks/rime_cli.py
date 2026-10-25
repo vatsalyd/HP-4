@@ -15,6 +15,7 @@ from rime_dev import (
     VAANI_REPO, VAANI_REVISION, VAANI_PREFIX, build_manifest, create_pair_review,
     score_pair_review, validate_complete_baseline, write_baseline_dev_report, write_json,
 )
+from vaani_source import iter_source_records, retry_network_call, validate_shard_list
 
 
 def authenticate():
@@ -24,7 +25,7 @@ def authenticate():
     if not os.environ["HF_TOKEN"]:
         raise ValueError("Accept Vaani access and supply a Hugging Face read token")
     api = HfApi(token=os.environ["HF_TOKEN"])
-    api.whoami()
+    retry_network_call(api.whoami, label="Hugging Face token check")
     return api
 
 
@@ -66,28 +67,33 @@ def build(args):
             raise ValueError("Existing manifest has a different source revision")
         print("Reusing complete verified manifest; no download needed:", manifest)
     else:
-        from datasets import Audio, load_dataset
         api = authenticate()
-        info = api.dataset_info(VAANI_REPO, revision=VAANI_REVISION)
-        if info.sha != VAANI_REVISION:
-            raise ValueError("Unexpected dataset revision")
-        card = info.card_data.to_dict()
-        metadata = next(c for c in card["dataset_info"] if c["config_name"] == "audio/Maithili")
-        expected = next(s["num_examples"] for s in metadata["splits"] if s["name"] == "train")
-        files = sorted(p for p in api.list_repo_files(VAANI_REPO, repo_type="dataset", revision=VAANI_REVISION)
-                       if p.startswith(VAANI_PREFIX + "train-") and p.endswith(".parquet"))
-        if not files:
-            raise ValueError("No pinned Maithili shards found")
+        source_path = output / "source.json"
+        if source_path.exists():
+            cached = json.loads(source_path.read_text(encoding="utf-8"))
+            if cached.get("repo") != VAANI_REPO or cached.get("revision") != VAANI_REVISION:
+                raise ValueError("Cached source metadata differs from the prescribed pool")
+            files = validate_shard_list(cached["files"])
+            expected = cached["expected_rows"]
+            print("Reusing pinned source listing:", source_path)
+        else:
+            info = retry_network_call(lambda: api.dataset_info(VAANI_REPO, revision=VAANI_REVISION),
+                                      label="Pinned dataset metadata")
+            if info.sha != VAANI_REVISION:
+                raise ValueError("Unexpected dataset revision")
+            card = info.card_data.to_dict()
+            metadata = next(c for c in card["dataset_info"] if c["config_name"] == "audio/Maithili")
+            expected = next(s["num_examples"] for s in metadata["splits"] if s["name"] == "train")
+            files = retry_network_call(lambda: sorted(
+                p for p in api.list_repo_files(VAANI_REPO, repo_type="dataset", revision=VAANI_REVISION)
+                if p.startswith(VAANI_PREFIX + "train-") and p.endswith(".parquet")),
+                label="Pinned source shard listing")
+            files = validate_shard_list(files)
         write_json(output / "source.json", dict(repo=VAANI_REPO, revision=VAANI_REVISION,
-                   expected_rows=expected, files=files, loader="explicit pinned Maithili Parquet shards"))
+                   expected_rows=expected, files=files,
+                   loader="sequential cached hf_hub_download; local PyArrow batches"))
         print(f"Complete baseline: {len(files)} pinned shards, {expected:,} source clips.", flush=True)
-        urls = [f"hf://datasets/{VAANI_REPO}@{VAANI_REVISION}/{p}" for p in files]
-        source = load_dataset("parquet", data_files={"train": urls}, split="train",
-                              streaming=True, token=os.environ["HF_TOKEN"])
-        required = {"audio", "transcript", "speakerID", "UtteranceSequenceID", "language"}
-        if source.features is None or not required <= set(source.features):
-            raise ValueError(f"Unexpected source schema: {source.features}")
-        source = source.cast_column("audio", Audio(decode=False))
+        source = iter_source_records(files, os.environ["HF_TOKEN"])
         manifest, summary = build_manifest(source, output, expected_source_rows=expected, source_files=files)
         validate_complete_baseline(manifest)
     print(json.dumps({k: v for k, v in summary.items() if k != "source_files"}, indent=2))
@@ -133,6 +139,8 @@ def parser():
 
 def main():
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "120")
+    os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "60")
     args = parser().parse_args()
     if getattr(args, "review_pairs", 1) <= 0:
         raise ValueError("review-pairs must be positive")

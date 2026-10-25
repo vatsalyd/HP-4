@@ -40,7 +40,9 @@ The command scans every clip in pinned Vaani Maithili revision `9e6ed4f94f7060e6
 5. Collapse whitespace; exclude newly empty transcripts.
 6. Keep each eligible original audio once and write the sorted, hashed complete manifest.
 
-No ASR correction, extra language/quality filter, spelling normalization, audio trimming or re-encoding is added. Ambiguous/corrupt cases stop with an error for inspection. The full source is approximately 53.1 GB compressed, plus audio/cache disk requirements. Long scans should run in your existing `tmux`/`screen` if available. Rerunning an incomplete scan restarts source iteration while reusing verified audio; completed manifests are checked and reused without redownloading the pool.
+No ASR correction, extra language/quality filter, spelling normalization, audio trimming or re-encoding is added. Ambiguous/corrupt cases stop with an error for inspection. The full source is approximately 53.1 GB compressed, plus retained audio. Shards are downloaded one at a time into the Hugging Face cache, then read locally in small PyArrow batches. This avoids the parallel `hf://` metadata resolution that reset on the server. Allow space for all cached shards plus retained audio; keep that cache between retries. Temporary network resets/timeouts/429/5xx errors are retried; authentication and data errors are not silently ignored. No shard is skipped. Persistent network/proxy restrictions still need to be resolved on the server.
+
+Long scans should run in your existing `tmux`/`screen` if available. Rerunning an incomplete scan restarts source iteration while reusing cached shards and verified audio. A pinned local `source.json` is reused instead of refetching the file listing. Completed manifests are checked and reused without redownloading the pool. Existing download caches and output directories should not be deleted for this fix. No new dependencies are needed.
 
 Output:
 

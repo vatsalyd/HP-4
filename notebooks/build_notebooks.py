@@ -70,7 +70,7 @@ print("Complete baseline output:", DATA_ROOT)
 
     Cleaning: start with non-empty transcripts; exclude the three forbidden markers case-insensitively; remove other square/angle tags but retain words between paired tags; delete curly-braced text and `--`; collapse whitespace and remove empty results. Do not normalize spelling, translate, filter Hindi with ASR, trim or resample the original recordings in this baseline.
 
-    The full source is approximately 53.1 GB compressed. Allow ample disk for downloads/cache and original audio. No model weights are downloaded. Re-running an interrupted scan restarts source iteration while reusing verified original-audio files; it is not a row-offset resume.
+    The full source is approximately 53.1 GB compressed. Shards are downloaded sequentially with temporary-network retries, cached, and read locally in small PyArrow batches. Allow disk for the entire shard cache plus retained original audio. No model weights are downloaded. Re-running an interrupted scan restarts source iteration while reusing cached shards and verified original-audio files; it is not a row-offset resume. Failed shards are never skipped.
     '''),
     code('''
 run_logged(command, DATA_ROOT/"build.log", cwd=PROJECT)

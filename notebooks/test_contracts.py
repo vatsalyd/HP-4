@@ -20,6 +20,10 @@ from rime_dev import (
 from rime_cli import parser
 from rime_training_cli import parser as training_parser
 from train_12gb import select_trainable_parts
+from vaani_source import (
+    download_shard, iter_source_records, read_local_shard,
+    retry_network_call, validate_shard_list, SOURCE_COLUMNS,
+)
 
 
 def wav_bytes(frames):
@@ -142,6 +146,79 @@ class Contracts(unittest.TestCase):
     def test_data_cli_has_no_training_command(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             parser().parse_args(["train-baseline", "--manifest", "unused.csv", "--run-dir", "unused"])
+
+    def test_connection_reset_is_retried(self):
+        operation = mock.Mock(side_effect=[ConnectionResetError(104, "reset"), "done"])
+        with mock.patch("vaani_source.time.sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(retry_network_call(operation, label="fixture", attempts=2), "done")
+        self.assertEqual(operation.call_count, 2)
+        sleep.assert_called_once_with(2)
+
+    def test_permission_error_is_not_treated_as_transient(self):
+        error = RuntimeError("forbidden")
+        error.response = types.SimpleNamespace(status_code=403)
+        operation = mock.Mock(side_effect=error)
+        with mock.patch("vaani_source.time.sleep") as sleep, self.assertRaises(RuntimeError):
+            retry_network_call(operation, label="fixture", attempts=5)
+        self.assertEqual(operation.call_count, 1)
+        sleep.assert_not_called()
+
+    def test_cached_shard_does_not_make_remote_request(self):
+        fetch = mock.Mock(return_value=str(self.root / "cached.parquet"))
+        path = download_shard("audio/Maithili/train-00000-of-00001.parquet", "fixture-token", fetch=fetch)
+        self.assertEqual(path.name, "cached.parquet")
+        fetch.assert_called_once()
+        self.assertTrue(fetch.call_args.kwargs["local_files_only"])
+        self.assertEqual(fetch.call_args.kwargs["revision"], "9e6ed4f94f7060e633cbc500480623ae7521522c")
+
+    def test_download_retries_preserve_pinned_filename(self):
+        fetch = mock.Mock(side_effect=[FileNotFoundError(), ConnectionResetError(104, "reset"), str(self.root / "download.parquet")])
+        filename = "audio/Maithili/train-00000-of-00001.parquet"
+        with mock.patch("vaani_source.time.sleep"), contextlib.redirect_stdout(io.StringIO()):
+            path = download_shard(filename, "fixture-token", fetch=fetch, attempts=2)
+        self.assertEqual(path.name, "download.parquet")
+        self.assertEqual(fetch.call_count, 3)
+        self.assertTrue(all(c.kwargs["filename"] == filename for c in fetch.call_args_list))
+
+    def test_shards_are_read_sequentially_and_failure_is_not_skipped(self):
+        files = [f"audio/Maithili/train-{i:05d}-of-00002.parquet" for i in range(2)]
+        events = []
+        def download(filename, token, attempts):
+            events.append(("download", filename))
+            if filename == files[1]:
+                raise RuntimeError("exhausted retries")
+            return Path(filename)
+        def read(path):
+            events.append(("read", path.as_posix()))
+            yield {"source": path.as_posix()}
+        with contextlib.redirect_stdout(io.StringIO()):
+            source = iter_source_records(files, "fixture-token", download=download, read_records=read)
+            self.assertEqual(next(source)["source"], files[0])
+            with self.assertRaises(RuntimeError):
+                next(source)
+        self.assertEqual([e[0] for e in events], ["download", "read", "download"])
+        with self.assertRaises(ValueError):
+            validate_shard_list(files[:1])
+
+    def test_local_parquet_reader_preserves_audio_bytes(self):
+        original = wav_bytes(16)
+        row = dict(audio={"bytes": original, "path": "original.wav"}, transcript="words",
+                   speakerID="speaker", UtteranceSequenceID=1, language="Maithili")
+        parquet = mock.Mock()
+        parquet.schema_arrow.names = list(SOURCE_COLUMNS)
+        batch = mock.Mock()
+        batch.to_pylist.return_value = [row]
+        parquet.iter_batches.return_value = iter([batch])
+        pq = types.ModuleType("pyarrow.parquet")
+        pq.ParquetFile = mock.Mock(return_value=parquet)
+        parent = types.ModuleType("pyarrow")
+        parent.parquet = pq
+        with mock.patch.dict(sys.modules, {"pyarrow": parent, "pyarrow.parquet": pq}):
+            records = list(read_local_shard(self.root / "fixture.parquet"))
+        self.assertEqual(records[0]["audio"]["bytes"], original)
+        self.assertEqual(parquet.iter_batches.call_args.kwargs["use_threads"], False)
+        self.assertEqual(parquet.iter_batches.call_args.kwargs["batch_size"], 16)
+        parquet.close.assert_called_once()
 
     def test_cached_data_workflow_reports_pending_then_real_single_reviewer_score(self):
         path, _, _, _ = self.make_manifest()
