@@ -1,4 +1,4 @@
-"""Optional later TTS workflow. Not part of baseline-data gathering or first pair scores."""
+"""Part 1 second baseline: train the TTS control on the complete prescribed data."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,7 @@ from rime_dev import (
     score_pair_review, score_tts_review, sha256_file, validate_complete_baseline,
     write_csv, write_json,
 )
+from vaani_source import retry_network_call
 
 HERE = Path(__file__).resolve().parent
 
@@ -36,7 +37,7 @@ def authenticate():
     if not os.environ["HF_TOKEN"]:
         raise ValueError("Accept repository access and supply a Hugging Face read token")
     api = HfApi(token=os.environ["HF_TOKEN"])
-    api.whoami()
+    retry_network_call(api.whoami, label="Hugging Face token check")
     return api
 
 def require_gpu():
@@ -64,17 +65,29 @@ def pin_training_source():
     subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "-e", str(source)])
     return source
 
+def download_snapshot(repo, revision, token, patterns, *, snapshot=None):
+    if snapshot is None:
+        from huggingface_hub import snapshot_download
+        snapshot = snapshot_download
+    # The server previously reset parallel Hub requests. Keep model downloads sequential too.
+    return Path(retry_network_call(
+        lambda: snapshot(repo_id=repo, revision=revision, token=token,
+                         allow_patterns=patterns, max_workers=1, etag_timeout=60),
+        label=f"Checkpoint download: {repo}@{revision}",
+    ))
+
+
 def pinned_model(run, api):
-    from huggingface_hub import snapshot_download
     pins_path = run / "source_pins.json"
     existing = json.loads(pins_path.read_text(encoding="utf-8")) if pins_path.exists() else None
-    model = Path(snapshot_download(MODEL_REPO, revision=MODEL_REVISION,
-                 token=os.environ["HF_TOKEN"], allow_patterns=["*.json", "*.model", "*.safetensors", "*.txt"]))
+    model = download_snapshot(MODEL_REPO, MODEL_REVISION, os.environ["HF_TOKEN"],
+                              ["*.json", "*.model", "*.safetensors", "*.txt"])
     config = json.loads((model / "config.json").read_text(encoding="utf-8"))
     desc_repo = config["text_encoder"]["_name_or_path"]
-    desc_revision = existing["description_tokenizer_revision"] if existing else api.model_info(desc_repo).sha
-    description = Path(snapshot_download(desc_repo, revision=desc_revision,
-                       token=os.environ["HF_TOKEN"], allow_patterns=["*.json", "*.model", "*.txt"]))
+    desc_revision = existing["description_tokenizer_revision"] if existing else retry_network_call(
+        lambda: api.model_info(desc_repo), label="Description tokenizer revision").sha
+    description = download_snapshot(desc_repo, desc_revision, os.environ["HF_TOKEN"],
+                                    ["*.json", "*.model", "*.txt"])
     pins = dict(base_model=MODEL_REPO, base_model_revision=MODEL_REVISION,
                 official_training_commit=PARLER_COMMIT,
                 description_tokenizer=desc_repo, description_tokenizer_revision=desc_revision,
@@ -89,6 +102,8 @@ def pinned_model(run, api):
 def train(args):
     torch = require_gpu()
     manifest, run = Path(args.manifest).resolve(), Path(args.run_dir).resolve()
+    # Fail on an absent/incomplete baseline before cloning source or downloading weights.
+    validate_complete_baseline(manifest)
     run.mkdir(parents=True, exist_ok=True)
     api = authenticate()
     source = pin_training_source()
@@ -132,6 +147,22 @@ def train(args):
                gpu_count=1, torch=torch.__version__, cuda=torch.version.cuda, dtype=dtype))
     (run / "installed_packages.txt").write_text(subprocess.check_output(
         [sys.executable, "-m", "pip", "freeze"], text=True), encoding="utf-8")
+    free_vram, total_vram = torch.cuda.mem_get_info()
+    preparation = dict(stage="training inputs and configuration prepared",
+                       training_pairs=recipe["train_pairs"],
+                       training_speakers=recipe["train_speakers"],
+                       full_baseline_data=True, manifest_sha256=sha256_file(manifest),
+                       model=MODEL_REPO, model_revision=MODEL_REVISION,
+                       optimizer_steps=steps, microbatch=1,
+                       gradient_accumulation=args.accumulation_steps,
+                       train_last_decoder_layers=args.train_last_layers,
+                       dtype=dtype, free_vram_bytes=free_vram, total_vram_bytes=total_vram,
+                       note="This preparation stage has not verified a model forward/backward or GPU fit. Training later records its gradient check and completion separately.")
+    write_json(run / "preparation.json", preparation)
+    print(json.dumps(preparation, indent=2), flush=True)
+    if args.prepare_only:
+        print("Preparation complete. Rerun the SAME command without --prepare-only to encode audio and train.")
+        return
     base_command = [sys.executable, str(HERE / "train_12gb.py"), "--source-dir", str(source),
                     "--train-last-layers", str(args.train_last_layers), "--config"]
     cache = run / "encoded_dataset"
@@ -228,7 +259,7 @@ def generate(args):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="command", required=True)
-    t = commands.add_parser("train-baseline", help="Optional later TTS training on the complete manifest")
+    t = commands.add_parser("train-baseline", help="Train the Part 1 TTS control on every prescribed baseline pair")
     t.add_argument("--manifest", required=True)
     t.add_argument("--run-dir", required=True)
     t.add_argument("--epochs", type=int, default=1)
@@ -237,6 +268,8 @@ def parser():
     t.add_argument("--learning-rate", type=float, default=1e-5)
     t.add_argument("--accumulation-steps", type=int, default=8)
     t.add_argument("--seed", type=int, default=42)
+    t.add_argument("--prepare-only", action="store_true",
+                   help="Verify inputs, download pinned weights and write configuration; stop before codec/GPU training")
     t.set_defaults(handler=train)
     d = commands.add_parser("dev-text-template")
     d.add_argument("--output", required=True)
@@ -257,6 +290,8 @@ def main():
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
     os.environ["WANDB_DISABLED"] = "true"
+    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "120")
+    os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "60")
     args = parser().parse_args()
     for name in ("epochs", "max_steps", "train_last_layers", "accumulation_steps", "count"):
         value = getattr(args, name, None)

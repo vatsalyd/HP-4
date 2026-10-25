@@ -18,7 +18,7 @@ from rime_dev import (
     prepare_audiofolder, read_csv, score_pair_review, sha256_file, write_csv, write_baseline_dev_report,
 )
 from rime_cli import parser
-from rime_training_cli import parser as training_parser
+from rime_training_cli import parser as training_parser, download_snapshot
 from train_12gb import select_trainable_parts
 from vaani_source import (
     download_shard, iter_source_records, read_local_shard,
@@ -146,6 +146,22 @@ class Contracts(unittest.TestCase):
     def test_data_cli_has_no_training_command(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             parser().parse_args(["train-baseline", "--manifest", "unused.csv", "--run-dir", "unused"])
+
+    def test_training_snapshot_download_is_pinned_sequential_and_retried(self):
+        snapshot = mock.Mock(side_effect=[ConnectionResetError(104, "reset"), str(self.root)])
+        with mock.patch("vaani_source.time.sleep"), contextlib.redirect_stdout(io.StringIO()):
+            path = download_snapshot("owner/model", "fixture-revision", "fixture-token", ["*.json"], snapshot=snapshot)
+        self.assertEqual(path, self.root)
+        self.assertEqual(snapshot.call_count, 2)
+        for call in snapshot.call_args_list:
+            self.assertEqual(call.kwargs["revision"], "fixture-revision")
+            self.assertEqual(call.kwargs["max_workers"], 1)
+            self.assertEqual(call.kwargs["etag_timeout"], 60)
+
+    def test_training_preparation_is_an_explicit_non_training_option(self):
+        args = training_parser().parse_args(["train-baseline", "--manifest", "full.csv", "--run-dir", "run", "--prepare-only"])
+        self.assertTrue(args.prepare_only)
+        self.assertEqual(args.epochs, 1)
 
     def test_connection_reset_is_retried(self):
         operation = mock.Mock(side_effect=[ConnectionResetError(104, "reset"), "done"])

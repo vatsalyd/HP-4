@@ -44,7 +44,11 @@ if [[ "$SETUP_MODE" == "train" ]]; then
   command -v nvidia-smi >/dev/null
   nvidia-smi
 fi
-"$PYTHON_BIN" -m venv .venv
+if [[ ! -x .venv/bin/python ]]; then
+  "$PYTHON_BIN" -m venv .venv
+else
+  .venv/bin/python -c 'import sys; assert (3,10) <= sys.version_info[:2] <= (3,11), "Existing environment must use Python 3.10 or 3.11"'
+fi
 .venv/bin/python -m pip install --upgrade pip
 if [[ "$SETUP_MODE" == "train" ]]; then
   # RTX 3060 supports this stack; the installed driver must support CUDA 12.1.

@@ -1,4 +1,6 @@
-# Current task: baseline data and first development pair precision
+# Part 1 baselines: prescribed data and trained voice control
+
+**Current next step:** the baseline data collection is complete. Prepare/train the second baseline using [TTS_TRAINING_LATER.md](TTS_TRAINING_LATER.md). It has the commands for the pinned Indic Parler checkpoint, full 10,031-pair training population and RTX 3060 12 GB recipe. The sections below describe the separate data/precision workflow.
 
 Use [REMOTE_RUNBOOK.md](REMOTE_RUNBOOK.md). The current workflow:
 
@@ -23,6 +25,6 @@ The default development review budget is **50 pairs with one native reviewer**, 
 | `01_Maithili_Baseline_CSV_and_Dev_Score.ipynb` | Optional notebook for the same data workflow |
 | `test_contracts.py` | Dependency-free contract tests |
 
-Earlier training work is preserved separately in `rime_training_cli.py`, `train_12gb.py`, `synthesize_dev.py` and notebook 02. It is not part of the current task; see [TTS_TRAINING_LATER.md](TTS_TRAINING_LATER.md) if you return to it. This data-only score is not the voice-gain result, the whole Part 1 evaluation or the entire Week-1 submission across all four parts.
+Training uses `rime_training_cli.py`, `train_12gb.py`, `synthesize_dev.py` and notebook 02. The data-only precision score is not the voice-gain result, the whole Part 1 evaluation or the entire Week-1 submission across all four parts.
 
 Rule authority: `InterIIT_2026_Rime_Challenge_two_tracks_clarified.pdf`, choosing-track requirements and Part 1 baseline/evaluation rules, pp. 4–6. The frozen submission draft is unchanged. No measured result is prefilled, and no dependencies were installed locally for these edits.
