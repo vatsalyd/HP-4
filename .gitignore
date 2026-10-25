@@ -1,0 +1,15 @@
+# Runtime artifacts and credentials stay on the machine where they are created.
+.venv/
+venv/
+.cache/
+artifacts/
+vendor/
+tmp/
+.dist/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+*.log
