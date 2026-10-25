@@ -1,4 +1,10 @@
 -r requirements-data.txt
+librosa==0.10.2.post1
+numba==0.60.0
+llvmlite==0.43.0
+scipy==1.14.1
+ipykernel==6.29.5
+ipywidgets==8.1.5
 # Install matching CUDA torch/torchaudio separately (README), before this file.
 transformers==4.46.1
 accelerate==1.1.1

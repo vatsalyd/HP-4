@@ -97,21 +97,18 @@ def _audio_bytes(audio):
     raise ValueError("Audio bytes unavailable; do not substitute decoded/re-encoded audio")
 
 
-def build_manifest(records, root, *, mode="dev", max_pairs=300,
-                   expected_source_rows=None, source_files=None):
-    """Consume source-order records. DEV is a prefix pilot, never a full baseline.
+def build_manifest(records, root, *, expected_source_rows, source_files=None):
+    """Consume the complete pinned pool in source order, with no pair-count cap.
 
     Original audio bytes are preserved. Failures abort rather than adding an
     unauthorized quality/length/language filter to the prescribed baseline.
     """
     import soundfile as sf
 
-    if mode not in {"dev", "full"}:
-        raise ValueError("mode must be dev or full")
-    if mode == "dev" and (not isinstance(max_pairs, int) or max_pairs < 2):
-        raise ValueError("DEV max_pairs must be an integer >= 2")
+    if not isinstance(expected_source_rows, int) or expected_source_rows <= 0:
+        raise ValueError("The pinned source row count is required for a complete baseline")
     root = Path(root).resolve()
-    name = "dev_baseline_pipeline_manifest.csv" if mode == "dev" else "baseline_pipeline_manifest.csv"
+    name = "baseline_pipeline_manifest.csv"
     path = root / name
     if path.exists():
         raise FileExistsError(f"{path} exists. Reuse it or choose a NEW output folder.")
@@ -119,7 +116,7 @@ def build_manifest(records, root, *, mode="dev", max_pairs=300,
     audio_dir = root / "audio" / "original"
     audio_dir.mkdir(parents=True, exist_ok=True)
     rows, by_hash, counts = [], {}, Counter()
-    scanned, exhausted = 0, True
+    scanned = 0
     audit_tmp = root / (name + ".audit.csv.partial")
     with audit_tmp.open("w", newline="", encoding="utf-8") as f:
         audit = csv.DictWriter(f, fieldnames=["source_row", "decision", "pair_id"], lineterminator="\n")
@@ -167,20 +164,17 @@ def build_manifest(records, root, *, mode="dev", max_pairs=300,
             audit.writerow(dict(source_row=index, decision=decision, pair_id=pair_id))
             if scanned % 5000 == 0:
                 print(f"Scanned {scanned:,} source rows; retained {len(rows):,} unique pairs", flush=True)
-            if mode == "dev" and len(rows) >= max_pairs:
-                exhausted = False  # No claim that the remaining source has been inspected.
-                break
-    complete = exhausted and (expected_source_rows is None or scanned == expected_source_rows)
-    if mode == "full" and (not complete or expected_source_rows is None):
+    complete = scanned == expected_source_rows
+    if not complete:
         raise ValueError(f"Full scan count mismatch: {scanned} versus expected {expected_source_rows}; manifest not written")
     if not rows:
         raise ValueError("No eligible transcripts found; inspect source/schema/access")
     rows.sort(key=lambda row: row["pair_id"])
     write_csv(path, rows, MANIFEST_COLUMNS)
     audit_tmp.replace(root / (name + ".audit.csv"))
-    summary = dict(mode=mode, complete_pool_scan=complete,
-                   usable_as_complete_baseline_manifest=(mode == "full" and complete),
-                   selection=("first eligible unique pairs in pinned shard/row order" if mode == "dev" else "complete pool"),
+    summary = dict(mode="full", complete_pool_scan=complete,
+                   usable_as_complete_baseline_manifest=complete,
+                   selection="complete pool",
                    source_repo=VAANI_REPO, source_revision=VAANI_REVISION,
                    source_prefix=VAANI_PREFIX, ps_config_label="audio/Maithili",
                    source_files=source_files or [], expected_source_rows=expected_source_rows,
@@ -216,23 +210,41 @@ def validate_manifest(path, *, verify_audio=True):
     return rows
 
 
-def create_pair_review(manifest_path, *, count=200, seed=20261025):
-    path = Path(manifest_path).resolve()
+def validate_complete_baseline(path):
+    path = Path(path).resolve()
     rows = validate_manifest(path)
+    summary = json.loads(path.with_suffix(".summary.json").read_text(encoding="utf-8"))
+    if (path.name != "baseline_pipeline_manifest.csv"
+            or summary.get("mode") != "full"
+            or not summary.get("complete_pool_scan")
+            or not summary.get("usable_as_complete_baseline_manifest")
+            or summary.get("scanned_source_rows") != summary.get("expected_source_rows")
+            or summary.get("retained_pairs") != len(rows)
+            or summary.get("manifest_sha256") != sha256_file(path)):
+        raise ValueError("A complete, unchanged prescribed baseline manifest is required")
+    return rows
+
+
+def create_pair_review(manifest_path, *, count=50, seed=20261025, reviewers=2, review_dir=None):
+    path = Path(manifest_path).resolve()
+    rows = validate_complete_baseline(path)
+    if not isinstance(count, int) or count <= 0 or reviewers not in (1, 2):
+        raise ValueError("Choose a positive development sample size and one or two native reviewers")
     chosen = random.Random(seed).sample(rows, min(count, len(rows)))
-    review_dir = path.parent / "pair_review"
+    review_dir = Path(review_dir).resolve() if review_dir else path.parent / "pair_review"
+    listeners = ["A", "B"][:reviewers]
     fields = ["pair_id", "transcript", "audio_path", "audio_clean", "words_match",
               "language_maithili", "notes"]
     payload = [{**{k: r[k] for k in fields[:3]}, "audio_clean": "", "words_match": "",
                 "language_maithili": "", "notes": ""} for r in chosen]
-    for reviewer in ("A", "B"):
+    for reviewer in listeners:
         target = review_dir / f"reviewer_{reviewer}.csv"
         if target.exists():
             raise FileExistsError(f"Protecting existing listener work: {target}")
-    for reviewer in ("A", "B"):
+    for reviewer in listeners:
         write_csv(review_dir / f"reviewer_{reviewer}.csv", payload, fields)
     write_json(review_dir / "selection.json", dict(manifest_sha256=sha256_file(path),
-               seed=seed, count=len(chosen), pair_ids=[r["pair_id"] for r in chosen],
+               seed=seed, count=len(chosen), reviewers=listeners, pair_ids=[r["pair_id"] for r in chosen],
                purpose="internal development sample, NOT the official seeded sample"))
     return review_dir
 
@@ -246,15 +258,19 @@ def _binary(value):
     raise ValueError("Every judgement must be filled with 1/0 or yes/no; blanks are not failures")
 
 
-def score_pair_review(manifest_path):
+def score_pair_review(manifest_path, *, review_dir=None):
     path = Path(manifest_path).resolve()
-    review = path.parent / "pair_review"
+    review = Path(review_dir).resolve() if review_dir else path.parent / "pair_review"
     selection = json.loads((review / "selection.json").read_text(encoding="utf-8"))
     if selection["manifest_sha256"] != sha256_file(path):
         raise ValueError("Manifest changed after review sampling")
-    original = {r["pair_id"]: r for r in read_csv(path)}
+    original = {r["pair_id"]: r for r in validate_complete_baseline(path)}
     listener_scores = []
-    for reviewer in ("A", "B"):
+    listeners = selection.get("reviewers", ["A", "B"])
+    if listeners not in (["A"], ["A", "B"]) or not selection["pair_ids"]:
+        raise ValueError("Invalid development review selection")
+    sheet_hashes = {}
+    for reviewer in listeners:
         rows = read_csv(review / f"reviewer_{reviewer}.csv")
         if len(rows) != len(selection["pair_ids"]) or {r["pair_id"] for r in rows} != set(selection["pair_ids"]):
             raise ValueError("Missing, extra or duplicate reviewed pairs")
@@ -266,57 +282,104 @@ def score_pair_review(manifest_path):
             votes = [_binary(r[k]) for k in ("audio_clean", "words_match", "language_maithili")]
             scores[r["pair_id"]] = int(all(votes))
         listener_scores.append(scores)
-    per_pair = [(listener_scores[0][key] + listener_scores[1][key]) / 2 for key in selection["pair_ids"]]
+        sheet_hashes[reviewer] = sha256_file(review / f"reviewer_{reviewer}.csv")
+    per_pair = [sum(votes[key] for votes in listener_scores) / len(listeners) for key in selection["pair_ids"]]
     result = dict(metric="internal baseline-pair precision", precision=sum(per_pair) / len(per_pair),
-                  n_pairs=len(per_pair), native_listeners=2, denominator=len(per_pair),
+                  n_pairs=len(per_pair), native_listeners=len(listeners), denominator=len(per_pair),
                   manifest_sha256=sha256_file(path),
-                  note="Development only. Official evaluation uses its seed and a fixed denominator of 200; missing positions are incorrect.")
+                  selection_sha256=sha256_file(review / "selection.json"),
+                  reviewer_sheet_sha256=sheet_hashes,
+                  note="Internal development estimate; one reviewer is preliminary. No Week-1 review quota is specified. Official evaluation uses at least two native listeners, its seed and a fixed denominator of 200; missing positions are incorrect.")
     write_json(review / "dev_pair_precision.json", result)
+    write_baseline_dev_report(path, review_dir=review)
     return result
 
 
-def split_by_speaker(rows, *, fraction=0.2, seed=42):
-    if any(not r["speaker_id"] for r in rows):
-        raise ValueError("Missing speaker IDs: resolve these before claiming a speaker-disjoint dev split")
-    speakers = sorted({r["speaker_id"] for r in rows})
-    if len(speakers) < 2:
-        raise ValueError("Need at least two speakers; increase the notebook-1 development subset")
-    random.Random(seed).shuffle(speakers)
-    n = max(1, min(len(speakers) - 1, round(len(speakers) * fraction)))
-    heldout = set(speakers[:n])
-    train = [r for r in rows if r["speaker_id"] not in heldout]
-    dev = [r for r in rows if r["speaker_id"] in heldout]
-    if len(train) < 2 or len(dev) < 2:
-        raise ValueError("Need at least two train and two dev pairs; increase the input subset")
-    return train, dev
+def write_baseline_dev_report(manifest_path, *, review_dir):
+    """Export automatic dataset statistics and real precision, or an explicit pending value."""
+    path = Path(manifest_path).resolve()
+    rows = validate_complete_baseline(path)
+    summary = json.loads(path.with_suffix(".summary.json").read_text(encoding="utf-8"))
+    review = Path(review_dir).resolve()
+    selection_path = review / "selection.json"
+    selection = json.loads(selection_path.read_text(encoding="utf-8")) if selection_path.exists() else {}
+    score_path = review / "dev_pair_precision.json"
+    score = json.loads(score_path.read_text(encoding="utf-8")) if score_path.exists() else None
+    if score:
+        matching = (score.get("manifest_sha256") == sha256_file(path)
+                    and score.get("selection_sha256") == sha256_file(selection_path))
+        for reviewer in selection.get("reviewers", ["A", "B"]):
+            sheet = review / f"reviewer_{reviewer}.csv"
+            matching = matching and sheet.exists() and score.get("reviewer_sheet_sha256", {}).get(reviewer) == sha256_file(sheet)
+        if not matching:
+            score = None  # Edited labels need rescoring, never silently reuse the old result.
+    n_pairs = selection.get("count", "")
+    n_reviewers = len(selection.get("reviewers", ["A", "B"])) if selection else ""
+    precision = score["precision"] if score else ""
+    status = "measured_native_review" if score else "pending_native_review_or_rescoring"
+    records = []
+    for name, value, scope, note in (
+        ("source_clips_scanned", summary["scanned_source_rows"], "complete pinned pool", "Dataset statistic, not PS precision"),
+        ("retained_unique_pairs", len(rows), "complete baseline", "No subset cap"),
+        ("retained_hours", summary["retained_hours"], "complete baseline", "Original-audio duration"),
+        ("retained_speakers", summary["speakers"], "complete baseline", "Nonempty source speaker IDs"),
+        ("pair_retention_fraction", len(rows) / summary["scanned_source_rows"], "complete pinned pool", "Retained unique pairs / all source clips; not a correctness score"),
+    ):
+        records.append(dict(metric=name, value=value, status="measured", scope=scope,
+                            n_pairs="", native_reviewers="", notes=note))
+    records.append(dict(metric="baseline_pair_precision", value=precision, status=status,
+                        scope="own development sample", n_pairs=n_pairs, native_reviewers=n_reviewers,
+                        notes="Human-judged audio cleanliness, word match and Maithili identity; not official seeded evaluation"))
+    columns = ["metric", "value", "status", "scope", "n_pairs", "native_reviewers", "notes"]
+    write_csv(path.parent / "baseline_dev_results.csv", records, columns)
+    display_precision = f"{precision:.4f}" if score else "PENDING native judgement / rescoring"
+    report = f"""# Part 1 prescribed baseline: first development results
+
+Source: `{VAANI_REPO}` at `{VAANI_REVISION}`. Language: Maithili.
+Manifest: `{path.name}`. SHA-256: `{summary['manifest_sha256']}`.
+
+## Complete baseline dataset
+
+| Measurement | Value |
+|---|---:|
+| Source clips scanned | {summary['scanned_source_rows']} |
+| Retained unique pairs | {len(rows)} |
+| Retained hours | {summary['retained_hours']:.4f} |
+| Retained speakers | {summary['speakers']} |
+
+The complete pinned pool was processed using only the prescribed baseline rules. Original audio is retained. No ASR transcription/correction, model training or extra quality filter was used. Dataset counts and retention are statistics, not correctness scores.
+
+## First development precision
+
+- Reviewed sample: {n_pairs or 'not prepared'} pairs, independent of the full training-data population.
+- Native reviewers configured: {n_reviewers or 'not prepared'}.
+- Precision: **{display_precision}**.
+- Review directory: `{review.name}`. Development seed: `{selection.get('seed', 'not prepared')}`.
+
+A native judgement is correct only when the audio is clean, the transcript matches the spoken words and the sentence is Maithili. Accepted spellings and Hindi/English words within otherwise valid Maithili speech are allowed. Precision averages reviewer correctness votes per pair, then averages the pairs. A one-reviewer result is preliminary.
+
+This is a development estimate. No minimum Week-1 review sample/reviewer count is specified in the clarified document; the configured budget is our choice. The later formal evaluation uses its own seed, 200 positions and at least two native listeners. No voice score is produced by this data-only workflow. The report is not an organiser approval of the baseline.
+"""
+    (path.parent / "baseline_dev_report.md").write_text(report, encoding="utf-8")
+    return records
 
 
 DESCRIPTION = "A speaker speaks in Maithili."
 
 
-def prepare_audiofolder(manifest_path, run_dir, *, seed=42, dev_fraction=0.2,
-                        full_baseline=False):
-    """Prepare either a full baseline control or a speaker-disjoint dev experiment.
+def prepare_audiofolder(manifest_path, run_dir, *, seed=42):
+    """Train on every pair of the complete prescribed baseline.
 
     In full-baseline mode, validation is a TRAINING monitor, not held-out data.
     The upstream script expects an evaluation split during codec-cache saving.
     """
     path, run_dir = Path(manifest_path).resolve(), Path(run_dir).resolve()
-    rows = validate_manifest(path)
-    if full_baseline:
-        summary_path = path.with_suffix(".summary.json")
-        summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        if (path.name != "baseline_pipeline_manifest.csv"
-                or not summary.get("usable_as_complete_baseline_manifest")
-                or summary["manifest_sha256"] != sha256_file(path)):
-            raise ValueError("Full baseline training requires the complete verified prescribed manifest")
-        if len(rows) < 2:
-            raise ValueError("Upstream preprocessing requires at least two monitor pairs")
-        train = rows
-        dev = random.Random(seed).sample(rows, min(32, len(rows)))
-        dev.sort(key=lambda row: row["pair_id"])
-    else:
-        train, dev = split_by_speaker(rows, fraction=dev_fraction, seed=seed)
+    rows = validate_complete_baseline(path)
+    if len(rows) < 2:
+        raise ValueError("Upstream preprocessing requires at least two monitor pairs")
+    train = rows
+    dev = random.Random(seed).sample(rows, min(32, len(rows)))
+    dev.sort(key=lambda row: row["pair_id"])
     dataset_dir = run_dir / "audiofolder"
     if dataset_dir.exists():
         raise FileExistsError(f"Use a new run directory: {dataset_dir}")
@@ -332,16 +395,16 @@ def prepare_audiofolder(manifest_path, run_dir, *, seed=42, dev_fraction=0.2,
                                        text_description=DESCRIPTION, id=row["pair_id"]), ensure_ascii=False) + "\n")
         write_csv(run_dir / f"{split}_population.csv", subset, MANIFEST_COLUMNS)
     summary = dict(input_manifest=str(path), input_manifest_sha256=sha256_file(path), seed=seed,
-                   dev_fraction_by_speaker=None if full_baseline else dev_fraction,
+                   dev_fraction_by_speaker=None,
                    train_pairs=len(train), dev_pairs=len(dev),
                    train_speakers=len({r["speaker_id"] for r in train}),
                    dev_speakers=len({r["speaker_id"] for r in dev}),
                    description=DESCRIPTION,
                    max_duration_seconds=math.ceil(max(float(r["duration_seconds"]) for r in rows)) + 1,
-                   training_population=("entire prescribed baseline manifest" if full_baseline else "speaker-disjoint development experiment"),
-                   evaluation_split=("training monitor: overlaps training, NOT held-out" if full_baseline else "held-out speakers"),
-                   purpose=("baseline-data TTS control; use separate unseen text for listening" if full_baseline else "first development score; held-out rows are NOT used for training"),
-                   full_baseline_data=full_baseline,
+                   training_population="entire prescribed baseline manifest",
+                   evaluation_split="training monitor: overlaps training, NOT held-out",
+                   purpose="baseline-data TTS control; use separate unseen text for listening",
+                   full_baseline_data=True,
                    not_full_formal_voice_gain_baseline=True,
                    voice_gain_note="TTS stage only. Connect to the identical Part 2 backend/enrollment procedure for the PS voice-gain comparison.")
     write_json(run_dir / "data_recipe.json", summary)

@@ -47,22 +47,21 @@ save("01_Maithili_Baseline_CSV_and_Dev_Score.ipynb", [
 
     Run on the Linux server after `bash notebooks/setup_server.sh`. Select the supplied virtual environment's Python kernel. See `REMOTE_RUNBOOK.md` for equivalent SSH commands; Jupyter is optional.
 
-    **Default: COMPLETE pool**, not 300 pairs. We preserve original audio, apply only the prescribed baseline cleaning and retain every eligible unique clip from the pinned source. An explicit prefix pilot is available below. No ASR transcription/correction is used.
+    **COMPLETE pool only.** We preserve original audio, apply only the prescribed baseline cleaning and retain every eligible unique clip from the pinned source. No ASR transcription/correction is used. The review sample is selected after the complete manifest is built; it does not limit the dataset.
 
-    The baseline rule comes from the clarified PS's Part 1 (pp. 4–6). The development review uses our seed; it does not impersonate the later official seeded sample.
+    This data-only workflow produces a first development pair-precision estimate. The baseline rule comes from the clarified PS's Part 1 (pp. 4–6). No fixed Week-1 review quota is specified; the small review budget below is editable. A one-reviewer result is preliminary. The development review uses our seed; it does not impersonate the later official seeded sample. If you want Jupyter, install it separately; the CLI needs no notebook or GPU.
     '''),
     setup,
     code('''
-MODE = "full"  # Explicit alternative: "dev" for a 300-pair PREFIX pilot.
-MAX_DEV_PAIRS = 300
-DATA_ROOT = PROJECT / "artifacts" / ("part1_maithili_full" if MODE == "full" else "part1_maithili_pilot")
-assert MODE in {"full", "dev"}
+DATA_ROOT = PROJECT / "artifacts" / "part1_maithili_full"
 DATA_ROOT.mkdir(parents=True, exist_ok=True)
-manifest = DATA_ROOT / ("baseline_pipeline_manifest.csv" if MODE == "full" else "dev_baseline_pipeline_manifest.csv")
-command = [sys.executable, str(NB_DIR/"rime_cli.py"), "build-baseline", "--output", str(DATA_ROOT)]
-if MODE == "dev":
-    command += ["--dev-pairs", str(MAX_DEV_PAIRS)]
-print("Mode:", MODE, "| output:", DATA_ROOT)
+manifest = DATA_ROOT / "baseline_pipeline_manifest.csv"
+REVIEW_PAIRS = 50  # Own dev review budget, NOT a dataset cap or organiser requirement.
+REVIEWERS = 1     # Preliminary score; set 2 if available.
+REVIEW_NAME = "dev_review"  # Use a new name if changing review settings after creation.
+command = [sys.executable, str(NB_DIR/"rime_cli.py"), "build-baseline", "--output", str(DATA_ROOT),
+           "--review-pairs", str(REVIEW_PAIRS), "--reviewers", str(REVIEWERS), "--review-name", REVIEW_NAME]
+print("Complete baseline output:", DATA_ROOT)
 '''),
     md('''
     ## Build
@@ -71,7 +70,7 @@ print("Mode:", MODE, "| output:", DATA_ROOT)
 
     Cleaning: start with non-empty transcripts; exclude the three forbidden markers case-insensitively; remove other square/angle tags but retain words between paired tags; delete curly-braced text and `--`; collapse whitespace and remove empty results. Do not normalize spelling, translate, filter Hindi with ASR, trim or resample the original recordings in this baseline.
 
-    The full source is approximately 53.1 GB compressed. Allow ample disk for downloads, audio, weights and checkpoints. A pilot stops early and is clearly named as incomplete. Re-running an interrupted scan restarts source iteration while reusing verified original-audio files; it is not a row-offset resume.
+    The full source is approximately 53.1 GB compressed. Allow ample disk for downloads/cache and original audio. No model weights are downloaded. Re-running an interrupted scan restarts source iteration while reusing verified original-audio files; it is not a row-offset resume.
     '''),
     code('''
 run_logged(command, DATA_ROOT/"build.log", cwd=PROJECT)
@@ -82,28 +81,28 @@ print("Manifest:", manifest)
     md('''
     ## Native review: the actual first precision score
 
-    The build command creates `pair_review/reviewer_A.csv` and `reviewer_B.csv` for up to 200 sampled pairs. Two independent native Maithili listeners each inspect the recording once and fill **all** of `audio_clean`, `words_match`, `language_maithili` with 1/0. Keep the sheets independent. Paths are relative to `DATA_ROOT`.
+    The command creates review sheets in `dev_review/` for the configured sample and reviewer count. By default this is 50 pairs and one native Maithili listener for a preliminary result. These are our editable development settings, not Week-1 requirements. The native listener fills **all** of `audio_clean`, `words_match`, `language_maithili` with 1/0. When using two reviewers, keep their sheets independent. Paths are relative to `DATA_ROOT`.
 
     Ignore annotation tags and accept documented spellings. Hindi/English words inside an otherwise valid Maithili sentence do not automatically make it Hindi. A listener's vote is correct only when all three conditions hold. Average listener votes per pair, then average pairs. Blanks are rejected.
 
-    This is your own development sample and denominator. The official later evaluation uses the organisers' seed, a fixed denominator of 200 and missing-position penalties.
+    This is your own development sample and denominator. The official later evaluation uses at least two native listeners, the organisers' seed, a fixed denominator of 200 and missing-position penalties. `baseline_dev_report.md` clearly separates automatic dataset statistics from the actual human-judged precision; it leaves the score pending until review is complete.
     '''),
     code('''
 from IPython.display import Audio, display
 REVIEWER, ROW = "A", 0
-item = read_csv(DATA_ROOT/"pair_review"/f"reviewer_{REVIEWER}.csv")[ROW]
+item = read_csv(DATA_ROOT/REVIEW_NAME/f"reviewer_{REVIEWER}.csv")[ROW]
 print(item["pair_id"], item["transcript"])
 display(Audio(filename=str(DATA_ROOT/item["audio_path"])))
 '''),
     code('''
-REVIEWS_COMPLETE = False  # Change only after both native listeners finish every row.
+REVIEWS_COMPLETE = False  # Change only after every configured native listener finishes every row.
 if REVIEWS_COMPLETE:
-    print(json.dumps(score_pair_review(manifest), indent=2))
+    print(json.dumps(score_pair_review(manifest, review_dir=DATA_ROOT/REVIEW_NAME), indent=2))
 else:
     print("Score pending real native review; no score is prefilled.")
 '''),
     md('''
-    Keep the whole data directory with the CSV. Notebook 2 uses the complete manifest by default. This notebook creates the precision baseline, not your improved pipeline's `pipeline_manifest.csv`.
+    Keep the whole data directory with the CSV. This notebook gathers the prescribed baseline and measures first development pair precision only. Model training is a separate optional later workflow. This is not your improved pipeline's `pipeline_manifest.csv`.
     '''),
 ])
 
@@ -111,7 +110,7 @@ save("02_Indic_Parler_Training_and_Dev_Scores.ipynb", [
     md('''
     # 2. Baseline-data TTS control for the RTX 3060 12 GB
 
-    This notebook runs the same commands as `REMOTE_RUNBOOK.md`. **Default: all pairs in the complete baseline manifest are training data.** No 20% holdout is silently removed from the formal baseline population. A separate `train-dev` mode is available for a pilot experiment.
+    **Optional later workflow: not needed for the current data-only task.** First run `bash notebooks/setup_server.sh train` on the remote GPU server. This notebook uses `rime_training_cli.py`, separately from the baseline-data CLI. All pairs in the complete baseline manifest are training data. Separate unseen text is used for development listening.
 
     Backbone: `ai4bharat/indic-parler-tts-pretrained`. To reduce optimizer/gradient memory, only the last two decoder layers, final decoder normalization and audio-output heads train. Other weights are frozen. Batch size is 1, accumulation 8, attention uses SDPA and checkpointing is non-reentrant. This is partial fine-tuning, not full-model tuning or LoRA. It is intended for your 12 GB card; GPU execution remains to be verified there.
 
@@ -119,16 +118,13 @@ save("02_Indic_Parler_Training_and_Dev_Scores.ipynb", [
     '''),
     setup,
     code('''
-MODE = "full_baseline"  # Explicit alternative: "development" (separate speaker-disjoint experiment).
 MANIFEST = PROJECT/"artifacts/part1_maithili_full/baseline_pipeline_manifest.csv"
 RUN_DIR = PROJECT/"artifacts/baseline_tts_3060_v1"
 EPOCHS = 1
 MAX_STEPS = None  # Optional explicit early-budget override. Recorded honestly if set.
-assert MODE in {"full_baseline", "development"}
 assert MANIFEST.is_file(), "Build the baseline CSV first, or set the correct manifest path."
 RUN_DIR.mkdir(parents=True, exist_ok=True)
-command = [sys.executable, str(NB_DIR/"rime_cli.py"),
-           "train-baseline" if MODE == "full_baseline" else "train-dev",
+command = [sys.executable, str(NB_DIR/"rime_training_cli.py"), "train-baseline",
            "--manifest", str(MANIFEST), "--run-dir", str(RUN_DIR),
            "--epochs", str(EPOCHS), "--train-last-layers", "2"]
 if MAX_STEPS is not None:
@@ -141,7 +137,7 @@ if MAX_STEPS is not None:
 
     In full-baseline mode, the small validation split is a subset of training used only as a **training-loss monitor** because upstream preprocessing expects that split. It is **not held-out performance**. Development listening below uses separately supplied unseen text.
 
-    In development mode, speakers are actually held out; that experiment is clearly labelled and is not the full-baseline control. Start a new run directory if you change data, seeds, steps or trainable layers. Re-run an unchanged command to resume official checkpoints. No eligible clip is silently discarded or shortened to fit GPU memory.
+    Start a new run directory if you change data, seeds, steps or trainable layers. Re-run an unchanged command to resume official checkpoints. No eligible clip is silently discarded or shortened to fit GPU memory.
     '''),
     code('''
 run_logged(command, RUN_DIR/"driver.log", cwd=PROJECT)
@@ -157,14 +153,14 @@ print("Exact trainable parameters:", RUN_DIR/"trainable_parameters.json")
     code('''
 DEV_SENTENCES = PROJECT/"artifacts/dev_sentences.csv"
 if not DEV_SENTENCES.exists():
-    subprocess.check_call([sys.executable, str(NB_DIR/"rime_cli.py"), "dev-text-template",
+    subprocess.check_call([sys.executable, str(NB_DIR/"rime_training_cli.py"), "dev-text-template",
                            "--output", str(DEV_SENTENCES), "--count", "8"])
 print("Fill the text cells in:", DEV_SENTENCES)
 '''),
     code('''
 DEV_TEXT_FILLED = False  # Set True after all texts are filled and native-checked.
 if DEV_TEXT_FILLED:
-    run_logged([sys.executable, str(NB_DIR/"rime_cli.py"), "generate-baseline", "--run-dir", str(RUN_DIR),
+    run_logged([sys.executable, str(NB_DIR/"rime_training_cli.py"), "generate-baseline", "--run-dir", str(RUN_DIR),
                 "--sentences", str(DEV_SENTENCES)], RUN_DIR/"generation_driver.log", cwd=PROJECT)
 else:
     print("Waiting for independent development text.")

@@ -15,9 +15,10 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rime_dev import (
     MANIFEST_COLUMNS, build_manifest, clean_baseline_transcript, create_pair_review,
-    prepare_audiofolder, read_csv, score_pair_review, sha256_file, split_by_speaker, write_csv,
+    prepare_audiofolder, read_csv, score_pair_review, sha256_file, write_csv, write_baseline_dev_report,
 )
 from rime_cli import parser
+from rime_training_cli import parser as training_parser
 from train_12gb import select_trainable_parts
 
 
@@ -53,7 +54,7 @@ class Contracts(unittest.TestCase):
                   dict(audio={"bytes": a}, transcript="word", speakerID="a"),
                   dict(audio={"bytes": b}, transcript="[INAUDIBLE]", speakerID="b")]
         with mock.patch.dict(sys.modules, {"soundfile": types.SimpleNamespace(info=wav_info)}):
-            path, summary = build_manifest(source, self.root / "data", mode="full", expected_source_rows=4)
+            path, summary = build_manifest(source, self.root / "data", expected_source_rows=4)
         return path, summary, a, b
 
     def test_cleaning_preserves_words_case_punctuation_and_script(self):
@@ -79,7 +80,7 @@ class Contracts(unittest.TestCase):
         source = [dict(audio={"bytes": wav_bytes(16)}, transcript="word", speakerID="a")]
         with mock.patch.dict(sys.modules, {"soundfile": types.SimpleNamespace(info=wav_info)}):
             with self.assertRaises(ValueError):
-                build_manifest(source, self.root, mode="full", expected_source_rows=2)
+                build_manifest(source, self.root, expected_source_rows=2)
         self.assertFalse((self.root / "baseline_pipeline_manifest.csv").exists())
 
     def test_two_listener_fraction_and_blanks(self):
@@ -102,24 +103,69 @@ class Contracts(unittest.TestCase):
         path, _, _, _ = self.make_manifest()
         # Windows symlink permission is irrelevant to this population-policy test.
         with mock.patch.object(Path, "symlink_to", lambda link, target: shutil.copyfile(target, link)):
-            _, recipe = prepare_audiofolder(path, self.root / "run", full_baseline=True)
+            _, recipe = prepare_audiofolder(path, self.root / "run")
         self.assertEqual(len(read_csv(self.root / "run" / "train_population.csv")), len(read_csv(path)))
         self.assertTrue(recipe["full_baseline_data"])
         self.assertIn("NOT held-out", recipe["evaluation_split"])
 
-    def test_speaker_split_is_separate_development_option(self):
-        rows = [dict(speaker_id=f"s{i // 2}", pair_id=str(i)) for i in range(20)]
-        train, dev = split_by_speaker(rows, fraction=.2)
-        self.assertFalse({r["speaker_id"] for r in train} & {r["speaker_id"] for r in dev})
-        self.assertEqual(len(train) + len(dev), len(rows))
+    def test_subset_commands_are_rejected(self):
+        for command in (["build-baseline", "--output", "unused", "--dev-pairs", "3"],
+                        ["train-dev", "--manifest", "unused.csv", "--run-dir", "unused"]):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parser().parse_args(command)
+
+    def test_complete_scan_has_no_hidden_pair_cap(self):
+        source = [dict(audio={"bytes": wav_bytes(i + 1)}, transcript=f"word {i}", speakerID="a")
+                  for i in range(301)]
+        with mock.patch.dict(sys.modules, {"soundfile": types.SimpleNamespace(info=wav_info)}):
+            path, summary = build_manifest(source, self.root / "large", expected_source_rows=len(source))
+        self.assertEqual(len(read_csv(path)), len(source))
+        self.assertTrue(summary["complete_pool_scan"])
+
+    def test_review_requires_complete_manifest(self):
+        path, summary, _, _ = self.make_manifest()
+        summary["complete_pool_scan"] = False
+        path.with_suffix(".summary.json").write_text(json.dumps(summary), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            create_pair_review(path, count=2)
 
     def test_cli_defaults_are_full_and_12gb_recipe(self):
         build = parser().parse_args(["build-baseline", "--output", "somewhere"])
-        self.assertIsNone(build.dev_pairs)
-        train = parser().parse_args(["train-baseline", "--manifest", "a.csv", "--run-dir", "run"])
+        self.assertFalse(hasattr(build, "dev_pairs"))
+        self.assertEqual(build.review_pairs, 50)
+        self.assertEqual(build.reviewers, 1)
+        train = training_parser().parse_args(["train-baseline", "--manifest", "a.csv", "--run-dir", "run"])
         self.assertEqual(train.train_last_layers, 2)
         self.assertIsNone(train.max_steps)
         self.assertEqual(train.epochs, 1)
+
+    def test_data_cli_has_no_training_command(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            parser().parse_args(["train-baseline", "--manifest", "unused.csv", "--run-dir", "unused"])
+
+    def test_cached_data_workflow_reports_pending_then_real_single_reviewer_score(self):
+        path, _, _, _ = self.make_manifest()
+        args = parser().parse_args(["build-baseline", "--output", str(path.parent)])
+        with contextlib.redirect_stdout(io.StringIO()):
+            args.handler(args)  # Existing complete data: no Hugging Face or model dependency needed.
+        results = read_csv(path.parent / "baseline_dev_results.csv")
+        self.assertEqual(results[-1]["value"], "")
+        self.assertIn("pending", results[-1]["status"])
+        review = path.parent / "dev_review"
+        self.assertFalse((review / "reviewer_B.csv").exists())
+        rows = read_csv(review / "reviewer_A.csv")
+        columns = list(rows[0])
+        for i, row in enumerate(rows):
+            row.update(audio_clean="1", words_match="1", language_maithili="1" if i == 0 else "0")
+        write_csv(review / "reviewer_A.csv", rows, columns)
+        score = score_pair_review(path, review_dir=review)
+        self.assertEqual(score["precision"], .5)
+        self.assertEqual(score["native_listeners"], 1)
+        self.assertEqual(read_csv(path.parent / "baseline_dev_results.csv")[-1]["value"], "0.5")
+        rows[0]["audio_clean"] = "0"
+        write_csv(review / "reviewer_A.csv", rows, columns)
+        write_baseline_dev_report(path, review_dir=review)
+        self.assertEqual(read_csv(path.parent / "baseline_dev_results.csv")[-1]["value"], "")
 
     def test_only_last_layers_norm_and_heads_are_trainable(self):
         class Parameter:
