@@ -1,0 +1,111 @@
+Track 1: Week 1 submission
+
+Team ID: __________ | Language: Maithili | Lead: Part 3 - Say it right
+
+Status: Proposal and starting models selected. Actual development scores and judge approvals remain blank
+where unconfirmed. This draft was shortened at the team's request; proposed gains are hypotheses.
+
+Short proposal
+
+We will build a connected voice system using permitted Vaani Maithili data, adapted Indic Parler-TTS Pretrained
+and Seed-VC to speak Hindi, Tamil, Indian English and Maithili in an enrolled speaker's voice. Our lead
+contribution will fine-tune Qwen3-1.7B for Hindi-English and Tamil-English reading that preserves facts, names
+and identifiers, while testing limited lookahead and waiting for incomplete entities before speaking. We will
+compare against the prescribed baselines using the required quality measures and complete-system time to first
+audio on matched hardware; if time permits, we will use a validated Part 4 evaluator to diagnose Parts 2 and 3.
+
+Planned approach
+
+Part 1 - Maithili data. Build the prescribed baseline from existing Vaani transcripts. Separately use
+IndicConformer-600M (mai) to assist an automated selection/transcription pipeline, validated on native-reviewed
+development data. Track retained hours, speakers and difficult-word coverage, then compare the same voice-
+training recipe on baseline and improved data. Current work gathers the complete baseline and measures first
+development pair precision; completion and scores are not yet recorded here.
+
+Part 2 - Voice cloning. Generate speech with Indic Parler-TTS Pretrained, then apply Seed-VC offline (seed-
+uvit-whisper-small-wavenet) using at most 30 seconds of enrollment. Check identity, intelligibility and
+pronunciation across Hindi, Tamil and English, plus Maithili through Part 1. Adapt the TTS or converter only where
+development evidence supports it.
+
+Part 3 - Lead research. Fine-tune Qwen/Qwen3-1.7B, with thinking disabled, to prepare mixed-language replies
+for the same voice backend. Compare full context with limited lookahead; delay unfinished names, numbers and
+IDs, prevent omissions/repetitions across chunks, and retain speaker consistency. Test unseen entities and
+language switches. Isolate the effects of learned training, lookahead and entity waiting through controlled
+comparisons; evaluate the final audio and complete-pipeline latency.
+
+Part 4 - Speech evaluation. Start with UTMOS, WavLM Base Plus SV, and XLS-R-300M with a trained
+pronunciation/minimal-pair head for Hindi/Tamil. Check agreement with native ratings, word decisions and
+pairwise rankings. The trained XLS-R head is our proposed component, not an existing public pronunciation
+baseline. Internal feedback to Parts 2 and 3 is conditional on validation.
+
+Controls and permitted data
+
+Use only the pinned Vaani pool for new Maithili speech, including converter training; public pre-PS checkpoints
+may be used. Generate model-produced Part 3 labels only with open models and record teacher checkpoints,
+sizes, prompts and settings. Match comparison conditions and log actual GPU-hours, including
+failed/baseline/control runs; report quality against size and compute. Smaller models or streaming are not
+assumed to improve quality or latency.
+
+Rime / Track 1 / Week 1                                                                                          1/2
+Baselines proposed for approval
+
+Part 1 - Fixed data and voice controls. Use ARTPARK-IISc/Vaani, audio/Maithili, revision
+9e6ed4f94f7060e633cbc500480623ae7521522c. Start with every non-empty transcript; exclude [unintelligible],
+[inaudible] and <UNKNOWN_SEGMENT> case-insensitively. Delete other angle/square tags but keep words between
+paired tags; delete curly-braced text and --; collapse whitespace and drop empty results. Keep each original clip
+once, make no other changes, and record sorted pair IDs, transcripts, audio paths and hashes. IndicConformer
+does not change this baseline. For the voice control, train the same voice recipe on this manifest; match starting
+checkpoint, other data, seeds, hyperparameters, steps, checkpoint selection, inference and later training against
+the improved-data system.
+
+Part 2 - Public cross-lingual cloner. Proposed composition: Indic Parler-TTS Pretrained + Seed-VC. Judge
+acceptance of that composition as the public baseline is pending. The accepted baseline must have eligible public
+code/weights released before the PS, support Hindi/Tamil/English and use no more than 30 seconds of
+enrollment; a judge approves the closest alternative if none qualifies. Public baseline accepted: __________.
+
+Part 3 - Fixed prompted baseline. Use sarvamai/sarvam-m (24B), revision
+01534a53c46f2788e392dbb3d994e0fa8f04d3fd, at 4-bit or higher. Apply exact Appendix C: sole user message, no
+system message, unchanged chat template, thinking off, greedy decoding, no repetition penalty and at most 1,024
+new tokens. Send only new text, special tokens removed and otherwise unchanged, to the same pre-Part-3 voice
+backend. Qwen is our proposed trained contribution, not a replacement for this baseline.
+
+Part 4 - Public evaluators. Proposed naturalness baseline: UTMOS; identity baseline: microsoft/wavlm-base-
+plus-sv. Public pronunciation baseline: __________. Minimal-pair word-decision baseline: __________. Record
+public code/weight revisions and research licenses; judge approval remains pending.
+
+First development results
+
+Fill with actual measurements; blanks are unmeasured, not zero. The Week-1 clause asks for first scores on our
+own development data but specifies no exact sample quota or exhaustive metric checklist. Report the sample,
+reviewer count and protocol with each number; disclose unmeasured coverage.
+
+Part Development measurement                        Language / condition                         Value Sample /
+                                                                                                           method
+1 Baseline pair precision                           Maithili
+1 Voice quality; local metric: ______               Maithili
+2 WavLM similarity / Whisper CER                    Hindi, Tamil, English separately
+
+3 Facts/names, mixed-language pass, time to first audio Hindi-English / Tamil-English
+                                                                                     separately
+
+4 Human-rating agreement, minimal-pair and ranking  Hindi / Tamil; each criterion
+        accuracy
+
+Use the PS's WavLM and Whisper checkpoints for Part 2 measurements. Local development listening is not the
+official cross-team evaluation. Dataset counts and training loss alone do not establish pair precision or voice
+quality.
+
+Approval and submission record
+
+We request judge approval of the stated baseline recipes and proposed public systems. Component selection
+alone does not establish baseline eligibility or measured performance.
+
+Judge approval / message: __________
+Exact run/checkpoint references: __________
+Discord submission link: __________
+
+Authority: Clarified PS, p. 1 (Week 1), pp. 5-6 (Part 1), pp. 20-21 (baselines), Appendix C (Part 3); supplied
+organiser Week-1 Discord instructions. Detailed execution guidance remains in the supporting specifications.
+
+Rime / Track 1 / Week 1                                                                                            2/2
+

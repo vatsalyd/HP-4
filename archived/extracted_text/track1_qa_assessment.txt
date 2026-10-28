@@ -1,0 +1,88 @@
+Rime Lab Doubt Session: Track 1 Q&A
+
+General and Cross-Track Evaluation
+
+Q. How are scores made comparable across the two tracks? Is there any
+normalisation for scope or effort?
+A. There is no objective measure to normalise with, just as there is none for the Fields
+Medal.
+Q. Will the same panel judge both tracks, and what is the tie-break rule?
+A. Yes. All five judges are involved in both tracks. If a tie happens (which should be very
+rare), the lead judge of that track decides within the track. For the final judging across both
+tracks, all five judges convene and decide.
+Q. How will gains from methodology be separated from gains from a larger model or
+more compute?
+A. Teams should provide a Pareto frontier analysis for each model. Having more compute
+doesn't mean a team has to use all of it.
+Q. Does a parameter limit (e.g. the 24B cap for Part 3 LLMs) count total or active
+parameters? Can several models be combined?
+A. It doesn't matter.
+Q. Can we improve on the baseline, or must we propose a new architecture?
+A. Architecture doesn't matter. The judges care about correctness, not fanciness.
+Q. How is "total GPU-hours" counted? Does it include failed runs, baseline runs and
+the control run?
+A. Yes, all of them are included.
+Q. Who owns the IP for code, models and datasets developed during the competition?
+A. Not settled.
+
+Recording & Speakers
+
+Q. Does the Appendix D consent form allow external speakers outside the 8-member
+roster?
+A. Yes.
+Q. Are accented reference recordings acceptable, given they lower the pronunciation
+ceiling?
+A. Yes.
+Track 1: Part 1 (Data, Languages & Voice Gain)
+
+Q. How do listeners judge "the text is exactly what is said" when spellings (e.g.
+Bhojpuri, Maithili) aren't standardised?
+A. Teams can set up their own transcription/orthography, or cite particular published works,
+as is common practice for underrepresented languages.
+Q. Should Part 1 text be generated in Latin or native script?
+A. Use native words in native scripts. Any code-switching to English should be in Latin script.
+Q. Are noise tags included in the Part 1 evaluation metric?
+A. No, only spoken words count.
+Q. With a small pool, one unlucky speaker draw can make evaluation much harder. Is
+there a minimum pool size or a fallback?
+A. There is no minimum pool size or fallback. Language distance will be considered during
+evaluation, and teams can also explain it in their reports.
+
+Track 1: Parts 2 and 3
+
+Q. Must voice cloning use fully frozen weights, or can we fine-tune on the ≤30-second
+enrollment clip?
+A. Adaptation is allowed, but it must be frozen so that it demonstrates cloning for new
+speakers, in the manner of LoRA.
+Q. Are constructs like "double nine" or "triple five" allowed under the Appendix B ID
+policy for phone numbers?
+A. Yes.
+Q. Can Speakers 2 and 3 use the exact same 10 reference sentences as Speaker 1?
+A. Yes.
+
+Track 1: Part 4 (Test Set & Evaluator)
+
+Q. Can a commercial API count as one of the three TTS systems?
+A. Yes, but attribute it in your reports.
+Q. Do the 20 minimal-pair items need to be 20 unique sentences, or can a smaller set
+(e.g. 7) rendered across systems count?
+A. Individual occurrences can count, whether they are the same sentences or different ones.
+The comment is worded loosely, so double-check this one with the organisers.
+
+Track 1: Quality Control of Contributed Sets
+Q. Can teams flag accidental errors or deliberately poor submissions from other
+teams, given the effect on the Part 3 ceiling?
+
+A. Teams should figure this out themselves.
+
+Note to Teams
+
+         • Most things are up to the teams' discretion, because the organisers can't
+              prescribe everything. The task is open-ended and they want teams to "thrive in
+              chaos".
+
+         • Judging covers the delivery, the process, and what was learned that applies
+              universally. There is no objective metric for those.
+
+         • For scoring, Rime and the teams will figure things out as the project progresses.
+

@@ -6,3 +6,6 @@
 *.ipynb text eol=lf
 *.pdf binary
 *.jpeg binary
+
+# Frozen Week-1 artifacts must retain their exact bytes across Windows/Linux.
+baselines/** -text

@@ -1,0 +1,101 @@
+{
+  "sha": "51383efd921027683c89e5348211d93ff12ac2a8",
+  "node_id": "C_kwDOMsKd39oAKDUxMzgzZWZkOTIxMDI3NjgzYzg5ZTUzNDgyMTFkOTNmZjEyYWMyYTg",
+  "commit": {
+    "author": {
+      "name": "Plachtaa",
+      "email": "liusongting07@gmail.com",
+      "date": "2025-04-20T05:27:04Z"
+    },
+    "committer": {
+      "name": "Plachtaa",
+      "email": "liusongting07@gmail.com",
+      "date": "2025-04-20T05:27:04Z"
+    },
+    "message": "fixe dataloader build bug when fine-tuning v1 model",
+    "tree": {
+      "sha": "97621855b9eced658a624675b86ecd5fbd9d8073",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/97621855b9eced658a624675b86ecd5fbd9d8073"
+    },
+    "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/commits/51383efd921027683c89e5348211d93ff12ac2a8",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/Plachtaa/seed-vc/commits/51383efd921027683c89e5348211d93ff12ac2a8",
+  "html_url": "https://github.com/Plachtaa/seed-vc/commit/51383efd921027683c89e5348211d93ff12ac2a8",
+  "comments_url": "https://api.github.com/repos/Plachtaa/seed-vc/commits/51383efd921027683c89e5348211d93ff12ac2a8/comments",
+  "author": {
+    "login": "Plachtaa",
+    "id": 112609742,
+    "node_id": "U_kgDOBrZJzg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/112609742?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Plachtaa",
+    "html_url": "https://github.com/Plachtaa",
+    "followers_url": "https://api.github.com/users/Plachtaa/followers",
+    "following_url": "https://api.github.com/users/Plachtaa/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Plachtaa/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Plachtaa/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Plachtaa/subscriptions",
+    "organizations_url": "https://api.github.com/users/Plachtaa/orgs",
+    "repos_url": "https://api.github.com/users/Plachtaa/repos",
+    "events_url": "https://api.github.com/users/Plachtaa/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Plachtaa/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "Plachtaa",
+    "id": 112609742,
+    "node_id": "U_kgDOBrZJzg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/112609742?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Plachtaa",
+    "html_url": "https://github.com/Plachtaa",
+    "followers_url": "https://api.github.com/users/Plachtaa/followers",
+    "following_url": "https://api.github.com/users/Plachtaa/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Plachtaa/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Plachtaa/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Plachtaa/subscriptions",
+    "organizations_url": "https://api.github.com/users/Plachtaa/orgs",
+    "repos_url": "https://api.github.com/users/Plachtaa/repos",
+    "events_url": "https://api.github.com/users/Plachtaa/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Plachtaa/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "d334fb72407ca4abfb929f50f9067ff6ccd13bb0",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/commits/d334fb72407ca4abfb929f50f9067ff6ccd13bb0",
+      "html_url": "https://github.com/Plachtaa/seed-vc/commit/d334fb72407ca4abfb929f50f9067ff6ccd13bb0"
+    }
+  ],
+  "stats": {
+    "total": 6,
+    "additions": 3,
+    "deletions": 3
+  },
+  "files": [
+    {
+      "sha": "fac88657935006e79fa7b95b4fde4fff191f5b93",
+      "filename": "data/ft_dataset.py",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 3,
+      "changes": 6,
+      "blob_url": "https://github.com/Plachtaa/seed-vc/blob/51383efd921027683c89e5348211d93ff12ac2a8/data%2Fft_dataset.py",
+      "raw_url": "https://github.com/Plachtaa/seed-vc/raw/51383efd921027683c89e5348211d93ff12ac2a8/data%2Fft_dataset.py",
+      "contents_url": "https://api.github.com/repos/Plachtaa/seed-vc/contents/data%2Fft_dataset.py?ref=51383efd921027683c89e5348211d93ff12ac2a8",
+      "patch": "@@ -33,9 +33,9 @@ def __init__(\n         self.sr = sr\n         self.mel_fn_args = {\n             \"n_fft\": spect_params['n_fft'],\n-            \"win_size\": spect_params.get('win_length', spect_params['win_size']),\n-            \"hop_size\": spect_params.get('hop_length', spect_params['hop_size']),\n-            \"num_mels\": spect_params.get('n_mels', spect_params['num_mels']),\n+            \"win_size\": spect_params.get('win_length', spect_params.get('win_size', 1024)),\n+            \"hop_size\": spect_params.get('hop_length', spect_params.get('hop_size', 256)),\n+            \"num_mels\": spect_params.get('n_mels', spect_params.get('num_mels', 80)),\n             \"sampling_rate\": sr,\n             \"fmin\": spect_params['fmin'],\n             \"fmax\": None if spect_params['fmax'] == \"None\" else spect_params['fmax'],"
+    }
+  ]
+}

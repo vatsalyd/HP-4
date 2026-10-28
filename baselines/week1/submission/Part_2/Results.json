@@ -1,0 +1,57 @@
+{
+  "team_id": "IIT_9984",
+  "source": "Team-reported server results; condensed for handoff",
+  "items": 9,
+  "items_per_target_language": 3,
+  "wavlm_cosine_by_language": {
+    "hi": 0.867754062016805,
+    "ta": 0.8734476566314697,
+    "en": 0.8234034180641174
+  },
+  "wavlm_equal_language_mean": 0.8548683789041308,
+  "whisper_cer": {
+    "hi": {
+      "items": 3,
+      "mean_cer": 0.1642512077294686,
+      "asr_length_capped_items": 0,
+      "status": "completed_under_earlier_scorer",
+      "samples_sha256": "50bec4af6ef86add66ad89b6517d880965ffdfc8fb42a2521e788cc1521e971f"
+    },
+    "ta": {
+      "items": 3,
+      "mean_cer": 1.072072072072072,
+      "asr_length_capped_items": 1,
+      "status": "provisional_asr_length_capped",
+      "samples_sha256": "42877ee2fb9264ffde8a0b16f532e16c196ba407ab4879531af73384dc6a5fc9"
+    },
+    "en": {
+      "items": 3,
+      "mean_cer": 0.037383177570093455,
+      "asr_length_capped_items": 0,
+      "status": "completed_within_asr_budget",
+      "samples_sha256": "96ef76e744af35151440b34f8328901eaf6fbcb62cbffe2c6efecad3a46c4782"
+    }
+  },
+  "binary_listening": {
+    "hi": {
+      "items": 3,
+      "reviewers_for_this_language": 1,
+      "natural_rate": 0.6666666666666666,
+      "native_pronunciation_rate": 0.3333333333333333
+    },
+    "ta": {
+      "items": 3,
+      "reviewers_for_this_language": 1,
+      "natural_rate": 0.6666666666666666,
+      "native_pronunciation_rate": 0.6666666666666666
+    },
+    "en": {
+      "items": 3,
+      "reviewers_for_this_language": 1,
+      "natural_rate": 0.6666666666666666,
+      "native_pronunciation_rate": 1.0
+    }
+  },
+  "listening_method": "One binary sheet per language; distinct reviewer count and language qualifications not recorded",
+  "real_reference_normalization": "Unavailable; no matched multilingual real recordings"
+}

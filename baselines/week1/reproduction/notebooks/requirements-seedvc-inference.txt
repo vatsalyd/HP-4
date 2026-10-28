@@ -1,0 +1,17 @@
+# Inference dependencies only; install in .venv-seedvc, not the Part 1 environment.
+torch==2.5.1
+torchaudio==2.5.1
+numpy==1.26.4
+scipy==1.14.1
+librosa==0.10.2.post1
+numba==0.60.0
+llvmlite==0.43.0
+soundfile==0.12.1
+transformers==4.46.3
+huggingface-hub==0.28.1
+munch==4.0.0
+einops==0.8.0
+PyYAML==6.0.2
+matplotlib==3.9.2
+descript-audio-codec==1.0.0
+descript-audiotools @ git+https://github.com/descriptinc/audiotools.git@348ebf2034ce24e2a91a553e3171cb00c0c71678

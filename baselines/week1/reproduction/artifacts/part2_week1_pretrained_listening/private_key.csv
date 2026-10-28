@@ -1,0 +1,10 @@
+sample_id,language,audio_path,audio_sha256,reference_text,sentence_id,length_cap_detected
+sample_001,ta,audio/sample_001.wav,df0abcbf9549b325b91633a86991eb9446932f8b2c48a6b8f7f1b152b9954796,இந்த பருவத்தின் முதல் நோய் பற்றிய தகவல் ஜூலை இறுதியில் பதிவு செய்யப்பட்டது.,fleurs_hi_ta,FALSE
+sample_002,en,audio/sample_002.wav,e9f583a0bdb360b1937ef4d18f4f05efa54aef2dd7ac5006d6cc14d5906c94a6,"There are many beaches, due to Auckland's straddling of two harbours. The most popular ones are in three areas.",fleurs_hi_en,FALSE
+sample_003,en,audio/sample_003.wav,f02115afa80fb5635339e71616102e79936adeae1f0eae392a4ccdccc4168c2c,"There are many beaches, due to Auckland's straddling of two harbours. The most popular ones are in three areas.",fleurs_ta_en,FALSE
+sample_004,ta,audio/sample_004.wav,a50848014fefba88375d5d3392cca20d7dbc5cb8623a98ee961b28dfb4571ddc,இந்த பருவத்தின் முதல் நோய் பற்றிய தகவல் ஜூலை இறுதியில் பதிவு செய்யப்பட்டது.,fleurs_ta_ta,FALSE
+sample_005,en,audio/sample_005.wav,328cac8ce0b09d225da09f50cc5fbd78c81ebfab942e9a608368b163332c53ac,"There are many beaches, due to Auckland's straddling of two harbours. The most popular ones are in three areas.",fleurs_en_en,FALSE
+sample_006,hi,audio/sample_006.wav,0960545c9a568f6774c3da67bb4600d7e871882051f2b88e65262350af32ec44,कनान देश में बड़े जंगलो के न होने के चलते वहाँ लकड़ियाँ बहुत महंगी थी।,fleurs_en_hi,FALSE
+sample_007,ta,audio/sample_007.wav,1d39ea91c799591a1663e545e0c2c21ae281ec68a81111479597edca13dcbb4a,இந்த பருவத்தின் முதல் நோய் பற்றிய தகவல் ஜூலை இறுதியில் பதிவு செய்யப்பட்டது.,fleurs_en_ta,FALSE
+sample_008,hi,audio/sample_008.wav,66d60f3ff71dd01e245c2e3e0de4040e9a1d0b191b8af971b7c32a4ea18bc0c8,कनान देश में बड़े जंगलो के न होने के चलते वहाँ लकड़ियाँ बहुत महंगी थी।,fleurs_hi_hi,FALSE
+sample_009,hi,audio/sample_009.wav,53982e1374c2bcf5ae330dd7d818795ecdf99147b1e05b091f84ed73ccbb5618,कनान देश में बड़े जंगलो के न होने के चलते वहाँ लकड़ियाँ बहुत महंगी थी।,fleurs_ta_hi,FALSE

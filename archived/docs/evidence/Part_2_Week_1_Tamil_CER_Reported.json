@@ -1,0 +1,35 @@
+{
+  "provenance": "Server Whisper output supplied by the team. Raw audio and item-level ASR transcripts have not been independently inspected locally.",
+  "evaluation_directory": "artifacts/part2_week1_pretrained/whisper_ta",
+  "reported_result": {
+    "items": 3,
+    "whisper_cer_mean": 1.072072072072072,
+    "length_capped_items": 0,
+    "asr_length_capped_items": 1,
+    "metric_status": "provisional_asr_length_capped",
+    "corpus_cer_extra": 1.072072072072072,
+    "settings": {
+      "model": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "task": "transcribe",
+      "do_sample": false,
+      "num_beams": 1,
+      "max_new_tokens": 440,
+      "text_language": "ta",
+      "whisper_language": "ta",
+      "device": "cuda",
+      "dtype": "torch.float16",
+      "status": "specified_language",
+      "proxy_note": "",
+      "normalization": "Unicode NFC; lowercase; delete Unicode punctuation; collapse whitespace",
+      "averaging": "arithmetic mean of per-item CER; CER is not clamped",
+      "forced_decoder_ids": null,
+      "asr_length_cap_policy": "retain complete returned hypothesis and all items; flag affected CER as provisional"
+    },
+    "samples_sha256": "42877ee2fb9264ffde8a0b16f532e16c196ba407ab4879531af73384dc6a5fc9",
+    "wall_seconds": 9.341314912075177,
+    "note": "ASR error can reflect recognition error. All input items remain in the mean; capped hypotheses are retained unchanged and make this a provisional bounded-ASR CER. Inspect whisper_items.csv and pair with native listening. Language-proxy status, if any, is separately recorded in settings."
+  },
+  "interpretation": "CER is 107.21%, not clamped. One ASR output hit its token budget. This is a provisional bounded-ASR result across all three clips; it is not proof of a particular TTS or recognition failure cause. Source TTS reports zero length caps. Native listening and transcript inspection remain necessary.",
+  "remaining": "Part 2 automatic and preliminary listening first scores are recorded. Tamil CER is provisional with one ASR token cap. Baseline approval and distinct reviewer count/language qualifications remain unrecorded. No official competition points are claimed."
+}

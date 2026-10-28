@@ -1,0 +1,21 @@
+{
+  "provenance": "Server scoring output supplied by the team in this conversation; raw reviewer CSV has not been independently inspected locally.",
+  "reported_result": {
+    "metric": "internal baseline-pair precision",
+    "precision": 0.58,
+    "n_pairs": 50,
+    "native_listeners": 1,
+    "denominator": 50,
+    "manifest_sha256": "271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36",
+    "selection_sha256": "e804411828bfb5853805ddf7c0b80f25e47e729f639a7a92a414f870bbdbb3b1",
+    "reviewer_sheet_sha256": {
+      "A": "cb41302b349b325eae815a27b07a7dc4d400bd883c9d41fc441da04c2be29302"
+    },
+    "note": "Internal development estimate; one reviewer is preliminary. No Week-1 review quota is specified. Official evaluation uses at least two native listeners, its seed and a fixed denominator of 200; missing positions are incorrect."
+  },
+  "derived_counts": {
+    "passed_all_three_checks": 29,
+    "failed_at_least_one_check": 21
+  },
+  "failure_breakdown": "Not supplied; do not infer individual audio/transcript/language failure counts."
+}

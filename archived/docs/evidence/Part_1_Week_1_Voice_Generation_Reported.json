@@ -1,0 +1,11 @@
+{
+  "provenance": "Generation summary supplied by the team in this conversation; waveform quality has not been assessed locally.",
+  "reported_result": {
+    "sentences": 5,
+    "length_capped_items": 0,
+    "all_outputs_preserved": true,
+    "note": "Finite output is not a quality pass. Inspect and report capped/failed speech; do not omit it from aggregate scores."
+  },
+  "whisper_cer": null,
+  "native_listening": null
+}

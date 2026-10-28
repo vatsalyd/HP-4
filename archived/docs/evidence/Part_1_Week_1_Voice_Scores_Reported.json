@@ -1,0 +1,42 @@
+{
+  "provenance": "Server scoring outputs supplied by the team in this conversation. Raw audio, native CSV votes and per-item ASR transcripts have not been independently inspected locally.",
+  "evaluation_directory": "artifacts/baseline_tts_3060_minimal_v4/evaluations/week1_dev5_v2",
+  "native_listening": {
+    "sentences": 5,
+    "native_reviewers": 1,
+    "reviewer": "A",
+    "length_capped_items": 0,
+    "intelligible_passed": 3,
+    "intelligible_rate": 0.6,
+    "natural_passed": 5,
+    "natural_rate": 1.0,
+    "reviewer_sheet_sha256": "fa6be83264047a3cb685592f129c667a0e7cdabc9abe9e19d2a2e9b1fd07b7bb",
+    "note": "Preliminary binary native listening check; all items retained, including flagged capped outputs. Not official CMOS, Whisper CER, word accuracy or speaker identity."
+  },
+  "whisper": {
+    "items": 5,
+    "whisper_cer_mean": 0.9279926108374384,
+    "length_capped_items": 0,
+    "corpus_cer_extra": 0.9487179487179487,
+    "settings": {
+      "model": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "task": "transcribe",
+      "do_sample": false,
+      "num_beams": 1,
+      "max_new_tokens": 440,
+      "text_language": "mai",
+      "whisper_language": "auto",
+      "device": "cuda",
+      "dtype": "torch.float16",
+      "status": "provisional_language_proxy",
+      "proxy_note": "Maithili auto-detection proxy; judge approval pending.",
+      "normalization": "Unicode NFC; lowercase; delete Unicode punctuation; collapse whitespace",
+      "averaging": "arithmetic mean of per-item CER; CER is not clamped"
+    },
+    "samples_sha256": "e9d5c98c3ec44a8950df8812f5ea579a770c2fed20f6fff8b71f22c34e17f635",
+    "wall_seconds": 450.32238917797804,
+    "note": "ASR error can reflect recognition error. A Maithili fallback is a disclosed proxy, not an approved forced-language PS configuration. Pair with native listening."
+  },
+  "judge_acceptance_of_language_fallback": "not recorded"
+}

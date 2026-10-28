@@ -1,0 +1,4 @@
+sample_id,language,audio_path,natural,pronunciation_native,notes
+sample_006,hi,audio/sample_006.wav,0,0,
+sample_008,hi,audio/sample_008.wav,1,1,
+sample_009,hi,audio/sample_009.wav,1,0,

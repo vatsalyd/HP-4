@@ -1,0 +1,108 @@
+{
+  "_id": "621ffdc136468d709f17df2d",
+  "id": "microsoft/wavlm-base-plus-sv",
+  "private": false,
+  "library_name": "transformers",
+  "tags": [
+    "transformers",
+    "pytorch",
+    "wavlm",
+    "audio-xvector",
+    "speech",
+    "en",
+    "arxiv:1912.07875",
+    "arxiv:2106.06909",
+    "arxiv:2101.00390",
+    "arxiv:2110.13900",
+    "endpoints_compatible",
+    "region:us"
+  ],
+  "downloads": 445200,
+  "likes": 66,
+  "modelId": "microsoft/wavlm-base-plus-sv",
+  "author": "microsoft",
+  "sha": "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e",
+  "lastModified": "2022-03-25T10:39:41.000Z",
+  "gated": false,
+  "disabled": false,
+  "model-index": null,
+  "config": {
+    "architectures": [
+      "WavLMForXVector"
+    ],
+    "model_type": "wavlm"
+  },
+  "cardData": {
+    "language": [
+      "en"
+    ],
+    "tags": [
+      "speech"
+    ]
+  },
+  "transformersInfo": {
+    "auto_model": "AutoModelForAudioXVector",
+    "pipeline_tag": "audio-xvector",
+    "processor": "AutoProcessor"
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes"
+    },
+    {
+      "rfilename": "README.md"
+    },
+    {
+      "rfilename": "config.json"
+    },
+    {
+      "rfilename": "preprocessor_config.json"
+    },
+    {
+      "rfilename": "pytorch_model.bin"
+    }
+  ],
+  "spaces": [
+    "hf-audio/open_tts_leaderboard",
+    "amphion/maskgct",
+    "microsoft/wavlm-speaker-verification",
+    "cocktailpeanut/maskgct",
+    "sarulab-speech/UTMOSv2",
+    "Kalapak/sotaka_voice_ai",
+    "soiz1/seed-vc3",
+    "hugging-apps/kokoro-voice-cloning",
+    "Bagus/speaker-verification-demo",
+    "mrfakename/kokoro-cloning",
+    "slhlal/maskgct",
+    "abdu-l7hman/quran-reciter-identification",
+    "Vyvo/mytts-tr2-test",
+    "mrfakename/steer-tts",
+    "Resund/Spaziale",
+    "raoyonghui/maskgct",
+    "zjc1617018/maskgct",
+    "mantrakp/maskgct",
+    "lijiacai/maskgct",
+    "shelbao/maskgct",
+    "Hyathi/maskgct",
+    "halobang/maskgct",
+    "thebickersteth/voxpreference",
+    "dhruv2842/ghci_prototyp",
+    "Akatuki25/seed-vc-streaming",
+    "SephStanek/tourdefierce-audio-clapback-engine",
+    "MihaiPopa-1/maskgct",
+    "jimregan/sst-demo",
+    "muoten/aichael-jackson",
+    "fosters/speaker-identifier",
+    "svec/speaker-identifier",
+    "multimodalart/maskgct-zerogpu",
+    "shesettipavankumarswamy/asr-luca",
+    "Pixalesce/VoiceVeil",
+    "amreesh01amreesh/vigil-voice",
+    "im313l/Zozoz",
+    "joshuasundance/throttlebrawl",
+    "zeplintor/sous-titres-darija",
+    "jimmyyzz/SkillSparkTTS"
+  ],
+  "createdAt": "2022-03-02T23:29:05.000Z",
+  "usedStorage": 809026961
+}

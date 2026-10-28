@@ -1,0 +1,6 @@
+sample_id,audio_path,heard_transcript,intelligible,natural,notes
+sample_0001,audio/sample_0001.wav,,0,1,
+sample_0002,audio/sample_0002.wav,,1,1,
+sample_0003,audio/sample_0003.wav,,0,1,
+sample_0004,audio/sample_0004.wav,,1,1,
+sample_0005,audio/sample_0005.wav,,1,1,

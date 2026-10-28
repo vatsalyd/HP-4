@@ -1,0 +1,30 @@
+{
+  "provenance": "Server Whisper output supplied by the team. Raw audio and item-level ASR transcripts have not been independently inspected locally.",
+  "evaluation_directory": "artifacts/part2_week1_pretrained/whisper_hi",
+  "reported_result": {
+    "items": 3,
+    "whisper_cer_mean": 0.1642512077294686,
+    "length_capped_items": 0,
+    "corpus_cer_extra": 0.1642512077294686,
+    "settings": {
+      "model": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "task": "transcribe",
+      "do_sample": false,
+      "num_beams": 1,
+      "max_new_tokens": 440,
+      "text_language": "hi",
+      "whisper_language": "hi",
+      "device": "cuda",
+      "dtype": "torch.float16",
+      "status": "specified_language",
+      "proxy_note": "",
+      "normalization": "Unicode NFC; lowercase; delete Unicode punctuation; collapse whitespace",
+      "averaging": "arithmetic mean of per-item CER; CER is not clamped"
+    },
+    "samples_sha256": "50bec4af6ef86add66ad89b6517d880965ffdfc8fb42a2521e788cc1521e971f",
+    "wall_seconds": 39.172905866988,
+    "note": "ASR error can reflect recognition error. A Maithili fallback is a disclosed proxy, not an approved forced-language PS configuration. Pair with native listening."
+  },
+  "remaining": "Part 2 automatic and preliminary listening first scores are recorded. Tamil CER is provisional with one ASR token cap. Baseline approval and distinct reviewer count/language qualifications remain unrecorded. No official competition points are claimed."
+}

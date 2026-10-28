@@ -1,0 +1,4 @@
+clip_id,language,audio_path,text,reference_audio_path,naturalness,pronunciation,speaker_similarity,notes
+fleurs_hi_hi,hi,audio/fleurs_hi_hi.wav,कनान देश में बड़े जंगलो के न होने के चलते वहाँ लकड़ियाँ बहुत महंगी थी।,references/fleurs_hi.wav,4,4,4,
+fleurs_ta_hi,hi,audio/fleurs_ta_hi.wav,कनान देश में बड़े जंगलो के न होने के चलते वहाँ लकड़ियाँ बहुत महंगी थी।,references/fleurs_ta.wav,3,4,2,
+fleurs_en_hi,hi,audio/fleurs_en_hi.wav,कनान देश में बड़े जंगलो के न होने के चलते वहाँ लकड़ियाँ बहुत महंगी थी।,references/fleurs_en.wav,2,2,4,

@@ -1,0 +1,1064 @@
+{
+  "sha": "51383efd921027683c89e5348211d93ff12ac2a8",
+  "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/51383efd921027683c89e5348211d93ff12ac2a8",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07ff94e02fbf4ff3bd797cf4f6b1845e241db75c",
+      "size": 276,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/07ff94e02fbf4ff3bd797cf4f6b1845e241db75c"
+    },
+    {
+      "path": "EVAL.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c93a49170ce48bcf8a61328f1f14b749f7ce2b90",
+      "size": 11274,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/c93a49170ce48bcf8a61328f1f14b749f7ce2b90"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e72bfddabc15be5718a7cc061ac10e47741d8219",
+      "size": 35148,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/e72bfddabc15be5718a7cc061ac10e47741d8219"
+    },
+    {
+      "path": "README-JA.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "391ca7f833f77de66b0634fff4d39d7203db72ec",
+      "size": 19903,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/391ca7f833f77de66b0634fff4d39d7203db72ec"
+    },
+    {
+      "path": "README-ZH.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "debe14f819034bb44946f44922a11eec280c8b2c",
+      "size": 13953,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/debe14f819034bb44946f44922a11eec280c8b2c"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2caf62fdedd40ee83aecae0aad80ca9933b222e0",
+      "size": 21038,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/2caf62fdedd40ee83aecae0aad80ca9933b222e0"
+    },
+    {
+      "path": "app.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e31acf55c1ca5134d90c5aeef42c74d4b178fcb",
+      "size": 12561,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/9e31acf55c1ca5134d90c5aeef42c74d4b178fcb"
+    },
+    {
+      "path": "app_svc.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c34d8bc3e832c8869691ef17adc042680a879fb1",
+      "size": 22776,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/c34d8bc3e832c8869691ef17adc042680a879fb1"
+    },
+    {
+      "path": "app_vc.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92e82d6181e8a5362407612f571a8679e6720876",
+      "size": 19814,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/92e82d6181e8a5362407612f571a8679e6720876"
+    },
+    {
+      "path": "app_vc_v2.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4922d93f41da860d5b538d135a2104d9e150afec",
+      "size": 4996,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/4922d93f41da860d5b538d135a2104d9e150afec"
+    },
+    {
+      "path": "assets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3450f3c5f9d870df7a01647461c64182dcc8b63a",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/3450f3c5f9d870df7a01647461c64182dcc8b63a"
+    },
+    {
+      "path": "assets/real-time-demo.webm",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "adb079a662d0116af6f42e339db1864075d5dd9e",
+      "size": 3311794,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/adb079a662d0116af6f42e339db1864075d5dd9e"
+    },
+    {
+      "path": "baselines",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6996e7b6914b2fefd4e55fef356a8888378bee3b",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/6996e7b6914b2fefd4e55fef356a8888378bee3b"
+    },
+    {
+      "path": "baselines/cosyvoice.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e4e1f8abccd3389cedb31c5d4e74f8232ec8287",
+      "size": 960,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/6e4e1f8abccd3389cedb31c5d4e74f8232ec8287"
+    },
+    {
+      "path": "baselines/dnsmos",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "145754d6830fe431a6c22c8860177ed1a647c952",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/145754d6830fe431a6c22c8860177ed1a647c952"
+    },
+    {
+      "path": "baselines/dnsmos/dnsmos_computor.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "625bd84e25bfb56f4c375624ebb5cabefe0c3f32",
+      "size": 5030,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/625bd84e25bfb56f4c375624ebb5cabefe0c3f32"
+    },
+    {
+      "path": "baselines/dnsmos/model_v8.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15f1da4d9142bffa65ac6e9dc2e89857fc85b845",
+      "size": 224860,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/15f1da4d9142bffa65ac6e9dc2e89857fc85b845"
+    },
+    {
+      "path": "baselines/dnsmos/sig_bak_ovr.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "814b8dc6dafa729c0b821a64bef2e7156dc0c01a",
+      "size": 1157965,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/814b8dc6dafa729c0b821a64bef2e7156dc0c01a"
+    },
+    {
+      "path": "baselines/openvoice.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ed4d8009bd4d0ddca830135f4afa278cca4ad40",
+      "size": 1185,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/4ed4d8009bd4d0ddca830135f4afa278cca4ad40"
+    },
+    {
+      "path": "campplus_cn_common.bin",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bece4180e73d61ade7cd7b462007f29c092112df",
+      "size": 28036335,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/bece4180e73d61ade7cd7b462007f29c092112df"
+    },
+    {
+      "path": "conda-nix-vc-py310.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd59a8ce7f84966e9fd47360fb7af36cc63e3b27",
+      "size": 382,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/bd59a8ce7f84966e9fd47360fb7af36cc63e3b27"
+    },
+    {
+      "path": "configs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "49733416530a593263cabd76b50bf3190a2c0a6e",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/49733416530a593263cabd76b50bf3190a2c0a6e"
+    },
+    {
+      "path": "configs/astral_quantization",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e05996c8bec6b7300f121cf984b426e512c78899",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/e05996c8bec6b7300f121cf984b426e512c78899"
+    },
+    {
+      "path": "configs/astral_quantization/default_2048.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8045f2dfdbfa7e31223cf2e086921e0063944410",
+      "size": 1039,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/8045f2dfdbfa7e31223cf2e086921e0063944410"
+    },
+    {
+      "path": "configs/astral_quantization/default_32.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7da34ff4a34c6ae5e84b866fdff2d8d4c0a5865c",
+      "size": 929,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/7da34ff4a34c6ae5e84b866fdff2d8d4c0a5865c"
+    },
+    {
+      "path": "configs/config.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e74f0b4898f6e47e1d198b62cdba989784ce2bb0",
+      "size": 441,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/e74f0b4898f6e47e1d198b62cdba989784ce2bb0"
+    },
+    {
+      "path": "configs/hifigan.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6faee66d988dc54bcc5f747d048c5f7e2a8b759b",
+      "size": 646,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/6faee66d988dc54bcc5f747d048c5f7e2a8b759b"
+    },
+    {
+      "path": "configs/presets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "08cc211054c81f52e5f6da8981b2734c0468a288",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/08cc211054c81f52e5f6da8981b2734c0468a288"
+    },
+    {
+      "path": "configs/presets/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "150560475fd7dedad8da76e87480dd36c85ee07f",
+      "size": 2331,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/150560475fd7dedad8da76e87480dd36c85ee07f"
+    },
+    {
+      "path": "configs/presets/config_dit_mel_seed_uvit_whisper_small_wavenet.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fc8ec4cb659e9d4856e7b9fa1621ba20796fb08",
+      "size": 2197,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/7fc8ec4cb659e9d4856e7b9fa1621ba20796fb08"
+    },
+    {
+      "path": "configs/presets/config_dit_mel_seed_uvit_xlsr_tiny.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1870d89bb8979fca9e89a29a4c5ebb96a9eceb6",
+      "size": 1994,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/d1870d89bb8979fca9e89a29a4c5ebb96a9eceb6"
+    },
+    {
+      "path": "configs/v2",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e5a8d96a81e9bc5b5ab5210792aff6b3eff50714",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/e5a8d96a81e9bc5b5ab5210792aff6b3eff50714"
+    },
+    {
+      "path": "configs/v2/vc_wrapper.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d254d516f969f3fff27f8477fc5026074a2a59e",
+      "size": 2895,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/9d254d516f969f3fff27f8477fc5026074a2a59e"
+    },
+    {
+      "path": "data",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "85325fafc3d89d3108371f9a8608d80e48d1a17e",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/85325fafc3d89d3108371f9a8608d80e48d1a17e"
+    },
+    {
+      "path": "data/ft_dataset.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fac88657935006e79fa7b95b4fde4fff191f5b93",
+      "size": 4104,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/fac88657935006e79fa7b95b4fde4fff191f5b93"
+    },
+    {
+      "path": "eval.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "117ca7c77aaa35de4593e344599334ef1ea5a3f6",
+      "size": 24375,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/117ca7c77aaa35de4593e344599334ef1ea5a3f6"
+    },
+    {
+      "path": "examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "90b8f6976506c4689403562a09bdc212297f0c7c",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/90b8f6976506c4689403562a09bdc212297f0c7c"
+    },
+    {
+      "path": "examples/reference",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dc48d187ad8d9c5b3f8db94cc035fff4eb74e012",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/dc48d187ad8d9c5b3f8db94cc035fff4eb74e012"
+    },
+    {
+      "path": "examples/reference/azuma_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7ab6aa2d4f8d04b67379130d07a46e3b53e9144",
+      "size": 628910,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/f7ab6aa2d4f8d04b67379130d07a46e3b53e9144"
+    },
+    {
+      "path": "examples/reference/dingzhen_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57abdbb9421b16032758de0df70e71e3afcc2c90",
+      "size": 1088420,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/57abdbb9421b16032758de0df70e71e3afcc2c90"
+    },
+    {
+      "path": "examples/reference/s1p1.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9b67356806dd9d11a6b5e06fab950844859ef41",
+      "size": 700714,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a9b67356806dd9d11a6b5e06fab950844859ef41"
+    },
+    {
+      "path": "examples/reference/s1p2.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5654fcd829d5e552f8342ed4e46387fafd1f462e",
+      "size": 526116,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/5654fcd829d5e552f8342ed4e46387fafd1f462e"
+    },
+    {
+      "path": "examples/reference/s2p1.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3ca1ffce3b46d9634c88aae308327d7f2ea8c85",
+      "size": 664838,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a3ca1ffce3b46d9634c88aae308327d7f2ea8c85"
+    },
+    {
+      "path": "examples/reference/s2p2.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b86db6af7ba20aad742d7ba647b4a3f7d70a5bc",
+      "size": 564012,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/9b86db6af7ba20aad742d7ba647b4a3f7d70a5bc"
+    },
+    {
+      "path": "examples/reference/s3p1.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f27305452ac2650c9cdc1878ccbd8a68e8c9d9e",
+      "size": 557386,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/8f27305452ac2650c9cdc1878ccbd8a68e8c9d9e"
+    },
+    {
+      "path": "examples/reference/s3p2.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e372cdb37fa7d268e6b37dbcbed7b7ca5d12118d",
+      "size": 1140390,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/e372cdb37fa7d268e6b37dbcbed7b7ca5d12118d"
+    },
+    {
+      "path": "examples/reference/s4p1.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb24720d92330d716b16bb6e7f5a9d790c3a1ec2",
+      "size": 618528,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/bb24720d92330d716b16bb6e7f5a9d790c3a1ec2"
+    },
+    {
+      "path": "examples/reference/s4p2.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1936e4b7b2d88738ecab7c8449d0c808eda2d0b6",
+      "size": 651098,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/1936e4b7b2d88738ecab7c8449d0c808eda2d0b6"
+    },
+    {
+      "path": "examples/reference/teio_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1968dc484cac879175c1133651e363990b6aa98d",
+      "size": 366402,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/1968dc484cac879175c1133651e363990b6aa98d"
+    },
+    {
+      "path": "examples/reference/trump_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39d6b06fbd6363e89c27fbfe98ec17c3e3421239",
+      "size": 1379484,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/39d6b06fbd6363e89c27fbfe98ec17c3e3421239"
+    },
+    {
+      "path": "examples/source",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "35cd7faf5bfdb6b6876779509b94709aa73f6964",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/35cd7faf5bfdb6b6876779509b94709aa73f6964"
+    },
+    {
+      "path": "examples/source/TECHNOPOLIS - 2085 [vocals]_[cut_14sec].wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ed65868d9174de4b9ad2364bf3c950a6d348b3b",
+      "size": 2796016,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/3ed65868d9174de4b9ad2364bf3c950a6d348b3b"
+    },
+    {
+      "path": "examples/source/Wiz Khalifa,Charlie Puth - See You Again [vocals]_[cut_28sec].wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb88d8c297c799d66ab75de580a7535a4a537118",
+      "size": 5411452,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/eb88d8c297c799d66ab75de580a7535a4a537118"
+    },
+    {
+      "path": "examples/source/glados_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "134f8f712990ecb798d0e69770e191febc64f5fa",
+      "size": 640058,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/134f8f712990ecb798d0e69770e191febc64f5fa"
+    },
+    {
+      "path": "examples/source/jay_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a66bd5121badc819a85e26a8bfa1df1ed1f69cb8",
+      "size": 1270124,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a66bd5121badc819a85e26a8bfa1df1ed1f69cb8"
+    },
+    {
+      "path": "examples/source/source_s1.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6acd3e01c05a328a0e944c516e86ddd9fe73b9e7",
+      "size": 599038,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/6acd3e01c05a328a0e944c516e86ddd9fe73b9e7"
+    },
+    {
+      "path": "examples/source/source_s2.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e32f65fd5a906b96446a04de64b3258ea90afbd6",
+      "size": 675496,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/e32f65fd5a906b96446a04de64b3258ea90afbd6"
+    },
+    {
+      "path": "examples/source/source_s3.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1015e1639404887e99131caea8a3d694995393cb",
+      "size": 1168780,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/1015e1639404887e99131caea8a3d694995393cb"
+    },
+    {
+      "path": "examples/source/source_s4.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83abdcd52747f5fa25a2509c84d0dc07631cf556",
+      "size": 1068360,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/83abdcd52747f5fa25a2509c84d0dc07631cf556"
+    },
+    {
+      "path": "examples/source/yae_0.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24d45ec68a593753439280822825781c3f155d59",
+      "size": 528044,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/24d45ec68a593753439280822825781c3f155d59"
+    },
+    {
+      "path": "hf_utils.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bd88fa6be55f3eaf4d2cd434bb8757a61cdab5f",
+      "size": 501,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/4bd88fa6be55f3eaf4d2cd434bb8757a61cdab5f"
+    },
+    {
+      "path": "inference.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84d673b64db2b5349039ff96702533f4be0a4e25",
+      "size": 19553,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/84d673b64db2b5349039ff96702533f4be0a4e25"
+    },
+    {
+      "path": "inference_v2.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51c02ecc3512fc20b41ba850b8ee6dc437071daf",
+      "size": 5728,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/51c02ecc3512fc20b41ba850b8ee6dc437071daf"
+    },
+    {
+      "path": "modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "10beaf69e4deadb9fcdcc9805446dc2501754021",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/10beaf69e4deadb9fcdcc9805446dc2501754021"
+    },
+    {
+      "path": "modules/astral_quantization",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "265039b0df6edf3b3d3183ca1ffd19ead678724a",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/265039b0df6edf3b3d3183ca1ffd19ead678724a"
+    },
+    {
+      "path": "modules/astral_quantization/bsq.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "239d0caaf370afc77ba62961563903ad675b6d98",
+      "size": 18438,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/239d0caaf370afc77ba62961563903ad675b6d98"
+    },
+    {
+      "path": "modules/astral_quantization/convnext.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc7ac97c993ba9b5811f5f57185f5ed5e84547ed",
+      "size": 8195,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/dc7ac97c993ba9b5811f5f57185f5ed5e84547ed"
+    },
+    {
+      "path": "modules/astral_quantization/default_model.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "259515557fc42c36007099c29e71138c2ddae93a",
+      "size": 3254,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/259515557fc42c36007099c29e71138c2ddae93a"
+    },
+    {
+      "path": "modules/astral_quantization/transformer.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "015ec417d02e3442d8ea120c3802807c73e89bb4",
+      "size": 9582,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/015ec417d02e3442d8ea120c3802807c73e89bb4"
+    },
+    {
+      "path": "modules/audio.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abe783b0e0af630319700c931eb51d2ce375282b",
+      "size": 2411,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/abe783b0e0af630319700c931eb51d2ce375282b"
+    },
+    {
+      "path": "modules/bigvgan",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2ff0c1e331fb2e20661be6d646f5f162f651c780",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/2ff0c1e331fb2e20661be6d646f5f162f651c780"
+    },
+    {
+      "path": "modules/bigvgan/activations.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61f2808a5466b3cf4d041059700993af5527dd29",
+      "size": 4504,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/61f2808a5466b3cf4d041059700993af5527dd29"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "70345489b9e7c6e255be0e9fb707b6ba32495ac9",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/70345489b9e7c6e255be0e9fb707b6ba32495ac9"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "90f4827661a785dacb0285803a7beae85c5f3090",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/90f4827661a785dacb0285803a7beae85c5f3090"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/activation1d.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01a25ffc04edbdfe17859653690e3005d441712f",
+      "size": 2515,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/01a25ffc04edbdfe17859653690e3005d441712f"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/anti_alias_activation.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5651f77143bd678169eb11564a7cf7a7969a59e",
+      "size": 977,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/c5651f77143bd678169eb11564a7cf7a7969a59e"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/anti_alias_activation_cuda.cu",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c442334869fe72d639ec203fa4fac07f96a0ee1",
+      "size": 10328,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/8c442334869fe72d639ec203fa4fac07f96a0ee1"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/compat.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25818b2edf4cb0dc9130e62c7c4de8d16a01baa5",
+      "size": 893,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/25818b2edf4cb0dc9130e62c7c4de8d16a01baa5"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/load.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca5d01de398249e75e9e2298958764acb436edba",
+      "size": 2594,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/ca5d01de398249e75e9e2298958764acb436edba"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/cuda/type_shim.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5db7e8a397e982d4d30d16ab6060814b98b7ab83",
+      "size": 5838,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/5db7e8a397e982d4d30d16ab6060814b98b7ab83"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/torch",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "04de47c801be779267de15e39403005594867902",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/04de47c801be779267de15e39403005594867902"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/torch/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f756ed83f87f9839e457b240f60469bc187707d",
+      "size": 200,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/8f756ed83f87f9839e457b240f60469bc187707d"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/torch/act.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6693aac602d7b331d6149522685dd512a26d277",
+      "size": 825,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a6693aac602d7b331d6149522685dd512a26d277"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/torch/filter.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fa35b0d5ddf8d6cb04cd9d47364ca033cebcd32",
+      "size": 3401,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/0fa35b0d5ddf8d6cb04cd9d47364ca033cebcd32"
+    },
+    {
+      "path": "modules/bigvgan/alias_free_activation/torch/resample.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a35380f5a2b0767069d8e3a64e01e090299ee2ab",
+      "size": 1831,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a35380f5a2b0767069d8e3a64e01e090299ee2ab"
+    },
+    {
+      "path": "modules/bigvgan/bigvgan.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65f0cc4fefdf9e038beed968325da324e67fb565",
+      "size": 17589,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/65f0cc4fefdf9e038beed968325da324e67fb565"
+    },
+    {
+      "path": "modules/bigvgan/config.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "635bd8975629bd6d4b51c409986944a281cfe7be",
+      "size": 1405,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/635bd8975629bd6d4b51c409986944a281cfe7be"
+    },
+    {
+      "path": "modules/bigvgan/env.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8be238d4db710c8c9a338d336baea0138f18d1f",
+      "size": 510,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/b8be238d4db710c8c9a338d336baea0138f18d1f"
+    },
+    {
+      "path": "modules/bigvgan/meldataset.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e89d7384755e725c946aff3884834e15e295a16",
+      "size": 11420,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/5e89d7384755e725c946aff3884834e15e295a16"
+    },
+    {
+      "path": "modules/bigvgan/utils.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da98a24cf1447778305563f8e909f30b06e06b26",
+      "size": 2564,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/da98a24cf1447778305563f8e909f30b06e06b26"
+    },
+    {
+      "path": "modules/campplus",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7201daf76d5783d883290467898f043d9b537bce",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/7201daf76d5783d883290467898f043d9b537bce"
+    },
+    {
+      "path": "modules/campplus/DTDNN.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "490b584e3fd3d2e37c6be382d9853c28eea8f6ce",
+      "size": 5350,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/490b584e3fd3d2e37c6be382d9853c28eea8f6ce"
+    },
+    {
+      "path": "modules/campplus/classifier.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c709e7da673ac43fdc41c4d5babdde26368f6a4",
+      "size": 1798,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/5c709e7da673ac43fdc41c4d5babdde26368f6a4"
+    },
+    {
+      "path": "modules/campplus/layers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97945979ff7ac8ede4f1f53ff3b4d999fc4829d2",
+      "size": 9622,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/97945979ff7ac8ede4f1f53ff3b4d999fc4829d2"
+    },
+    {
+      "path": "modules/commons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4af3fecc7fda93d647f49723e1089a791ec52ed2",
+      "size": 15134,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/4af3fecc7fda93d647f49723e1089a791ec52ed2"
+    },
+    {
+      "path": "modules/diffusion_transformer.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0de2aa00b7378423a25e4fcbff6ad0561ee6092c",
+      "size": 22431,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/0de2aa00b7378423a25e4fcbff6ad0561ee6092c"
+    },
+    {
+      "path": "modules/encodec.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9feeadd935dabd6642af6b1844494a51967292c3",
+      "size": 12030,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/9feeadd935dabd6642af6b1844494a51967292c3"
+    },
+    {
+      "path": "modules/flow_matching.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b250a24d4eed7867ec6b4b08afa70bd1b4a7eb3",
+      "size": 6585,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/9b250a24d4eed7867ec6b4b08afa70bd1b4a7eb3"
+    },
+    {
+      "path": "modules/hifigan",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5b539fdb09cfe9f971a0967a46d5e342a1fd9bc5",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/5b539fdb09cfe9f971a0967a46d5e342a1fd9bc5"
+    },
+    {
+      "path": "modules/hifigan/f0_predictor.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36b85f4ed90c3a412cb179f49ccb471132a86550",
+      "size": 1976,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/36b85f4ed90c3a412cb179f49ccb471132a86550"
+    },
+    {
+      "path": "modules/hifigan/generator.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "867894cee55a0746b93c1ba070871b7e5e5eba2b",
+      "size": 16809,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/867894cee55a0746b93c1ba070871b7e5e5eba2b"
+    },
+    {
+      "path": "modules/length_regulator.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a896c6ced97e409ba657f60af59a2f82e1688e65",
+      "size": 6071,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a896c6ced97e409ba657f60af59a2f82e1688e65"
+    },
+    {
+      "path": "modules/openvoice",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6c813fbd2857673d088fc184df17bc4dd32a6369",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/6c813fbd2857673d088fc184df17bc4dd32a6369"
+    },
+    {
+      "path": "modules/openvoice/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "modules/openvoice/api.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "424bb4d8a262f71e7692528f0a05e06ca5f7f982",
+      "size": 7121,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/424bb4d8a262f71e7692528f0a05e06ca5f7f982"
+    },
+    {
+      "path": "modules/openvoice/attentions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "355115743ff9f5899adfc44c5075053c81066ba1",
+      "size": 16352,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/355115743ff9f5899adfc44c5075053c81066ba1"
+    },
+    {
+      "path": "modules/openvoice/checkpoints_v2",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9901e8f9884e82c078bf996ca2b833e1d5aad174",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/9901e8f9884e82c078bf996ca2b833e1d5aad174"
+    },
+    {
+      "path": "modules/openvoice/checkpoints_v2/converter",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "28f42a4c4bf15d5067e9af710c9306d9e9ad8f5d",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/28f42a4c4bf15d5067e9af710c9306d9e9ad8f5d"
+    },
+    {
+      "path": "modules/openvoice/checkpoints_v2/converter/config.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e33566b0d976167bd5f15801ef7005d59143e2f",
+      "size": 838,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/3e33566b0d976167bd5f15801ef7005d59143e2f"
+    },
+    {
+      "path": "modules/openvoice/commons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3fa07f65b1681e1f469b04b2fe689b7c174eaaa",
+      "size": 4956,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/d3fa07f65b1681e1f469b04b2fe689b7c174eaaa"
+    },
+    {
+      "path": "modules/openvoice/mel_processing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d47446966952228b6ca24569d3b0aef93c749ad9",
+      "size": 6106,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/d47446966952228b6ca24569d3b0aef93c749ad9"
+    },
+    {
+      "path": "modules/openvoice/models.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1558bb3a3ac9fadc600948d04f97946502b16e7c",
+      "size": 16768,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/1558bb3a3ac9fadc600948d04f97946502b16e7c"
+    },
+    {
+      "path": "modules/openvoice/modules.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5af5d1152aa1790850f16155c323556c17bf9900",
+      "size": 18975,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/5af5d1152aa1790850f16155c323556c17bf9900"
+    },
+    {
+      "path": "modules/openvoice/openvoice_app.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "744a7678cc2498987d90d639b63fd1c3a7bca5c7",
+      "size": 11608,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/744a7678cc2498987d90d639b63fd1c3a7bca5c7"
+    },
+    {
+      "path": "modules/openvoice/se_extractor.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d08717984508c893dd88eeccc02b325ca4ea0a6e",
+      "size": 5163,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/d08717984508c893dd88eeccc02b325ca4ea0a6e"
+    },
+    {
+      "path": "modules/openvoice/transforms.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a11f799e023864ff7082c1f49c0cc18351a13b47",
+      "size": 7253,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a11f799e023864ff7082c1f49c0cc18351a13b47"
+    },
+    {
+      "path": "modules/openvoice/utils.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e80909d6a03976400322cc0219d1871e9f84bfa",
+      "size": 5776,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/4e80909d6a03976400322cc0219d1871e9f84bfa"
+    },
+    {
+      "path": "modules/rmvpe.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d7811b2f98f2bf6e25f71ad3a3444e6999d9d4a",
+      "size": 22660,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/8d7811b2f98f2bf6e25f71ad3a3444e6999d9d4a"
+    },
+    {
+      "path": "modules/v2",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "280ecf8458ba03cf008c6c4590efe80c0dffc176",
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/trees/280ecf8458ba03cf008c6c4590efe80c0dffc176"
+    },
+    {
+      "path": "modules/v2/ar.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0611a459c74d1260442855499b03a6885bb4fb04",
+      "size": 28320,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/0611a459c74d1260442855499b03a6885bb4fb04"
+    },
+    {
+      "path": "modules/v2/cfm.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "929d557b99aaabec19012c810e833aaa922470d5",
+      "size": 8183,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/929d557b99aaabec19012c810e833aaa922470d5"
+    },
+    {
+      "path": "modules/v2/dit_model.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4374ac86a4d4d0869788cdd16087115c4418ba5f",
+      "size": 9158,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/4374ac86a4d4d0869788cdd16087115c4418ba5f"
+    },
+    {
+      "path": "modules/v2/dit_wrapper.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ac611ab9e33114df905a80e3f847e7ab198c72a",
+      "size": 5682,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/3ac611ab9e33114df905a80e3f847e7ab198c72a"
+    },
+    {
+      "path": "modules/v2/length_regulator.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8fba22ed62e367ef3abe88b5a04c5ee40658349",
+      "size": 3964,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/c8fba22ed62e367ef3abe88b5a04c5ee40658349"
+    },
+    {
+      "path": "modules/v2/model.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1453ef438c8ef3a22b8ab151db36aa75c93f0ff",
+      "size": 11954,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/c1453ef438c8ef3a22b8ab151db36aa75c93f0ff"
+    },
+    {
+      "path": "modules/v2/vc_wrapper.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26e2dd0c5ecbbb0e8c19cea2c8472450148eb97e",
+      "size": 34025,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/26e2dd0c5ecbbb0e8c19cea2c8472450148eb97e"
+    },
+    {
+      "path": "modules/wavenet.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d2c3b862593e2c0f78b2f8cb2d38c4cbbe573eb",
+      "size": 6457,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/2d2c3b862593e2c0f78b2f8cb2d38c4cbbe573eb"
+    },
+    {
+      "path": "optimizers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d97b8a7bfbb6f6f226db8bae2e474b44e24e0d1a",
+      "size": 3782,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/d97b8a7bfbb6f6f226db8bae2e474b44e24e0d1a"
+    },
+    {
+      "path": "real-time-gui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38ad345f08d4aabe174c2239c71302c3dca4d45f",
+      "size": 53066,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/38ad345f08d4aabe174c2239c71302c3dca4d45f"
+    },
+    {
+      "path": "requirements-mac.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d841d79c0b9eacf0386d75cbe9cc8a843db1f35",
+      "size": 631,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/1d841d79c0b9eacf0386d75cbe9cc8a843db1f35"
+    },
+    {
+      "path": "requirements.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "399c6649b58b757c3096351ef79a0cfa218390e8",
+      "size": 613,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/399c6649b58b757c3096351ef79a0cfa218390e8"
+    },
+    {
+      "path": "seed_vc_wrapper.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c40d12094dacb210d8ce4875d8eb1affeb069b04",
+      "size": 21811,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/c40d12094dacb210d8ce4875d8eb1affeb069b04"
+    },
+    {
+      "path": "train.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd5f365c51f5ca124f803896c324d97a3db246cd",
+      "size": 19029,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/cd5f365c51f5ca124f803896c324d97a3db246cd"
+    },
+    {
+      "path": "train_v2.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1bb437b3652ed05f71cb3a190469047eec383ba",
+      "size": 13648,
+      "url": "https://api.github.com/repos/Plachtaa/seed-vc/git/blobs/a1bb437b3652ed05f71cb3a190469047eec383ba"
+    }
+  ],
+  "truncated": false
+}

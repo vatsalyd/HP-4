@@ -1,0 +1,7 @@
+{
+  "date": "2026-10-29",
+  "files_checked": 228,
+  "all_original_bytes_preserved": true,
+  "failures": [],
+  "note": "Preservation validates local before/after bytes, not exact equivalence to unavailable SSH code or scientific correctness."
+}

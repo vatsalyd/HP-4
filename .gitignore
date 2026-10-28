@@ -1,5 +1,6 @@
 # Runtime artifacts and credentials stay on the machine where they are created.
 .venv/
+.venv-seedvc/
 venv/
 .cache/
 artifacts/
@@ -13,3 +14,31 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+
+# New Track 1 workspace: only empty directory markers are tracked here.
+/data/raw/*
+!/data/raw/.gitkeep
+/data/interim/*
+!/data/interim/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/data/manifests/*
+!/data/manifests/.gitkeep
+/runs/*
+!/runs/.gitkeep
+/checkpoints/*
+!/checkpoints/.gitkeep
+/evaluation/*/*
+!/evaluation/*/.gitkeep
+/contributed/part_*/inputs/*
+!/contributed/part_*/inputs/.gitkeep
+/contributed/part_*/answers/*
+!/contributed/part_*/answers/.gitkeep
+
+# Old generated handoff copies; the submitted packet is in baselines/week1/.
+/archived/build_artifacts/
+
+# Version the curated frozen evidence snapshot so a clone passes its hash checks.
+# New runtime outputs belong outside baselines/, which is read-only.
+!/baselines/week1/reproduction/artifacts/
+!/baselines/week1/reproduction/artifacts/**

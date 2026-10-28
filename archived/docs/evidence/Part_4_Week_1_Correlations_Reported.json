@@ -1,0 +1,38 @@
+{
+  "provenance": "Server Part 4 scoring output supplied by the team. Raw predictions, audio and human-rating CSVs have not been independently inspected locally.",
+  "evaluation_directory": "artifacts/part4_week1",
+  "configured_baselines": {
+    "naturalness": "UTMOS22 strong through public SpeechMOS v1.2.0, code ed25eacbfa42b99156c36ebec67a733b5dbb9b79, weights utmos22_strong_step7459_v1.pt",
+    "speaker_similarity": "Part 2 microsoft/wavlm-base-plus-sv enrollment-output cosine",
+    "pronunciation": "1 - min(1, Part 2 forced-language Whisper-large-v3 CER); temporary ASR proxy, not verified phonetic accuracy"
+  },
+  "reported_result": {
+    "by_language_and_criterion": {
+      "hi": {
+        "naturalness": {"items": 3, "human_ratings_per_clip": 1, "spearman": 0.5, "constant_vector": false},
+        "pronunciation": {"items": 3, "human_ratings_per_clip": 1, "spearman": 0.5, "constant_vector": false},
+        "speaker_similarity": {"items": 3, "human_ratings_per_clip": 1, "spearman": -0.8660254037844387, "constant_vector": false}
+      },
+      "ta": {
+        "naturalness": {"items": 3, "human_ratings_per_clip": 1, "spearman": 1.0, "constant_vector": false},
+        "pronunciation": {"items": 3, "human_ratings_per_clip": 1, "spearman": -0.5, "constant_vector": false},
+        "speaker_similarity": {"items": 3, "human_ratings_per_clip": 1, "spearman": 0.8660254037844387, "constant_vector": false}
+      }
+    },
+    "equal_combination_mean": 0.25,
+    "scope": "Preliminary six-clip dev correlation; three items per language, not official qualifying coverage or PS points",
+    "pronunciation": "Whisper CER proxy; not verified phonetic accuracy; judge approval pending",
+    "asr_length_capped_items": 1,
+    "human_reference_correlation": "unavailable with one rating per criterion per clip",
+    "word_identification": "not measured: no agreed minimal-pair items",
+    "pairwise_ranking": "not measured: no eligible different-system pairs",
+    "labels_sha256": {
+      "hi": "a73c590445196670c3e7467358c26f67917b97438c48da3b05ce338dd9601bf7",
+      "ta": "bf6223754f05e77f31acc515dd6973a75054dd81c28d2532c7d40214710fee9d"
+    },
+    "predictions_sha256": "bc5bcacbcc21395728c6495342f93e4a9a71882041ed289a2b02fb299d35f065"
+  },
+  "interpretation": "Negative correlations show opposite ranking directions within this tiny sample. Three clips per language do not establish general evaluator performance; Tamil pronunciation also inherits an ASR token-cap caveat. The mean 0.25 is an unnormalized development correlation, not 25% accuracy or competition points.",
+  "reviewer_metadata": "One human rating per criterion per clip; distinct human reviewer count and language qualifications not supplied.",
+  "status": "First development correlation results recorded. Judge approval remains unrecorded; no final evaluation coverage or word/pairwise results are claimed."
+}

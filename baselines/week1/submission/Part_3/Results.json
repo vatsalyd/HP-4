@@ -1,0 +1,16 @@
+{
+  "team_id": "IIT_9984",
+  "status": "not_run_insufficient_current_gpu_capacity",
+  "model": "sarvamai/sarvam-m",
+  "model_url": "https://huggingface.co/sarvamai/sarvam-m",
+  "git_revision": "01534a53c46f2788e392dbb3d994e0fa8f04d3fd",
+  "parameters": "24B",
+  "precision": "4-bit or higher",
+  "prompt": "Clarified PS Appendix C, unchanged",
+  "facts_and_names": null,
+  "mixed_language_reading": null,
+  "time_to_first_audio": null,
+  "weight_file_sha256": null,
+  "generated_audio_count": 0,
+  "reason": "Due to insufficient GPU capacity currently available to the team, we could not run the prescribed Sarvam-m 24B baseline. Part 3 scores are therefore unavailable."
+}

@@ -1,0 +1,296 @@
+{
+  "date": "2026-10-29",
+  "workspace": "D:\\projects\\HP-4",
+  "moves": [
+    {
+      "source": "Rime (1).pdf",
+      "destination": "docs/references/Rime (1).pdf",
+      "reason": "Consolidated Track 1 reference collection"
+    },
+    {
+      "source": "InterIIT_2026_Rime_Challenge_two_tracks_clarified.pdf",
+      "destination": "docs/references/InterIIT_2026_Rime_Challenge_two_tracks_clarified.pdf",
+      "reason": "Consolidated Track 1 reference collection"
+    },
+    {
+      "source": "Rime Lab Doubt Session_ Track 1 Q&A.pdf",
+      "destination": "docs/references/Rime Lab Doubt Session_ Track 1 Q&A.pdf",
+      "reason": "Consolidated Track 1 reference collection"
+    },
+    {
+      "source": "Track_1_Full_Execution_and_Team_Task_Spec.md",
+      "destination": "docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md",
+      "reason": "Consolidated Track 1 reference collection"
+    },
+    {
+      "source": "WhatsApp Image 2026-10-24 at 9.43.16 AM.jpeg",
+      "destination": "docs/references/WhatsApp Image 2026-10-24 at 9.43.16 AM.jpeg",
+      "reason": "Consolidated Track 1 reference collection"
+    },
+    {
+      "source": "week1_baseline_handoff",
+      "destination": "baselines/week1/submission",
+      "reason": "Frozen submission directory; exact bytes preserved"
+    },
+    {
+      "source": "week1_baseline_handoff.zip",
+      "destination": "baselines/week1/submission.zip",
+      "reason": "Frozen original submission ZIP; exact bytes preserved"
+    },
+    {
+      "source": "notebooks",
+      "destination": "baselines/week1/reproduction/notebooks",
+      "reason": "Preserve all baseline source, notebooks, setup, requirements, tests and guides together"
+    },
+    {
+      "source": "artifacts",
+      "destination": "baselines/week1/reproduction/artifacts",
+      "reason": "Preserve available local baseline audio, labels and raw review bundles"
+    },
+    {
+      "source": "specs/evidence",
+      "destination": "archived/docs/evidence",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Organizer_Clarifications_Log.md",
+      "destination": "archived/docs/Organizer_Clarifications_Log.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Prerequisites_Tech_Stack_Skills_and_Research_Spec.md",
+      "destination": "archived/docs/Prerequisites_Tech_Stack_Skills_and_Research_Spec.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Research_Opportunities_and_Manual_Gaps_Spec.md",
+      "destination": "archived/docs/Research_Opportunities_and_Manual_Gaps_Spec.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Track_1_Deep_Understanding_Guide.md",
+      "destination": "archived/docs/Track_1_Deep_Understanding_Guide.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Track_1_Execution_Spec.md",
+      "destination": "archived/docs/Track_1_Execution_Spec.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Track_1_Week_1_Baselines.md",
+      "destination": "archived/docs/Track_1_Week_1_Baselines.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Track_1_Week_1_Deliverables_and_Baselines.md",
+      "destination": "archived/docs/Track_1_Week_1_Deliverables_and_Baselines.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "specs/Track_1_Week_1_Submission_Draft.md",
+      "destination": "archived/docs/Track_1_Week_1_Submission_Draft.md",
+      "reason": "Historical plans or reported evidence; superseded for active execution"
+    },
+    {
+      "source": "tmp/baseline_quick_audit",
+      "destination": "archived/audits/baseline_quick_audit",
+      "reason": "Model/checkpoint/source audits may be useful for provenance or debugging"
+    },
+    {
+      "source": "tmp/parler_upstream_audit",
+      "destination": "archived/audits/parler_upstream_audit",
+      "reason": "Model/checkpoint/source audits may be useful for provenance or debugging"
+    },
+    {
+      "source": "tmp/part2_source_audit",
+      "destination": "archived/audits/part2_source_audit",
+      "reason": "Model/checkpoint/source audits may be useful for provenance or debugging"
+    },
+    {
+      "source": "tmp/week1_handoff_before_simplification",
+      "destination": "archived/build_artifacts/week1_handoff_before_simplification",
+      "reason": "Earlier packaging snapshot, not the frozen submitted packet"
+    },
+    {
+      "source": "tmp/simplify_week1_handoff.py",
+      "destination": "archived/tools/simplify_week1_handoff.py",
+      "reason": "Historical one-off packaging tool; no longer active"
+    },
+    {
+      "source": "tmp/handoff_render/print_handoff.ps1",
+      "destination": "archived/tools/handoff_render/print_handoff.ps1",
+      "reason": "Historical PDF packaging source, not model pipeline code"
+    },
+    {
+      "source": "tmp/handoff_render/render_handoff.py",
+      "destination": "archived/tools/handoff_render/render_handoff.py",
+      "reason": "Historical PDF packaging source, not model pipeline code"
+    },
+    {
+      "source": "tmp/pdfs/clarified_assessment.txt",
+      "destination": "archived/extracted_text/clarified_assessment.txt",
+      "reason": "Searchable historical PDF extraction; official PDFs remain authoritative"
+    },
+    {
+      "source": "tmp/pdfs/mark_artifact_operation_started.mjs",
+      "destination": "archived/tools/pdf/mark_artifact_operation_started.mjs",
+      "reason": "Historical rendering/verification helper"
+    },
+    {
+      "source": "tmp/pdfs/render_handoff_pages.ps1",
+      "destination": "archived/tools/pdf/render_handoff_pages.ps1",
+      "reason": "Historical rendering/verification helper"
+    },
+    {
+      "source": "tmp/pdfs/render_windows_pdf.ps1",
+      "destination": "archived/tools/pdf/render_windows_pdf.ps1",
+      "reason": "Historical rendering/verification helper"
+    },
+    {
+      "source": "tmp/pdfs/submission_extracted.txt",
+      "destination": "archived/extracted_text/submission_extracted.txt",
+      "reason": "Searchable historical PDF extraction; official PDFs remain authoritative"
+    },
+    {
+      "source": "tmp/pdfs/track1_qa_assessment.txt",
+      "destination": "archived/extracted_text/track1_qa_assessment.txt",
+      "reason": "Searchable historical PDF extraction; official PDFs remain authoritative"
+    },
+    {
+      "source": "output/pdf/Track_1_Week_1_Submission.pdf",
+      "destination": "archived/docs/Track_1_Week_1_Submission.pdf",
+      "reason": "Older submission draft; not current frozen packet"
+    }
+  ],
+  "deletions": [
+    {
+      "path": "Rime Lab Doubt Session_ Track 2 Questions and Answers.pdf",
+      "reason": "Track 2 / track-choice work is out of scope after choosing Track 1"
+    },
+    {
+      "path": "specs/Track_2_Execution_Spec.md",
+      "reason": "Track 2 / track-choice work is out of scope after choosing Track 1"
+    },
+    {
+      "path": "specs/Track_2_Deep_Understanding_Guide.md",
+      "reason": "Track 2 / track-choice work is out of scope after choosing Track 1"
+    },
+    {
+      "path": "specs/Track_Comparison_Spec.md",
+      "reason": "Track 2 / track-choice work is out of scope after choosing Track 1"
+    },
+    {
+      "path": "specs/Non_Coding_Team_Tasks_for_Track_Selection.md",
+      "reason": "Track 2 / track-choice work is out of scope after choosing Track 1"
+    },
+    {
+      "path": "tmp/handoff_render/Baselines.html",
+      "reason": "Generated HTML can be recreated; submitted PDF remains preserved"
+    },
+    {
+      "path": "tmp/pdfs/edge-profile",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/edge-render-profile",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/edge-render.stderr.log",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/edge-render.stdout.log",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/edge.stderr.log",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/edge.stdout.log",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-final-footer-check.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-header-check.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-layout-dom.html",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-layout-profile",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-layout-stderr.txt",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-page-1.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-page-2.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-page-3.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-page-4.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/handoff-page-5.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/submission-page-1.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/submission-page-2.png",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/week1-handoff-edge",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/pdfs/week1_submission.html",
+      "reason": "Disposable headless-browser profile, render preview, generated HTML or render log"
+    },
+    {
+      "path": "tmp/review_export_check",
+      "reason": "One-off export smoke-test scripts and generated sample; not baseline production source"
+    },
+    {
+      "path": "notebooks/__pycache__",
+      "reason": "Regenerable Python bytecode, not baseline source"
+    },
+    {
+      "path": ".dist",
+      "reason": "Empty build-output directory"
+    },
+    {
+      "path": "output/pdf/Week1_Baselines_IIT_9984.pdf",
+      "reason": "Exact byte-identical duplicate of the protected submitted Baseline.pdf"
+    }
+  ],
+  "empty_parents_to_remove": [
+    "specs",
+    "tmp/handoff_render",
+    "tmp/pdfs",
+    "tmp",
+    "output/pdf",
+    "output"
+  ]
+}

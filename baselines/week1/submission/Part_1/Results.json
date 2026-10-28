@@ -1,0 +1,26 @@
+{
+  "team_id": "IIT_9984",
+  "source": "Team-reported server results; condensed for handoff",
+  "pipeline_precision": {
+    "value": 0.58,
+    "passed": 29,
+    "items": 50,
+    "reviewers": 1,
+    "manifest_sha256": "271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36",
+    "selection_sha256": "e804411828bfb5853805ddf7c0b80f25e47e729f639a7a92a414f870bbdbb3b1",
+    "completed_reviewer_sheet_sha256": "cb41302b349b325eae815a27b07a7dc4d400bd883c9d41fc441da04c2be29302",
+    "local_review_verification": "Completed 50-row CSV attached; exact reported SHA-256 matched; 29 passes independently counted; all 50 referenced audio files present."
+  },
+  "baseline_voice": {
+    "items": 5,
+    "whisper_cer": 0.9279926108374384,
+    "whisper_language": "auto",
+    "status": "Maithili development proxy",
+    "intelligible_passes": 3,
+    "natural_passes": 5,
+    "reviewers": 1,
+    "source_tts_length_caps": 0,
+    "reviewer_sheet_sha256": "fa6be83264047a3cb685592f129c667a0e7cdabc9abe9e19d2a2e9b1fd07b7bb"
+  },
+  "trained_weight_file_sha256": null
+}

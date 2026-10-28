@@ -1,0 +1,75 @@
+# Track 1 - compact Week 1 baseline handoff
+
+**Team ID:** IIT_9984 | **Language:** Maithili | **Lead:** Part 3 | **Updated:** 26 October 2026
+
+**Week-1 scope, per the organiser clarification:** demonstrate that each baseline runs and report first PS measurements on a disclosed small development sample. Small, rough checks are acceptable. This is not a requirement to finish all four systems. Automatic measures use the named PS tools; listening measures may use a disclosed quick check or proxy. Part 4 word-identification/ranking numbers are reported where suitable labelled items are available. Unmeasured fields stay blank.
+
+## Baselines, approach and evaluation
+
+| Part | Baseline / selected approach | First development measurements |
+|---|---|---|
+| **1 - Data** | **Fixed precision baseline:** complete pinned Vaani Maithili pool with prescribed transcript cleaning; evaluate a sampled retained subset. **Voice baseline:** provisional trained TTS for Week 1; final matched recipe with only Part 1 data changed against the improved-data arm. Improved transcription: IndicConformer (`mai`); train Indic Parler-TTS Pretrained. Indic-Speak is an optional alternative backbone. | **Precision 0.58: 29/50 pairs, one native reviewer. Voice: mean Whisper CER 0.927993 (auto-detection proxy); intelligible 3/5; natural 5/5; one reviewer; zero caps.** Final voice control also matches enrollment/backend. |
+| **2 - Cloning** | **System:** Part 1-adapted Parler TTS + Seed-VC offline, enrollment at most 30 seconds. **Public baseline candidate:** public starting Parler + public Seed-VC; judge acceptance of this composition remains required. Our newly trained Part 1 weights are not pre-PS public baseline weights. | WavLM similarity and Whisper-large-v3 CER, Hindi/Tamil/English separately; native pronunciation/naturalness checks. |
+| **3 - Code mixing, lead** | **Fixed baseline:** prescribed Sarvam-m 24B rewrite + the same pre-Part-3 voice backend. **Learned approach:** previously selected Qwen3-1.7B, fine-tuned on Hindi-English and Tamil-English; test character-stream input with word/entity buffering and limited lookahead. Whisper is an ASR evaluation/read-back tool, not the learned text frontend. | Facts/names heard correctly; mixed-language pass rate; complete-pipeline time to first audio on matched hardware. |
+| **4 - Evaluator** | **First-score run:** public SpeechMOS UTMOS22 strong for naturalness, WavLM for identity, Whisper CER as a temporary pronunciation proxy. IndicConformer (`hi`/`ta`) and MANGO are later development candidates, not the sources of these first correlations. Baseline/proxy approval and a minimal-pair method remain unresolved. | Six-clip Spearman mean **0.25**; per-language/criterion values below. One 1-5 rating per criterion per clip; word/ranking unavailable. MANGO quality scores alone do not supply identity or minimal-pair ground truth. |
+
+**Corrections needed for alignment.** Untuned checkpoint inference is an additional diagnostic, not the prescribed trained voice-gain control. A switch to Indic-Speak requires matched baseline/improved-data reruns from that same backbone. IndicConformer transcript agreement alone does not prove correct pronunciation; its scoring wrapper needs validation and judge acceptance as a Part 4 public baseline. Minimal-pair word identification remains a PS requirement.
+
+## Measured Part 1 data result
+
+Completed server run reported by the team: **259,081 / 259,081** clips scanned; **10,031 unique pairs**, **18.437197 hours**, **927 speakers** retained. Exclusions: 247,953 empty original transcripts and 1,097 restricted-marker transcripts. These are dataset statistics, not precision or voice scores.
+
+Manifest: `baseline_pipeline_manifest.csv`  
+SHA-256: `271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36`
+
+**Measured development precision:** **0.58 (58%; 29 of 50 pairs)** with **one native reviewer**. A passing pair satisfies all three checks: clean audio, transcript matches the spoken words, and the sentence is Maithili. The other 21 pairs failed at least one check; this aggregate output does not identify which checks failed. It is a preliminary sampled estimate, not official scored precision or a measurement of the full 10,031-pair population.
+
+**Evidence:** [Team-supplied server scoring output](evidence/Part_1_Week_1_Precision_Reported.json). Selection SHA-256: `e804411828bfb5853805ddf7c0b80f25e47e729f639a7a92a414f870bbdbb3b1`; reviewer A sheet SHA-256: `cb41302b349b325eae815a27b07a7dc4d400bd883c9d41fc441da04c2be29302`. The source CSV/listener votes have not been independently inspected locally.
+
+Prescribed cleaning: start with every non-empty transcript; exclude `[unintelligible]`, `[inaudible]` and `<UNKNOWN_SEGMENT>` case-insensitively; remove other angle/square tags while retaining words between paired tags; delete curly-braced text and `--`; collapse whitespace and drop newly empty transcripts. Keep original audio once and make no other changes. ASR corrections belong only to the improved dataset.
+
+## Exact selected checkpoint references
+
+Repository revisions below identify proposed artifacts; they do not claim completed runs, fine-tuned output checkpoints or judge approval. The Parler pin is **exactly the one in our scripts**.
+
+| Role | Public checkpoint / artifact | Selected repository revision |
+|---|---|---|
+| Part 1 TTS starting weights / planned adapted system | [ai4bharat/indic-parler-tts-pretrained](https://huggingface.co/ai4bharat/indic-parler-tts-pretrained) | `faa38664b5cd23884dfa2a80ecd36a8c10f606e1` |
+| Part 2 public baseline TTS, unadapted; reuse cached Part 1 starting weights | [ai4bharat/indic-parler-tts-pretrained](https://huggingface.co/ai4bharat/indic-parler-tts-pretrained) | `faa38664b5cd23884dfa2a80ecd36a8c10f606e1` |
+| ASR, Parts 1/4 | [ai4bharat/indic-conformer-600m-multilingual](https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual) | `2a77d305038dfc502fd9464e7d028b90381976cb` |
+| Optional TTS challenger | [bodhan-ai/indic-speak](https://huggingface.co/bodhan-ai/indic-speak) | `76e0814f189321efe550011850cd288dae366aad` |
+| Voice conversion | [Plachta/Seed-VC](https://huggingface.co/Plachta/Seed-VC) | `257283f9f41585055e8f858fba4fd044e5caed6e` |
+| Required Part 3 baseline | [sarvamai/sarvam-m](https://huggingface.co/sarvamai/sarvam-m) | `01534a53c46f2788e392dbb3d994e0fa8f04d3fd` (PS-fixed) |
+| Part 3 learned frontend | [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) | `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
+| ASR evaluation (~1.55B) | [openai/whisper-large-v3](https://huggingface.co/openai/whisper-large-v3) | `06f233fe06e710322aca913c1bc4249a0d71fce1` |
+| Speaker similarity | [microsoft/wavlm-base-plus-sv](https://huggingface.co/microsoft/wavlm-base-plus-sv) | `feb593a6c23c1cc3d9510425c29b0a14d2b07b1e` |
+| Original UTMOS reference implementation, not used in the first-score run | [sarulab-speech/UTMOS-demo](https://huggingface.co/spaces/sarulab-speech/UTMOS-demo/tree/47212055c2ecfb02d40cec2395233b83295d3d30), official UTMOS22 strong release | `47212055c2ecfb02d40cec2395233b83295d3d30` |
+| First-score naturalness implementation | [tarepan/SpeechMOS v1.2.0](https://github.com/tarepan/SpeechMOS/tree/ed25eacbfa42b99156c36ebec67a733b5dbb9b79), UTMOS22 strong transferred weights `utmos22_strong_step7459_v1.pt` | `ed25eacbfa42b99156c36ebec67a733b5dbb9b79` |
+
+**Artifact details:** Seed-VC weights `DiT_seed_v2_uvit_whisper_small_wavenet_bigvgan_pruned.pth` with `config_dit_mel_seed_uvit_whisper_small_wavenet.yml` (the official offline v1.0 speech model). The first-score naturalness run uses SpeechMOS's `utmos22_strong_step7459_v1.pt`. The original UTMOS reference implementation instead uses `epoch=3-step=7459.ckpt` and `wav2vec_small.pt` from the pinned Space; that implementation was not used for the reported first correlations. IndicConformer's selected repository provides ONNX inference assets. Indic-Speak documents Maithili as **preview**; it needs its own permitted-data adaptation and quality test, not direct transfer of Parler weights.
+
+**Data pins:** Vaani `9e6ed4f94f7060e633cbc500480623ae7521522c`, prefix `audio/Maithili/`. [ai4bharat/MANGO](https://huggingface.co/datasets/ai4bharat/MANGO) `4626e0c72c4d0aa70ce97be3755c0fbc3a2fd8cf`; start with `Hindi__MUSHRA_DG_NMR` / `Tamil__MUSHRA_DG_NMR` as consistent quality-diagnostic variants. Keep repeated recordings/text out of both sides of a dev split. Its MUSHRA scale is not the PS's separate criterion-label scheme.
+
+## First scores and Week 1 status
+
+| Result | Actual value |
+|---|---|
+| Part 1 dev pair precision; sample/reviewers | **0.58 (29/50); 50 pairs; 1 native reviewer; preliminary** |
+| Part 1 trained voice: mean per-item Whisper CER | **0.9279926108374384 (92.80%)**; 5 items; large-v3 auto-detection; disclosed Maithili language proxy; judge acceptance pending |
+| Part 1 trained voice: native listening | **Intelligible 3/5 (60%); natural 5/5 (100%)**; 1 native reviewer; binary checks, not MOS/CMOS; 0 length-capped items |
+| Part 2 raw WavLM cosine | **Hindi 0.867754; Tamil 0.873448; English 0.823403; equal-language mean 0.854868.** 9 outputs, 3 per target language; real-reference normalization unavailable. |
+| Part 2 Whisper CER | **Hindi 0.1642512077294686 (16.43%); Tamil 1.072072072072072 (107.21%), provisional; English 0.037383177570093455 (3.74%)**. 3 outputs each, matching forced languages. Tamil: 1 ASR cap, all 3 items included; English: 0 ASR caps. |
+| Part 2 preliminary binary listening | **Naturalness:** Hindi 2/3, Tamil 2/3, English 2/3. **Native-pronunciation pass:** Hindi 1/3, Tamil 2/3, English 3/3. One sheet per language, all 9 clips included; distinct reviewer count and language qualifications not supplied. Not official CMOS or points. |
+| Part 3 facts/mixed-language/latency results | **Pending: fixed Sarvam-m run deferred at the team's request until more VRAM is available. No score measured.** |
+| Part 4 development Spearman | **Hindi:** naturalness 0.50, pronunciation proxy 0.50, identity -0.8660254037844387. **Tamil:** naturalness 1.00, pronunciation proxy -0.50, identity 0.8660254037844387. **Equal-combination mean 0.25**. 3 clips/language, 1 rating/criterion/clip; 1 inherited ASR cap. Word identification, pairwise ranking and inter-listener reference correlation unavailable. Not official points or qualifying coverage. |
+| Judge approval / Discord link | |
+
+**Part 2 first-score evidence:** [Team-supplied WavLM output](evidence/Part_2_Week_1_Speaker_Scores_Reported.json); [Hindi CER output](evidence/Part_2_Week_1_Hindi_CER_Reported.json); [English CER output](evidence/Part_2_Week_1_English_CER_Reported.json); [Tamil CER output](evidence/Part_2_Week_1_Tamil_CER_Reported.json); [Listening output](evidence/Part_2_Week_1_Listening_Reported.json); [manual SSH runbook](../notebooks/PART2_WEEK1_FIRST_SCORES.md). Public original TTS plus public Seed-VC, with no fine-tuning; three public reference recordings crossed with one text per Hindi/Tamil/English give nine outputs. Speaker similarity and all three language CER aggregates are recorded. Tamil CER is provisional: one of three ASR transcriptions hit the token budget, all three remain in the mean, and raw CER is not clamped. This does not establish whether recognition or generated speech caused the failure. Preliminary listening is recorded: one binary sheet per language, all nine clips retained. Distinct human reviewer count and qualifications are not recorded. This sample size is not a PS quota. Cosine similarity is not a percentage of speaker accuracy. Judge approval of the composition remains pending. Public FLEURS lacks verified speaker identities and matched multilingual real references; disclose those gaps.
+
+**Quick remaining checks:** [Parts 2/4 manual commands and Part 3 deferral](../notebooks/WEEK1_REMAINING_FIRST_SCORES.md). Part 4's quick candidate uses public UTMOS22 strong through SpeechMOS v1.2.0, source `ed25eacbfa42b99156c36ebec67a733b5dbb9b79`, with `utmos22_strong_step7459_v1.pt`; WavLM identity; and a temporary Whisper-CER pronunciation proxy. This is explicitly a public reimplementation of UTMOS and an ASR proxy, not a claim that the proposed original UTMOS/IndicConformer evaluator has run. Judge acceptance remains pending. The run reused six Part 2 Hindi/Tamil clips with separate criterion-specific 1-5 human ratings. The resulting first correlations are recorded in [the team-supplied Part 4 output](evidence/Part_4_Week_1_Correlations_Reported.json). The mean is 0.25, with one inherited ASR token cap. This is a rough dev check, not official qualifying coverage, sound-level validation or PS points. Distinct reviewer count and language qualifications were not supplied.
+
+**Voice evidence:** [Team-supplied listening and Whisper outputs](evidence/Part_1_Week_1_Voice_Scores_Reported.json). The extra corpus-weighted CER is **0.9487179487179487**; it is not the headline mean-per-item metric. Native reviewer sheet SHA-256: `fa6be83264047a3cb685592f129c667a0e7cdabc9abe9e19d2a2e9b1fd07b7bb`. Generated samples CSV SHA-256: `e9d5c98c3ec44a8950df8812f5ea579a770c2fed20f6fff8b71f22c34e17f635`. Raw audio and item-level transcripts have not been independently inspected locally. High ASR error must not be attributed solely to the TTS or solely to the recognizer without that audit. A 5/5 binary naturalness result does not establish MOS/CMOS, correct words or pronunciation.
+
+**Week 1 alignment:** Track, language, lead and build/measure proposal are specified. Both Part 1 baseline definitions and the fixed Part 3 baseline are identified. **Part 1 first numbers, Part 2 speaker similarity and all three language CER aggregates are recorded; Tamil CER is provisional with one ASR token cap. Part 2 preliminary binary listening is also recorded. Part 4 first correlations are also recorded (mean 0.25 on six clips). Only Part 3 first scores remain deferred; reviewer qualifications/counts and baseline/proxy approvals are unrecorded. Part 4 word/ranking measures remain unavailable in this dev check.** The provisional voice report includes a Maithili auto-detection proxy, whose judge acceptance remains pending. The final voice-gain baseline must later match the final system's recipe. Part 2 public-system eligibility and Part 4 pronunciation baseline still need approval. Report Part 4 word/ranking accuracy where suitable development items exist and disclose gaps.
+
+**Authority:** [Clarified PS](../InterIIT_2026_Rime_Challenge_two_tracks_clarified.pdf), p. 1, pp. 5-6, 9, 20-21, Appendix C. Sarvam settings: at least 4-bit; exact Appendix C sole-user prompt/template; thinking off; greedy, one beam, no repetition penalty, maximum 1,024 new tokens; only generated text, special tokens removed, into the unchanged pre-Part-3 backend. Model-produced Part 3 training data must use open models with reported checkpoint/prompt/settings/size. New Maithili speech is Vaani-only. Log actual compute and keep controlled comparisons matched.

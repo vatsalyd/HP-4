@@ -1,0 +1,377 @@
+[
+  {
+    "type": "file",
+    "oid": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+    "size": 1519,
+    "path": ".gitattributes",
+    "lastCommit": {
+      "id": "96f8f88de63820372e9083a4ac3ce2ee812e52c6",
+      "title": "initial commit",
+      "date": "2024-10-28T08:29:09.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=a6344aac8c09253b3b630fb776ae94478aa0275b&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "f642b987e856310a42534a1ff4f62758b433f3be",
+    "size": 24886,
+    "path": "README.md",
+    "lastCommit": {
+      "id": "660bc53c64ae83150613264111708a0465211237",
+      "title": "Updated link to latest SOTA model",
+      "date": "2026-10-06T08:46:50.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "unscanned",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=f642b987e856310a42534a1ff4f62758b433f3be&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "",
+        "version": "1.5.4/28145"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "16b7203d25b7827bf0d3cd2eca43f687638866f1",
+    "size": 7338,
+    "path": "config.json",
+    "lastCommit": {
+      "id": "990f30947038c3a66245ca888016b4add3ad2f27",
+      "title": "Upload ParlerTTSForConditionalGeneration",
+      "date": "2024-10-28T08:31:10.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=16b7203d25b7827bf0d3cd2eca43f687638866f1&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "317ab0c2dcb070d9c6b6de9a8bfaea506311c49f",
+    "size": 223,
+    "path": "generation_config.json",
+    "lastCommit": {
+      "id": "990f30947038c3a66245ca888016b4add3ad2f27",
+      "title": "Upload ParlerTTSForConditionalGeneration",
+      "date": "2024-10-28T08:31:10.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=317ab0c2dcb070d9c6b6de9a8bfaea506311c49f&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": ""
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "74c3556851a9e26d6750263bd141e32b4de04b7e",
+    "size": 3751321772,
+    "lfs": {
+      "oid": "****************************************************************",
+      "size": 3751321772,
+      "pointerSize": 135
+    },
+    "xetHash": "****************************************************************",
+    "path": "model.safetensors",
+    "lastCommit": {
+      "id": "990f30947038c3a66245ca888016b4add3ad2f27",
+      "title": "Upload ParlerTTSForConditionalGeneration",
+      "date": "2024-10-28T08:31:10.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=74c3556851a9e26d6750263bd141e32b4de04b7e&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "unscanned",
+        "message": "",
+        "version": "1.5.2/27931"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "safe",
+        "message": "0/75 engines detect it as malicious.",
+        "reportLink": "https://www.virustotal.com/gui/file/c68daecb60f80c8f1faf0a6d2e6ddd6de8e224fb19750f3e9a33bca43c552c90?utm_source=huggingface"
+      },
+      "jFrogScan": {
+        "status": "safe",
+        "message": "Safe model, does not support code execution on load.",
+        "reportLink": "https://research.jfrog.com/model-threats/noautoload-suscode?utm_source=huggingface"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "6a86814ebf860588057d969d67d7a3e1adacf636",
+    "size": 206,
+    "path": "preprocessor_config.json",
+    "lastCommit": {
+      "id": "ac57c4f605486314efefe8654c47a1692fa7b675",
+      "title": "Upload feature extractor",
+      "date": "2024-10-28T08:29:10.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=6a86814ebf860588057d969d67d7a3e1adacf636&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "8bedc05a6476080d7f473a9da72394f2cee48340",
+    "size": 552,
+    "path": "special_tokens_map.json",
+    "lastCommit": {
+      "id": "6fa83918ae3cd97f629b4132f0ce71df59089710",
+      "title": "Upload tokenizer",
+      "date": "2024-10-28T08:29:12.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=8bedc05a6476080d7f473a9da72394f2cee48340&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "4e69255622d209ad444a019a340bfbab4a602fb5",
+    "size": 10272460,
+    "path": "tokenizer.json",
+    "lastCommit": {
+      "id": "6fa83918ae3cd97f629b4132f0ce71df59089710",
+      "title": "Upload tokenizer",
+      "date": "2024-10-28T08:29:12.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=4e69255622d209ad444a019a340bfbab4a602fb5&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "2c5c7d3b1e56c6d6fe775e419836cf000f9e42fc",
+    "size": 1795391,
+    "lfs": {
+      "oid": "****************************************************************",
+      "size": 1795391,
+      "pointerSize": 132
+    },
+    "xetHash": "****************************************************************",
+    "path": "tokenizer.model",
+    "lastCommit": {
+      "id": "6fa83918ae3cd97f629b4132f0ce71df59089710",
+      "title": "Upload tokenizer",
+      "date": "2024-10-28T08:29:12.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=2c5c7d3b1e56c6d6fe775e419836cf000f9e42fc&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "safe",
+        "message": "0/76 engines detect it as malicious.",
+        "reportLink": "https://www.virustotal.com/gui/file/bc8fa773221597d09cfadb23a2b1bd717488a0481505469ea56d42cb044de9b5?utm_source=huggingface"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  },
+  {
+    "type": "file",
+    "oid": "77573bd5e710bb4ceca8d2947788a9bd6d4d75de",
+    "size": 990,
+    "path": "tokenizer_config.json",
+    "lastCommit": {
+      "id": "6fa83918ae3cd97f629b4132f0ce71df59089710",
+      "title": "Upload tokenizer",
+      "date": "2024-10-28T08:29:12.000Z"
+    },
+    "securityFileStatus": {
+      "status": "safe",
+      "protectAiScan": {
+        "status": "safe",
+        "message": "This file has no security findings.",
+        "reportLink": "https://insights-db.paloaltonetworks.com/models/ai4bharat/indic-parler-tts/660bc53c64ae83150613264111708a0465211237/files?blob-id=77573bd5e710bb4ceca8d2947788a9bd6d4d75de&utm_source=huggingface"
+      },
+      "avScan": {
+        "status": "safe",
+        "message": "No security issues detected",
+        "reportLink": "https://fdtn.ai/ai-supply-chain/hugging-face?utm_source=huggingface"
+      },
+      "pickleImportScan": {
+        "status": "unscanned",
+        "pickleImports": [],
+        "version": "0.0.0"
+      },
+      "virusTotalScan": {
+        "status": "unscanned"
+      },
+      "jFrogScan": {
+        "status": "unscanned",
+        "message": "Not a machine-learning model"
+      }
+    }
+  }
+]

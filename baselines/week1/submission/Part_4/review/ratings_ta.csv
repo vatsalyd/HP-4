@@ -1,0 +1,4 @@
+clip_id,language,audio_path,text,reference_audio_path,naturalness,pronunciation,speaker_similarity,notes
+fleurs_hi_ta,ta,audio/fleurs_hi_ta.wav,இந்த பருவத்தின் முதல் நோய் பற்றிய தகவல் ஜூலை இறுதியில் பதிவு செய்யப்பட்டது.,references/fleurs_hi.wav,3,3,3,
+fleurs_ta_ta,ta,audio/fleurs_ta_ta.wav,இந்த பருவத்தின் முதல் நோய் பற்றிய தகவல் ஜூலை இறுதியில் பதிவு செய்யப்பட்டது.,references/fleurs_ta.wav,4,4,4,
+fleurs_en_ta,ta,audio/fleurs_en_ta.wav,இந்த பருவத்தின் முதல் நோய் பற்றிய தகவல் ஜூலை இறுதியில் பதிவு செய்யப்பட்டது.,references/fleurs_en.wav,1,2,3,

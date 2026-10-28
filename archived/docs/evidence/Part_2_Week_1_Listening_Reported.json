@@ -1,0 +1,35 @@
+{
+  "provenance": "Server listening-score output supplied by the team. Raw audio, completed review sheets and reviewer qualifications have not been independently inspected locally.",
+  "evaluation_directory": "artifacts/part2_week1_pretrained/listening",
+  "reported_result": {
+    "by_target_language": {
+      "hi": {
+        "items": 3,
+        "reviewers_for_this_language": 1,
+        "natural_rate": 0.6666666666666666,
+        "native_pronunciation_rate": 0.3333333333333333
+      },
+      "ta": {
+        "items": 3,
+        "reviewers_for_this_language": 1,
+        "natural_rate": 0.6666666666666666,
+        "native_pronunciation_rate": 0.6666666666666666
+      },
+      "en": {
+        "items": 3,
+        "reviewers_for_this_language": 1,
+        "natural_rate": 0.6666666666666666,
+        "native_pronunciation_rate": 1.0
+      }
+    },
+    "method": "one quick binary review sheet per language; distinct human reviewer count not recorded",
+    "note": "Preliminary dev listening, not official CMOS or points. Include all nine clips."
+  },
+  "derived_pass_counts": {
+    "hi": {"natural": 2, "native_pronunciation": 1, "denominator": 3},
+    "ta": {"natural": 2, "native_pronunciation": 2, "denominator": 3},
+    "en": {"natural": 2, "native_pronunciation": 3, "denominator": 3}
+  },
+  "reviewer_metadata": "One completed sheet per language; number of distinct people and their language qualifications not supplied. Do not infer three distinct native listeners.",
+  "status": "Part 2 automatic first scores and preliminary listening results are recorded. Tamil CER remains provisional with one ASR token cap; baseline approval remains unrecorded."
+}
