@@ -4,6 +4,8 @@
 
 This stage extracts the complete permitted source pool and prepares blank native-review sheets. It does not run ASR, choose quality thresholds, create human labels, build the final improved training dataset or train a model. The following commands are for the user to run manually on SSH. Nothing needs to be installed on Windows.
 
+**Updated next stage:** DeepFilterNet is planned before transcription, subject to a paired original/denoised check on the 100 calibration clips. Keep the other 100 audit clips sealed during tuning. The current commands still preserve/extract original audio only; they do not implement denoising. See the [complete improved-dataset plan](Part_1_Improved_Dataset_Implementation_Plan.md#p1-plan-denoising).
+
 ## 1. Transfer the new code from Windows
 
 The working files need to reach SSH first; creating them locally does not publish them to GitHub. This small code-only archive avoids pulling the repository restructure into the existing baseline workspace. It does not contain recordings, models, credentials or baseline files. If you instead transfer these files through Git, start at step 2 once the same code is on the server.
@@ -28,7 +30,8 @@ Run this whole block in Windows PowerShell:
         'tests/fixtures/part1_fixture.py',
         'tests/unit/test_part1_preparation.py',
         'tests/integration/test_part1_preparation_cli.py',
-        'docs/Part_1_Data_Preparation_SSH.md'
+        'docs/Part_1_Data_Preparation_SSH.md',
+        'docs/Part_1_Improved_Dataset_Implementation_Plan.md'
     )
     tar -czf $RimeCode @RimeFiles
     if ($LASTEXITCODE -ne 0) { throw 'Code archive failed; stop here.' }
@@ -190,4 +193,4 @@ runs/part1_data/source_v1/
 
 Owner markers and OS lock files are administrative artifacts. Raw data, review contents and runtime receipts remain ignored by Git. Existing native sheets are never overwritten: rerunning `select-dev` on the published folder fails. Interrupted exports remain in hidden `.partial` staging directories; rerun selection if no final folder was published, and never review staging files.
 
-**Next gate:** all source rows reconciled, 200 unique development clips exported, native labels/orthography completed, and then P1-03 IndicConformer pilot/recipe selection. No full ASR ETA or improved precision result is claimed by this preparation stage.
+**Next gate:** all source rows reconciled, 200 unique development clips exported, native labels/orthography completed, then the early P1-05/P1-03 paired DeepFilterNet and provisional-ASR comparison on the 100 calibration clips. Full-pool denoising/transcription starts only after that gate passes and both recipes are pinned; keep the 100 audit clips sealed during selection. No denoising benefit, full ASR ETA or improved precision result is claimed by this preparation stage.

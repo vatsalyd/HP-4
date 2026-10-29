@@ -2,7 +2,7 @@
 
 **Language:** Maithili · **Lead research part:** Part 3.
 
-Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) and [Discord clarifications](docs/references/discord_clarifications.md). The proposed system is Vaani/IndicConformer data preparation → Indic Parler TTS → Seed-VC voice conversion, with a learned mixed-language reader and a separate evaluator.
+Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) and [Discord clarifications](docs/references/discord_clarifications.md). The proposed system is original Vaani preservation → DeepFilterNet denoising after the 100-clip calibration gate → IndicConformer transcription → validated Hindi/unknown-language rejection and selection → Indic Parler TTS → Seed-VC voice conversion, with a learned mixed-language reader and a separate evaluator.
 
 ## Repository map
 
@@ -24,9 +24,11 @@ Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](d
 
 ## Current implementation status
 
-The first active implementation is **P1-01 source preparation and P1-02 blank review-pack export**: offline cached-Parquet checks, full original-audio extraction, durable resume and a reproducible 200-item development selection. Use the [SSH runbook](docs/Part_1_Data_Preparation_SSH.md). No native labels, ASR inference, improved-data quality policy or new training pipeline is implemented yet. Other components remain scaffolds. Allocate a task ID and preserve downstream contracts before extending them.
+The first active implementation is **P1-01 source preparation and P1-02 blank review-pack export**: offline cached-Parquet checks, full original-audio extraction, durable resume and a reproducible 200-item development selection. Use the [SSH runbook](docs/Part_1_Data_Preparation_SSH.md). Native labels, DeepFilterNet denoising, its paired calibration gate, ASR inference, improved-data quality policy and the new training pipeline remain unimplemented. Other components remain scaffolds. Allocate a task ID and preserve downstream contracts before extending them.
 
 The [complete Part 1 improved-dataset implementation plan](docs/Part_1_Improved_Dataset_Implementation_Plan.md) maps the remaining work to reference tasks, files, owners, tests and acceptance gates through final corpus freeze and matched voice validation.
+
+Before full-pool processing, compare original/denoised versions of the same 100 calibration clips for native word/speaker preservation and fixed-ASR accuracy. Keep the other 100 audit clips sealed. Pin the eligible denoiser and processing settings only after this check passes; the frozen baseline retains original audio throughout.
 
 Run the repository checks with `python -B -m unittest discover -s tests/unit -p 'test_*.py'`. Follow [AGENTS.md](AGENTS.md) for mandatory testing, pipeline compatibility and baseline protection.
 

@@ -2,13 +2,15 @@
 
 **Team:** IIT_9984 · **Track:** 1 · **Lead research:** Part 3
 
-**Plan version:** 1.0 · **Date:** 29 October 2026
+**Plan version:** 1.1 · **Date:** 29 October 2026
 
 **Execution:** one resumable transcription job on the existing SSH system.
 
 **Scope:** P1-01 through P1-07 in detail, with the P1-08 through P1-10 training/voice checks needed to establish that the dataset helped.
 
 This is the detailed implementation sequence for the existing architecture. It is subordinate to the [full execution spec](references/Track_1_Full_Execution_and_Team_Task_Spec.md#s7), not a replacement architecture. Future filenames below describe planned work; their presence in this document does not mean those components exist. Implement and verify one task at a time.
+
+**User-directed update, 29 October 2026:** preserve original audio first, then apply DeepFilterNet before IndicConformer transcription and calibrated Hindi/unknown-language rejection. Full-pool denoising is blocked until the paired **100-calibration-clip check** passes. The other **100 audit clips stay sealed** during calibration. This is the chosen processing order, not a claim that DeepFilterNet code, model pins or quality results already exist. See the [main denoising gate](references/Track_1_Full_Execution_and_Team_Task_Spec.md#p1-denoising-gate).
 
 ## Sources and labels
 
@@ -36,9 +38,11 @@ flowchart TD
   B --> C[200 development clips: 100 calibration, 100 sealed audit]
   C --> D[Native labels and accepted orthography]
   B --> E[Technical audio checks]
-  D --> F[IndicConformer pilot and recipe selection]
-  F --> G[One resumable ASR job on SSH]
-  B --> G
+  D --> V[100-clip paired original versus DeepFilterNet check]
+  V --> F[Freeze denoising and IndicConformer recipes]
+  F --> N[Full-pool DeepFilterNet denoising on SSH]
+  B --> N
+  N --> G[One resumable IndicConformer job on SSH]
   G --> H[Transcript reliability, language and alignment evidence]
   E --> H
   D --> I[Calibrate automatic keep/drop/repair policy]
@@ -57,6 +61,7 @@ flowchart TD
 | Source preparation code | Implemented locally: offline preflight, original-byte extraction, progress/resume, development selection and review-pack export |
 | Software validation | Local WAV/Parquet fixtures and subprocess handoff tested; this is not a completed run on the actual SSH pool |
 | New native development labels | Not established by the preparation code; reviewers must supply them |
+| DeepFilterNet stage and 100-clip paired gate | Planned; variant, eligible checkpoint/code/weight hashes, implementation and results remain pending |
 | New ASR environment/weights/runner | Not implemented or pinned by source preparation |
 | Automatic quality/language policy | Not implemented |
 | Improved training manifest | Not built |
@@ -74,6 +79,7 @@ flowchart TD
 6. **Implementation choice:** reserve all 200 development audio hashes, identical copies and their derived descendants from ASR fitting and the improved TTS training population. Calibration labels may calibrate the selection policy. ASR fitting, if later necessary, needs a separate legal training subset. **Prescribed baseline control exception:** the complete baseline population must remain unchanged, including any development overlap. Do not apply this new exclusion to the mandated baseline control; report the overlap and use separate unseen material for voice generalization claims.
 7. **Required:** final baseline/improved voice branches differ only in Part 1 training data; match the remaining full recipe, including later training and voice conversion. [Clarified PS, p. 6](references/InterIIT_2026_Rime_Challenge_two_tracks_clarified.pdf#page=6)
 8. **Repository rule:** existing `baselines/` files are read-only. New data, code, reports, models and controls live in the active workspace.
+9. **Implementation choice:** DeepFilterNet is the first processing stage after source preservation; a failed or inconclusive 100-clip gate blocks full processing. Preserve original audio and compare against it; the baseline branch always bypasses denoising. Model transforms on audit audio may run under the frozen procedure later, but audit labels/outputs are not inspected to tune denoising.
 
 ## 3. Phase A — verify and extract the entire original pool
 
@@ -171,11 +177,39 @@ Separate calibration gold from sealed audit gold in the evaluation workspace. Th
 
 **Exit gate:** 200 items accounted for, actual reviewer coverage disclosed, calibration labels available, sealed audit separated, accepted orthography documented. Expand native calibration evidence if necessary; the initial 200 is not a guarantee that every future classifier can be trained reliably.
 
-## 5. Phase C — validate and freeze the ASR recipe on SSH
+<a id="p1-plan-denoising"></a>
+## 5. Phase C — validate DeepFilterNet and freeze the ASR recipe on SSH
 
 **Task:** P1-03, FND-03. **Owner:** DATA. **Reviewers:** LANG + OPS.
 
 **Status:** planned; no actual ASR checkpoint SHA or environment lock has been selected by the preparation code.
+
+### C0. Add DeepFilterNet and the 100-clip calibration gate
+
+**Tasks/order:** the early denoising subtask of P1-05 plus the provisional P1-03 pilot. Start after original-source preservation, P1-02 native calibration labels and FND-03 setup checks. Prepare the denoiser, load a provisional ASR recipe through C1/C2, run C3's paired comparison, then pass the gate before C5 freezes the full production recipe. Remaining P1-05 alignment/quality work follows the pilot; completion of the whole P1-05 task is not a prerequisite for P1-03. This avoids a circular dependency.
+
+1. Choose a public pre-PS DeepFilterNet checkpoint and verify its code/weight licences and release evidence. Record exact variant, code revision, weight/config SHA-256, input/output sample rate and actual tested environment. No variant/SHA is assumed in this plan. Use a tested isolated environment when dependencies differ from ASR or the existing training stack. [DeepFilterNet upstream documentation](https://github.com/Rikorose/DeepFilterNet)
+2. Use exactly the existing **100 calibration source IDs**, not an easy replacement sample. Preserve original speech and its gold transcript. Generate denoised copies in `data/processed/part1_denoised_<version>/` with source/parent hash, derived path/hash, denoiser identity and per-item status. The 100 denoised copies remain versions of the same 100 items, not 100 additional independent observations.
+3. Pin rate conversion, channel policy, delay compensation and length handling. Check actual checkpoint requirements; do not feed 16 kHz samples under a different rate label. Include a resampling-only bypass control when conversion is needed so resampling effects can be distinguished from denoising. Verify leading/trailing words remain intact.
+4. Use the same provisional IndicConformer checkpoint, decoder and settings on each original/denoised pair, against the same native gold. Do not let one condition use a better ASR recipe. CTC/RNNT selection is recorded separately from the denoising comparison.
+5. Prepare a new blinded paired-listening pack under `evaluation/dev/part1_denoising_calibration_<version>/`; do not overwrite the original native sheets. Listeners check spoken-word/consonant preservation, intelligibility, introduced artifacts and speaker-characteristic changes. Keep the private condition mapping by ID/hash and preserve independent judgments. Do not change original gold merely to accommodate lost words.
+6. Predeclare and record the acceptance rule. Require observed transcription/usable-audio benefit without unresolved material word or speaker damage. Report paired differences and uncertainty, all 100 source items, scoreable metric denominators and failures; avoid invented target gains or unsupported significance claims. If the result is harmful or inconclusive, stop full-pool processing and revise using calibration data or obtain direction on an alternative. Do not silently bypass the stage.
+7. Keep the **100 audit clips sealed** during this decision. They are not used to choose DeepFilterNet parameters, output format, a bypass rule or the ASR decoder. After the recipe is locked they may be processed for the independent audit without exposing their labels to tuning.
+
+| Calibration evidence | Required comparison/report |
+|---|---|
+| Words and phonetic detail | Native original/denoised pair judgments; changed/missing consonants and words recorded |
+| Speaker characteristics | Native check for introduced voice changes; disclose reviewer uncertainty |
+| ASR accuracy | Paired CER/WER and exact-word errors with identical ASR settings and gold |
+| Processing integrity | Sample rate, duration, delay, finite/readable output and stop/failure status |
+| Cost | Denoising, conversion and ASR time/memory separately on SSH |
+| Decision | Pinned settings, evidence and explicit pass/fail/inconclusive; no full run without pass |
+
+Planned components: `src/rime/part1_data/denoise.py`, a thin denoising/calibration command, `configs/part1_data/denoising.json` and tested environment notes/lock. Keep them planned until real inference and paired calibration are verified. The existing extraction/200-selection CLI remains unchanged and does not perform denoising.
+
+**Planned production handoff:** a new `denoised_manifest.csv` maps the original source IDs to derived audio and original-parent hashes. ASR consumes these promoted denoised inputs, and improved TTS pairs use the actual denoised derivative, so final manifest hashes identify what was trained on. Retaining original audio for TTS while denoising only ASR inputs would be a separate documented architecture choice, not an implicit fallback. The baseline control always retains its original audio.
+
+**Gate tests:** real model loading/inference on SSH, raw/derived byte identity and IDs, sample-rate/delay/length correctness, missing/failed enhancement, changed-config resume rejection, shuffled paired-review mapping, all-100 coverage and reservation propagation through derived audio. Software tests alone cannot claim the native quality gate passed.
 
 ### C1. Prepare a separate ASR environment
 
@@ -193,7 +227,7 @@ Implement actual inference, save raw decoder outputs and preserve failures. Test
 
 ### C3. Compare decoders on calibration only
 
-Run CTC and RNNT on the 100 calibration clips using the supported Maithili interface. Compare both with native gold, not with each other as ground truth. Report:
+Run CTC and RNNT on the 100 calibration clips using the supported Maithili interface, pairing original and DeepFilterNet conditions under the same ASR settings. Compare both with native gold, not with each other as ground truth. Report:
 
 - CER/WER on scoreable gold, with exact normalization and denominator.
 - Exact word/transcript match and major omissions/insertions.
@@ -216,19 +250,19 @@ Use one decoder for the full run if it is adequate. Use both only if calibrated 
 
 Benchmark representative short, long and difficult clips on SSH. Measure completed audio seconds per wall-clock second, loading/I/O time, memory and failures. Test a deliberate interruption and matching resume. Check that changing an audio/model/config hash invalidates cached predictions.
 
-Select the recipe from quality and measured throughput. Record model/code hashes, `mai`, decoder, waveform preparation, dtype/batch behavior, normalization, seeds, environment and cache identity. Estimate remaining transcription time as `remaining_audio_hours × measured_RTF` plus overhead not already measured. There is one SSH executor; do not divide by four.
+Pass C0's 100-clip denoising gate, then select and freeze the combined recipe from quality and measured throughput. Record both models' code/weight/config hashes, `mai`, decoder, waveform/rate/delay preparation, dtype/batch behavior, normalization, seeds, environment and cache identity. Estimate each stage as `remaining_audio_hours × measured_RTF` plus overhead not already measured, then sum remaining denoising and ASR time. There is one SSH executor; do not divide by four or report ASR-only time as the full pipeline ETA.
 
 **Fallback within the existing spec:** if native evidence shows poor Maithili transcription, adapt the same ASR using a separate legally labelled Vaani training subset, or evaluate a different eligible open ASR through the spec's change controls. Keep the 200 development items out of ASR fitting. Do not scale a known-bad recipe just because it runs quickly.
 
 **Tests:** real SSH loading/inference, source-to-output ID/hash match, supported audio lengths, nonempty/failed outputs, language argument, repeatability, cache mismatch and interruption/resume. CPU/mock tests do not prove this GPU path.
 
-**Exit gate:** native-backed decoder decision, exact pins, tested SSH environment, observed throughput and a reproducible recipe. No checkpoint SHA, accuracy target or ETA is invented in this plan.
+**Exit gate:** passed 100-clip DeepFilterNet comparison, native-backed decoder decision, exact pins for both components, tested SSH environment, observed stage throughput and a reproducible combined recipe. No checkpoint SHA, accuracy target or ETA is invented in this plan.
 
 ## 6. Phase D — compute audio and pair-quality evidence
 
 **Task:** P1-05. **Owner:** DATA. **Reviewers:** LANG + TTS.
 
-**Status:** planned. CPU feature work can run alongside full ASR after the pilot contracts are fixed.
+**Status:** planned. The early DeepFilterNet comparison is executed in Phase C0 before full processing; remaining CPU feature work can run alongside full ASR after the pilot contracts are fixed.
 
 ### D1. Start with interpretable measurements
 
@@ -244,17 +278,17 @@ Keep raw indicators separate from calibrated decisions. If a feature is unavaila
 
 ### D3. Introduce waveform changes only after a controlled test
 
-The first candidate uses original audio where it is already usable. Optional trimming, segmentation, denoising or overlap handling must demonstrate better word preservation/utility on calibration data.
+The first candidate uses the DeepFilterNet derivative after C0 passes, with original audio retained as its parent/control. Any additional trimming, segmentation or overlap handling must demonstrate benefit separately. Do not quietly change this into conditional or ASR-only denoising; any bypass policy needs its own calibration and frozen definition.
 
 For each derivative, record parent source ID/hash, start/end sample or time span, transformation/config hash, derived hash and the text aligned to that segment. Verify boundaries do not cut words. Avoid overlapping derivatives that repeatedly count the same speech. Development reservation must propagate through parent ancestry, even when the derived hash differs.
 
 Compare original versus processed versions under the same review procedure. Denoising that removes a consonant or alters identity is not an improvement merely because background sound is quieter.
 
-**Planned implementation:** `audio_quality.py`, `alignment.py` if validated, and `segmentation.py` only if promoted; thin data scripts, explicit configs and per-source feature/transform tables under `data/interim/`.
+**Planned implementation:** early `denoise.py`/calibration support from C0, then `audio_quality.py`, `alignment.py` if validated, and `segmentation.py` only if promoted; thin data scripts, explicit configs and per-source feature/transform tables under active data/run locations.
 
 **Tests:** empty/truncated/nonfinite audio, supported formats, rates/channels, unavailable features, boundary word cuts, valid timestamps, derivative hashes, overlap accounting and reservation ancestry.
 
-**Exit gate:** calibrated indicators, measured false rejection/retention and complete transformation provenance. Optional transformations may remain disabled.
+**Exit gate:** passed required DeepFilterNet calibration gate, calibrated indicators, measured false rejection/retention and complete transformation provenance. Additional optional transforms may remain disabled.
 
 ## 7. Phase E — transcribe the full declared population
 
@@ -264,13 +298,13 @@ Compare original versus processed versions under the same review procedure. Deno
 
 ### E1. Freeze the actual ASR job inputs
 
-Read the single prepared source manifest. Reconcile technically validated inputs against source failures. Resolve unsupported encoding through a tested decoder/adapter where feasible; preserve unresolved failures in the source ledger. Do not label these processing failures intentional quality filtering.
+Read the single prepared source manifest and the promoted denoising manifest; join by source ID and verify original/derived hashes. Reconcile technically validated inputs against source/enhancement failures. Resolve unsupported encoding through a tested decoder/adapter where feasible; preserve unresolved failures in the source ledger. Do not label these processing failures intentional quality filtering.
 
-The intended scope is the full original pool, not just blank transcripts. Run the frozen procedure on eligible existing-transcript, empty-transcript and restricted-marker groups. The existing source manifest is a pre-ASR input population; the final training manifest comes later.
+The intended scope is the full original pool, not just blank transcripts. First apply the passed DeepFilterNet procedure automatically on eligible source audio on SSH; then transcribe the derivatives for existing-transcript, empty-transcript and restricted-marker groups. The source manifest remains the raw input population and is not overwritten to pretend it contains processed audio. The final training manifest comes later.
 
 ### E2. Run one resumable executor
 
-Use stable source IDs, one active writer and atomic per-item/checkpoint records. Internal duration buckets/batches may improve memory use, but every result must map back to the same source ID. Record original audio hash, ASR recipe hash, attempt, status, raw text and actual reliability information.
+Use stable source IDs, one active writer and atomic per-stage/item checkpoint records. Denoising and ASR may run sequentially in their tested environments on the same SSH system. Internal duration buckets/batches may improve memory use, but every result must map back to the same source ID. Record original-parent hash, denoised/ASR-input hash, both recipe hashes, attempt, stage status, raw text and actual reliability information. Failed enhancement blocks that item's ASR path; do not silently substitute original audio.
 
 Retry explicit pending/retryable failures under the declared policy. Keep attempt history; do not choose the nicest transcript from several runs. Incompatible model/code/config outputs require a versioned run and a recorded recomputation decision.
 
@@ -282,9 +316,11 @@ Use disjoint processing states:
 assigned = completed + failed + not_processed
 ```
 
+Apply this equation separately to denoising and ASR. The ASR-assigned population is the successfully denoised population; upstream enhancement failures remain explicit in the full source ledger rather than disappearing from the denominator. Report blocked/pending work and do not claim full-pool success while upstream failures are unresolved.
+
 After selection is finished, completed ASR items must separately reconcile into retained or rejected outcomes. Pending selection is a pending state, not a rejection. Publish one canonical transcript table, failure ledger, coverage report and compute receipt. Sum successful and failed/retried GPU time.
 
-**Planned artifacts:** `data/interim/part1_asr_<version>/asr_predictions.csv`, raw decoder records, and `runs/part1_data/asr_<version>/` with pinned run identity, per-ID progress, attempts and measured compute.
+**Planned artifacts:** `data/processed/part1_denoised_<version>/` with derived audio/manifest, `data/interim/part1_asr_<version>/asr_predictions.csv`, raw decoder records, and new `runs/part1_data/` run directories with both pinned component identities, per-stage/ID progress, attempts and measured compute.
 
 **Tests:** interruption mid-item/shard, duplicate/unexpected IDs, shuffled output order, resume with a changed recipe, failed/capped outputs, complete population reconciliation and inability to read gold answers during inference.
 
@@ -298,7 +334,7 @@ After selection is finished, completed ASR items must separately reconcile into 
 
 ### F1. Establish language evidence
 
-Treat the source `language` field as metadata, not a verified label. A forced `mai` ASR output or Devanagari text is not proof that the speaker used Maithili. Evaluate acoustic evidence, morphology/lexicon indicators, decoder disagreement and the optional labelled-data classifier described in the execution spec.
+After denoising and transcription, treat the source `language` field as metadata, not a verified label. A forced `mai` ASR output or Devanagari text is not proof that the speaker used Maithili. Evaluate acoustic evidence, morphology/lexicon indicators, decoder disagreement and the optional labelled-data classifier described in the execution spec. Reject Hindi/other-language speech and unresolved unknown-language cases under the calibrated production policy; permit Hindi/English words inside otherwise valid Maithili. A restricted transcript marker alone does not establish unknown language.
 
 Use native calibration labels to measure Hindi/Maithili confusion. Include otherwise valid Maithili with English/Hindi insertions. With only 100 calibration items, a learned classifier may be poorly supported. Start with validated conservative evidence, expand legal calibration labels where necessary and report uncertainty; do not declare universal language detection from this sample.
 
@@ -312,6 +348,7 @@ For every source keep the untouched original transcript, raw ASR output(s), norm
 | Original empty; ASR words pass language, audio and reliability checks | Retain ASR transcript |
 | Original present but mismatch detected; ASR replacement passes validated repair checks | Retain ASR-derived repair and record reason/source |
 | Original has restricted markers but an automatic recovery passes the same checks | May retain recovered words; baseline exclusion still remains unchanged |
+| Denoising fails or produces unusable/corrupted output | Processing failure with retry/report; no raw-audio fallback masquerading as a denoised success |
 | Speech is Hindi/other, too unclear, or no candidate reliably matches words | Reject under the recorded policy |
 | Processing/feature operation fails | Failure/pending retry; never convert it silently into a quality rejection |
 | Language or transcript remains uncertain after available evidence | Conservative automatic rejection or other predeclared behavior, with uncertainty reason preserved |
@@ -352,7 +389,7 @@ Check overlapping segments and repeated parent speech. A large number of nearly 
 
 ### G2. Export the stable manifest
 
-Use stable `pair_id`, selected `transcript`, `audio_path` and `audio_sha256`; sort by `pair_id`. Include duration, speaker and provenance fields needed by the training loader. For an unchanged whole clip, the existing baseline convention `mai_<audio_sha256>` can preserve audio identity; derived audio gets its own hash/ID and parent lineage. Never derive identity from current CSV order.
+Use stable `pair_id`, selected `transcript`, `audio_path` and `audio_sha256`; sort by `pair_id`. Include duration, speaker and provenance fields needed by the training loader. The existing convention `mai_<audio_sha256>` identifies the actual training audio: denoised audio gets its derived hash/ID and original-parent lineage. Never put an original hash next to a denoised file, and never derive identity from current CSV order. Do not count original/denoised versions of the same parent speech as separate independent training pairs.
 
 Keep the broad candidate table separate from the actual TTS population. The final `pipeline_manifest.csv` must equal the exact Part 1 population used for training. If length/quality handling removes items before training, publish the actual population and repeat affected comparisons before freeze; do not quietly let a loader shrink the corpus.
 
@@ -362,7 +399,7 @@ The new source inventory uses repository-relative audio paths and shard-local `s
 
 **Implementation choice for the new active manifest:** retain repository-relative audio paths, declare `path_base=repository` in a hash-bound manifest sidecar, and validate resolved paths/hashes before training. A new loader/adapter must explicitly support the baseline's `path_base=manifest` input as well. Preserve baseline CSV bytes and original metadata; do not rewrite them to make the new loader work. Compute a global source index from pinned shard offsets only if a consumer explicitly needs it.
 
-Store unchanged selected audio by verified reference to `data/raw/`; store any promoted derivatives in `data/processed/`. Do not hard-link a mutable training preprocessing output onto original audio. TTS resampling/codec caches have their own paths and transformation hashes.
+Preserve originals in `data/raw/` and store the promoted denoised training derivatives in `data/processed/`, with explicit parent linkage. Do not hard-link a mutable training preprocessing output onto original audio. TTS resampling/codec caches have their own paths and transformation hashes. The baseline control continues to reference original audio through its own unchanged manifest.
 
 Planned canonical artifacts under `data/manifests/part1_improved_<version>/`:
 
@@ -376,7 +413,7 @@ coverage_report.json
 training_exclusions.csv
 ```
 
-The sidecar records path base, manifest SHA-256, source/ASR/policy versions and reservation identities. `provenance.csv` links final pairs to source IDs/hashes and derivative spans/transforms. Missing speaker/district metadata is not fabricated.
+The sidecar records path base, manifest SHA-256, source/denoiser/ASR/policy versions and reservation identities. `provenance.csv` links final pairs to source IDs/hashes, denoising/rate/delay transforms and any later segment spans. Missing speaker/district metadata is not fabricated.
 
 ### G4. Validate the downstream read
 
@@ -455,9 +492,9 @@ Part 1 results allocate 2.5 points to improved-pipeline precision and 2.5 to the
 |---:|---|---|---|
 | 1 | P1-01 | Existing preparation code | Complete SSH source inventory and failure accounting |
 | 2 | P1-02 | `part1_data/gold_labels.py` | Validated calibration/audit labels and orthography |
-| 3 | P1-03 | `part1_data/asr.py`, isolated ASR config/environment | Tested native-backed SSH recipe |
-| 4 | P1-05 | `part1_data/audio_quality.py`, optional validated alignment/segmentation | Versioned interpretable feature tables |
-| 5 | P1-04 | Resumable ASR command and ledger | Full canonical ASR outputs and coverage |
+| 3 | Early P1-05 plus provisional P1-03 | `part1_data/denoise.py` and `asr.py`, isolated tested environments/configs | Paired 100-clip gate, then frozen denoising/ASR recipes; audit sealed |
+| 4 | Remaining P1-05 | `part1_data/audio_quality.py`, optional validated alignment/segmentation | Versioned interpretable feature tables |
+| 5 | P1-04 | Resumable denoising/ASR orchestration and per-stage ledger | Full derivative/ASR outputs, parent/input hashes and coverage |
 | 6 | P1-06 | `part1_data/language.py`, `text_policy.py`, `selection.py` | Automatic decisions, calibrated policy and audit |
 | 7 | P1-07 | `part1_data/manifest.py`, `validate.py` and explicit path adapter | Exact candidate training population and provenance |
 | 8 | P1-08, P1-09 | `part1_tts/` training/data adapters | Matched actual training runs |
@@ -471,15 +508,15 @@ All proposed `part1_data/` and `part1_tts/` module paths are under `src/rime/`. 
 |---|---|---|
 | DATA + OPS | Run P1-01 on SSH using the existing runbook | Source counts/hashes, original audio, failure list and resumable progress |
 | LANG + EVAL | P1-02 native labels and orthography | Independent 200-item accounting, calibration gold, sealed audit, disagreements |
-| DATA + OPS | P1-03 environment and inference pilot after calibration labels | Real SSH outputs, decoder comparison, pins and throughput |
-| DATA + TTS | P1-05 feature work and training-handoff requirements | Validated features, known format/length limits and provenance |
+| DATA + OPS + LANG | Early P1-05/P1-03 paired denoising/ASR pilot after calibration labels | Real 100-clip comparisons, native word/speaker checks, gate decision, pins and stage throughput |
+| DATA + TTS | Remaining P1-05 feature work and training-handoff requirements | Validated features, denoised-audio format/length limits and parent provenance |
 | DATA + EVAL | P1-04, P1-06 full inference and automatic selection | Complete outcome ledger, policy, precision/coverage evidence |
 | DATA + TTS + OPS | P1-07 export | Exact usable corpus, exclusions, hashes and loader handoff |
 | TTS + VOICE + EVAL | P1-08, P1-09, P1-10 matched training and voice validation | Paired receipts and complete comparison outputs |
 
 Use the full spec's existing gates: foundation/data boundaries at G0; source/ASR pilot work at G1; selected data/recipe by G4; decisive comparisons by G5; rehearsal before final freeze. Exact official dates remain those announced by organisers; do not invent a new calendar deadline from this plan. Update capacity from measured extraction, ASR, labelling and training time. Human labels can be a critical-path dependency even when GPU capacity increases.
 
-**Immediate next action:** run Steps 1–3 of the [SSH preparation runbook](Part_1_Data_Preparation_SSH.md): transfer the active code, run its real Parquet tests on SSH, verify the cached source and extract one shard. After space/timing checks, finish the complete extraction and export the 200-clip pack. The next coding task is label validation/adjudication; full ASR comes after calibration evidence.
+**Immediate next action:** run Steps 1–3 of the [SSH preparation runbook](Part_1_Data_Preparation_SSH.md): transfer the active code, run its real Parquet tests on SSH, verify the cached source and extract one shard. After space/timing checks, finish the complete extraction and export the 200-clip pack. The next coding task is label validation/adjudication, followed by the DeepFilterNet adapter and paired provisional-ASR test. Full-pool denoising/transcription waits for the 100-calibration gate; the other 100 audit clips remain sealed during selection.
 
 ## Completion checklist
 
@@ -487,6 +524,8 @@ Use the full spec's existing gates: foundation/data boundaries at G0; source/ASR
 - [ ] Source-processing failures distinguished from deliberate selection rejections.
 - [ ] 200 development clips exported; calibration/audit split, overlap and unknown metadata disclosed.
 - [ ] Native gold/orthography validated; sealed audit protected from tuning.
+- [ ] DeepFilterNet passes the paired original/denoised check on all 100 calibration source items; words, speaker cues, ASR errors and processing integrity recorded.
+- [ ] Eligible denoiser model/code/weight hashes, rate/delay handling and explicit gate decision frozen; failures cannot silently bypass denoising.
 - [ ] Actual IndicConformer recipe and SSH environment pinned after native-backed pilot.
 - [ ] One resumable full-population ASR job reconciles every intended input.
 - [ ] Language, audio and transcript reliability checked with calibrated evidence.
@@ -498,3 +537,5 @@ Use the full spec's existing gates: foundation/data boundaries at G0; source/ASR
 - [ ] Matched baseline/improved voice experiment completed; no unsupported improvement claim.
 - [ ] Final complete manifests frozen and official seeded sampling/output procedure rehearsed.
 - [ ] Existing frozen baseline files unchanged and preservation checks passing.
+
+**Change record:** version 1.1 adds the user-directed DeepFilterNet-first stage and the 100-clip calibration gate, updates paired-ASR evidence, ordering, lineage and final training-audio identity, and preserves the existing 200-item split, single SSH executor and prescribed baseline.
