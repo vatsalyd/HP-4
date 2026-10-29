@@ -98,6 +98,24 @@ class RepositoryContracts(unittest.TestCase):
                 with self.subTest(href=href):
                     self.assertIn(href[1:], anchors)
 
+    def test_available_ssh_metadata_recoveries_remain_byte_identical(self):
+        recoveries = sorted((BASELINES / "week1/recovered_from_ssh").glob("week1_small_*"))
+        if not recoveries:
+            self.skipTest("No local SSH metadata transfer is available on this machine")
+        for recovery in recoveries:
+            with self.subTest(recovery=recovery.name):
+                inventory = json.loads((recovery / "inventory.json").read_text(encoding="utf-8"))
+                self.assertEqual(inventory["format"], "rime-small-metadata-v1")
+                expected = {item["path"] for item in inventory["files"]} | {"inventory.json"}
+                actual = {p.relative_to(recovery).as_posix() for p in recovery.rglob("*") if p.is_file()}
+                self.assertEqual(actual, expected, "Recovery folders must contain transferred originals only")
+                for item in inventory["files"]:
+                    target = (recovery / item["path"]).resolve()
+                    self.assertTrue(target.is_relative_to(recovery.resolve()))
+                    self.assertEqual(target.stat().st_size, item["bytes"])
+                    self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), item["sha256"],
+                                     "Never edit recovered originals or their recorded hashes")
+
 
 if __name__ == "__main__":
     unittest.main()

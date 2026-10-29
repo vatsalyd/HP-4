@@ -42,3 +42,6 @@ __pycache__/
 # New runtime outputs belong outside baselines/, which is read-only.
 !/baselines/week1/reproduction/artifacts/
 !/baselines/week1/reproduction/artifacts/**
+
+# Newly transferred originals stay local until their contents have been reviewed.
+/baselines/week1/recovered_from_ssh/

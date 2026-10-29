@@ -1,11 +1,13 @@
 # Track 1: complete execution and team task specification
 
 **Team:** IIT_9984 · **Language:** Maithili · **Lead research part:** Part 3  
-**Version:** 1.0.1 · **Prepared:** 28 October 2026 · **Paths updated:** 29 October 2026 · **Status:** internal execution plan; proposed experiments have not been run unless explicitly marked as reported results.
+**Version:** 1.0.2 · **Prepared:** 28 October 2026 · **Updated:** 29 October 2026 · **Status:** internal execution plan; proposed experiments have not been run unless explicitly marked as reported results.
 
 This document turns our submitted architecture into work that members can own, execute and verify. It covers all four parts, the contributed test sets, research comparisons, integration, freeze, evaluation and final submission. It is a living internal specification, not an additional competition submission file.
 
 **Starting architecture:** Vaani → IndicConformer transcription and data selection → Indic Parler-TTS Pretrained adaptation → Seed-VC cloning → a team-trained Hindi–English/Tamil–English reading frontend → criterion-specific evaluators. Part 3 is the lead contribution. Larger GPUs may enable better training and broader experiments; hardware availability does not change the required comparisons.
+
+**User-directed execution change, 29 October 2026:** Part 1 transcription runs as one resumable job on our existing SSH system, with one frozen job manifest and one ASR recipe. This replaces the earlier four-job processing plan. It is our implementation decision, not an organiser requirement; the permitted data, model responsibilities, evaluation and matched baseline controls remain unchanged. Exact ASR pins/settings must still be selected and verified before the full run; this document does not claim that an ASR run is already frozen or implemented. See [Section 7.2](#p1-single-system).
 
 ## Contents
 
@@ -198,7 +200,7 @@ Known revisions below are from SUB. A Git revision identifies repository content
 | TTS | `ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1` | Continue as the main starting checkpoint |
 | TTS training code | `huggingface/parler-tts@d108732cd57788ec86bc857d99a6cabd66663d68` | Existing patched wrapper needs end-to-end verification on new hardware |
 | Description tokenizer | `google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a` | Preserve exact tokenizer/description contract |
-| ASR candidate | `ai4bharat/indic-conformer-600m-multilingual` | Model card lists Maithili and CTC/RNNT; exact selected revision is **not yet recorded here**. Pin and audit before the four workers run |
+| ASR candidate | `ai4bharat/indic-conformer-600m-multilingual` | Model card lists Maithili and CTC/RNNT; exact selected revision is **not yet recorded here**. Pin and audit on the SSH system before the single full transcription job |
 | VC weights | `Plachta/Seed-VC@257283f9f41585055e8f858fba4fd044e5caed6e` | Existing offline v1 baseline |
 | VC code | `Plachtaa/seed-vc@51383efd921027683c89e5348211d93ff12ac2a8` | Keep source pin and config with each run |
 | VC style encoder | `funasr/campplus@e4b6ede7ce16997aff4ae69fbca1f0175e2afede` | Hash actual downloaded files |
@@ -218,8 +220,8 @@ These are engineering contracts, not extra organiser-required columns. Export ad
 
 | Boundary | Required information | Failure handling |
 |---|---|---|
-| Pool → P1 worker | `source_id`, pinned source file/row, original audio hash, speaker/district if supplied, duration, original text | Bad file gets a recorded reason; source row remains accounted for |
-| P1 worker → merger | `source_id`, ASR text, model/config hash, status, diagnostic scores, worker/job ID | Unprocessed, retryable failure and quality rejection are distinct states |
+| Pool → P1 SSH job | `source_id`, pinned source file/row, original audio hash, speaker/district if supplied, duration, original text | Bad file gets a recorded reason; source row remains accounted for |
+| P1 SSH job → selection | `source_id`, ASR text, model/config hash, status, diagnostic scores, run ID, attempt ID | Unprocessed, retryable failure and quality rejection are distinct states; resumes consolidate by ID into one transcript table |
 | P1 → TTS | `pair_id`, transcript, audio path/hash, duration, provenance; derived clips also parent/time span | All paths resolve; one final occurrence of an audio segment; selected corpus equals used corpus |
 | Reader → voice | `request_id`, emitted text, pair/language metadata, ordered chunk boundaries if any | Never emit internal labels or reasoning as spoken words |
 | Voice request | `request_id`, intended text, language/pair, enrollment path/hash, system ID, seed policy | Every request has a terminal result and artifact record; no silent skips |
@@ -274,7 +276,7 @@ All offsets below are proposed **internal** deadlines. `d` means calendar days. 
 | Gate | Internal due | Required exit evidence | Work that can proceed in parallel |
 |---|---|---|---|
 | G0 — Evidence and contracts | T0+2d | FND-01 through FND-05; source pins and dev boundaries | Speakers recruited; P3 cases drafted; ASR pilot |
-| G1 — All baselines running | T0+5d and no later than M−5d | Sarvam baseline included; P2 stage diagnosis; P4 complete interface | Four-way ASR transcription; test-set recording |
+| G1 — All baselines running | T0+5d and no later than M−5d | Sarvam baseline included; P2 stage diagnosis; P4 complete interface | Single-system SSH transcription; test-set recording |
 | G2 — Contributed sets ready | M−3d | All four set validators pass; consent and separation checked | Research pilots; report drafting |
 | G3 — Mid-term rehearsal | M−1d | ≤6-page report plus references, results.csv, test_set.zip | No last-minute research needed to package |
 | G4 — Selected full recipes | F−14d | P1 data/recipe decision; pre-P3 voice decision; P3/P4 candidate choice | Matched training and controlled comparisons |
@@ -308,12 +310,12 @@ These are **planning options, not tested fit or ETA guarantees**. Benchmark the 
 
 | Resource tier | Good use in this plan | Constraints and tradeoff |
 |---|---|---|
-| Existing 12 GB RTX 3060 | ASR workers after fit check; existing restricted-layer TTS; sequential inference; small reader adapter pilots | Tight memory and slow iteration; do not attempt to keep every model resident |
+| Existing 12 GB RTX 3060 on SSH | One resumable ASR job after fit check; existing restricted-layer TTS; sequential inference; small reader adapter pilots | Tight memory and slow iteration; do not attempt to keep every model resident |
 | 24 GB GPU, e.g. RTX 4090/A5000 class | Larger TTS batches or adapters; 4B/8B reader QLoRA pilots; quantized Sarvam feasibility test | Sarvam fit depends on KV cache, quantizer and runtime; test actual configuration |
 | 48 GB GPU, e.g. A6000/L40S class | Comfortable separation of larger inference jobs; broader decoder tuning; more reader experiments | 24B BF16 weights alone are about 48 GB decimal, leaving inadequate margin on many 48 GB setups; quantize or use more memory |
 | One 80 GB A100/H100 class GPU | Sarvam BF16 baseline feasibility; full-decoder TTS experiments; larger reader adapter training | Reserve activation/cache/runtime headroom; larger batch is not automatically better |
 | 2–4 × 80 GB GPUs | Controlled full TTS training, distributed reader fine-tuning, parallel independent seeds and bigger open teachers | DDP replicates weights; use appropriate sharding when a model does not fit per GPU. Communication and checkpoint costs matter |
-| 4 independent smaller GPUs/machines | Our four ASR partitions, independent scoring or different experiments | Useful even without fast interconnect; requires common code/model/config and merge checks |
+| Independent additional GPUs/machines | Independent scoring or other component experiments | P1 transcription stays on the SSH system under Section 7.2; extra devices do not create additional transcription jobs |
 | CPU/RAM/storage nodes | Download, validation, transcripts, manifests, annotation UI, reporting, CPU offload if necessary | CPU offload saves GPU memory at a potentially large latency cost; report it honestly |
 
 Approximate raw weight storage is `parameters × bytes_per_parameter`: a 24B model is ~48 GB at 16-bit, ~24 GB at 8-bit and ~12 GB at 4-bit **before** metadata, unquantized tensors, KV cache and working memory. Training adds gradients, optimizer states and activations. Four 12 GB GPUs do not automatically behave like one 48 GB GPU.
@@ -326,12 +328,12 @@ QLoRA is an option for the learned text model, not a guarantee that the custom P
 
 1. Run a representative 30–60 minute workload including long inputs, decoding, save/reload and evaluation.
 2. Record clips/audio-seconds per second for ASR/codec; tokens per second for reader jobs; seconds per optimizer step for training; time per full generated request for voice.
-3. Estimate preprocessing wall time as `remaining_audio_hours × measured_RTF / effective_workers`, then include measured I/O and load imbalance. Here RTF is compute time divided by audio duration.
+3. For the single SSH transcription job, estimate remaining wall time as `remaining_audio_hours × measured_RTF`, then add I/O/checkpoint overhead not already included in the timed workload. Here RTF is elapsed processing time divided by audio duration, measured on the SSH system with the chosen batching/settings. Do not divide by four; other component estimates use their own measured resource allocation.
 4. Estimate training wall time as `remaining_updates × median_step_seconds + evaluation + checkpointing`. Report an uncertainty range from observed step-time variation.
 5. Estimate final inference from actual request lengths and all system/baseline variants, not only the fastest five development items.
 6. Add measured download, queue, restart and upload time separately. Update the schedule after the first full shard or epoch segment.
 
-Use four transcription jobs sequentially if only one GPU is available; use concurrent workers only when hardware allows it. The partitioning procedure is the same in both cases.
+Part 1 transcription uses one logical job on the SSH system. It may stream the original shards and use internal batches, but it does not require separate job partitions or a multi-machine merge. Interruptions resume against the same frozen manifest and compatible recipe; changing the execution system requires a recorded user-approved plan change.
 
 ### 5.3 Environment separation and recovery
 
@@ -431,22 +433,36 @@ For each trainable component, plan a small frontier such as restricted-layer/ful
 
 **Plan:** start conservatively with language/quality selection and ASR proposals. Add correction, segmentation or enhancement only when held-out native audits demonstrate benefit. An ASR output can be fluent Hindi while failing the Maithili task. An acoustically pleasant clip can have the wrong transcript. Measure these separately.
 
-The four-way processing split is an implementation choice compatible with automation. Humans may start jobs, inspect failures and create development labels. The production keep/drop/transcribe/repair policy must be implementable without a person listening to every candidate and editing its result.
+One resumable transcription job on the SSH system is our chosen execution plan. Humans may start or resume the job, inspect failures and create development labels. The production keep/drop/transcribe/repair policy must be implementable without a person listening to every candidate and editing its result.
 
-### P1-01 — Inventory the pool and define the four partitions
+<a id="p1-single-system"></a>
+### 7.2 Single-system transcription execution contract
+
+**Scope and provenance:** user-directed on 29 October 2026. Use the existing SSH system (`cse`, account `iitm150`, repository `/home/iitm150/HP-4`) for the ASR pilot and full transcription. The reported GPU is an RTX 3060 with 12 GB VRAM; verify actual availability, driver/runtime, free memory and storage before execution. Higher-compute options for TTS, Part 3 and other components remain available.
+
+- **One job population:** build a complete pool inventory, then freeze one `asr_job_manifest.csv` for the declared candidate population. Record excluded categories and reasons. Each selected `source_id` occurs once; the job manifest is distinct from both the prescribed baseline manifest and the final selected training manifest.
+- **One verified recipe:** record source revision and job-manifest hash, ASR checkpoint/code revisions and weight hashes, `mai` language setting, decoder, audio preprocessing, normalization, batch/precision settings, seeds where relevant, environment and host/GPU identity. Store the receipt under a new `runs/part1_data/<run_id>/` directory. Choose the recipe using native-labelled pilot data before freezing the full-run configuration.
+- **One resumable executor:** permit one active writer for a run. Stream shards and batch internally as memory allows; these are execution details inside the same job. Keep a per-ID progress ledger and atomic output/checkpoint commits. Do not use a last-row number alone as proof that earlier items completed.
+- **Compatible resume:** after an interruption, verify input/audio/model/code/config identity before reusing a completed result. Resume pending or explicitly retryable failed IDs; preserve attempt history and failure reasons. Refuse incompatible reuse and create a new run/configuration version if the recipe changes. Do not mix old and new transcripts silently.
+- **One validated handoff:** consolidate attempts by `source_id` into a canonical transcript table for automatic selection. Validate unique IDs, audio provenance and complete declared coverage; expose `not_processed`, `failed` and successful processing separately from later keep/drop decisions. Count GPU time across all attempts and retries. Preserve failed or unresolved work in the coverage report.
+- **Protected boundaries:** read the frozen baseline only for reference. Write new inventories/manifests in `data/`, ASR outputs in `data/interim/` or the new run directory, and reports in the active evaluation/run workspace. Preserve the Vaani-only Maithili speech restriction, gold calibration/audit separation, official contributed-test exclusions and final matched TTS control.
+
+**Start gate:** P1-01 inventory/coverage checks, P1-02 native development labels, P1-03 quality/throughput results and a tested interruption/resume must pass before the full transcription run. No full-run ETA is claimed until throughput is measured on this SSH system.
+
+### P1-01 — Inventory the pool and define one SSH job manifest
 
 **Owner:** DATA · **Reviewer:** OPS · **Dependencies:** FND-04 · **Due:** G1 · **Effort:** M
 
 1. Verify pinned repo/revision and original source listing; do not silently switch to the current dataset `main`.
 2. Create one source row per original clip with source shard/row, original transcript, stable source ID, duration, speaker/district if known and audio hash. Missing speaker metadata stays unknown.
 3. Preserve the existing prescribed baseline manifest separately. Classify improved-pipeline candidates: empty original text, restricted-marker text, existing plausible text and suspected language/quality problems.
-4. Make four disjoint job manifests. Recommended simple rule: `int(SHA256(source_id),16) mod 4`. If duration imbalance is material, use deterministic duration balancing and freeze the assignment file instead.
-5. Assert that the intersection of any two partitions is empty and their union equals the chosen candidate population. Keep skipped categories in the ledger with reasons.
-6. Give all workers the same model revision, decoder, text normalization, code/config hashes and result schema. Each worker writes its own output path.
+4. Create one deterministically ordered `asr_job_manifest.csv` for the declared candidate population on the SSH system. Preserve stable source IDs and pinned shard/row references; streaming shard by shard must not change ID identity or population membership.
+5. Assert that job IDs are unique and equal the declared candidate population. Reconcile the complete pool into selected and explicitly excluded categories; retain exclusion reasons. A pilot sample must not accidentally become the full-run population.
+6. Record the inventory/job hashes and expected counts. Use the same input/result schema for the pilot and full job, with an explicit pilot subset. Finalize model/code/config pins through P1-03 before full execution.
 
-**Artifacts:** source inventory, four job manifests, partition audit, shared ASR configuration. **Done when:** every candidate has exactly one assigned worker and rerunning assignment is reproducible.
+**Artifacts:** source inventory, single ASR job manifest, population coverage audit and draft run contract. **Done when:** every pool row is accounted for, every selected candidate occurs once, and manifest construction is reproducible on the SSH system.
 
-**Tradeoff:** splitting entire shards is easier to download; splitting by clip ID balances work more flexibly. Either is acceptable if provenance and exact coverage survive. If only empty transcripts are targeted initially, state that scope; do not claim all original transcripts were corrected.
+**Tradeoff:** streaming the original shards limits extraction/storage and I/O overhead; materializing audio may simplify later reuse at higher disk cost. Neither approach changes the single-job population. If only empty transcripts are targeted initially, state that scope; do not claim all original transcripts were corrected.
 
 ### P1-02 — Create native gold labels and an orthography policy
 
@@ -472,25 +488,25 @@ The four-way processing split is an implementation choice compatible with automa
 3. Measure native word match, diagnostic CER/WER under documented normalization, language substitutions, hallucinations during silence and named-word errors. Compare originally transcribed and empty-original groups.
 4. Audit whether the wrapper exposes token/posterior/alignment information. Do not label an invented number “ASR confidence” when the interface returns only text.
 5. If genuine posterior access is unavailable, use explicitly named signals such as two-decoder agreement, duration/text plausibility or a separately calibrated classifier. Agreement can reproduce shared errors; verify it on native labels.
-6. Run a timed representative batch including long/noisy clips. Select the decoder/config using quality and throughput, then lock it before launching all workers.
+6. Run a timed representative batch on the SSH system, including long/noisy clips. Select the decoder/config using quality and throughput, verify an interruption/resume on pilot IDs, then lock the Section 7.2 recipe before launching the single full job.
 
-**Artifacts:** decoder comparison, error taxonomy, model/config pin, measured ASR capacity. **Done when:** native evidence supports the chosen recipe and all four workers can reproduce it.
+**Artifacts:** decoder comparison, error taxonomy, model/config pin, SSH environment/host receipt, measured ASR capacity and pilot resume check. **Done when:** native evidence supports the chosen recipe and the same SSH job can reproduce and safely resume it.
 
 **Fallback:** if Maithili errors are severe, adapt ASR on legal Vaani gold training data or compare a different eligible open ASR. Larger compute may enable a second ASR for disagreement analysis; it does not make consensus ground truth.
 
-### P1-04 — Transcribe, resume and merge all four jobs
+### P1-04 — Transcribe and resume the single SSH job
 
-**Owner:** DATA; each worker assigned to a named member · **Reviewer:** OPS · **Dependencies:** P1-01, P1-03 · **Due:** before G4 · **Effort:** M plus measured inference time
+**Owner:** DATA; one named SSH run operator · **Reviewer:** OPS · **Dependencies:** P1-01, P1-03 · **Due:** before G4 · **Effort:** M plus measured inference time
 
-1. Start each worker with its frozen job manifest. Log machine, model hash, decoder, batch size, precision and timing.
+1. Start one executor on the SSH system with its frozen job manifest and Section 7.2 recipe. Log host/GPU, model/code/config hashes, decoder, batch size, precision and attempt timing; prevent simultaneous writers to the same run.
 2. Read/decode audio and validate finite samples; preserve original file bytes. Resample an inference copy to the ASR's required rate.
 3. Write one result per source ID atomically, including transcript, status and reason. Checkpoint progress frequently.
-4. Retry only explicit failed/unprocessed records using a documented retry policy. Reuse existing outputs only if input/model/config hashes match.
-5. Merge by source ID; reject duplicate assignments or inconsistent outputs. Resolve conflicts by rerunning the declared recipe, not selecting whichever transcript looks better without a defined rule.
-6. Reconcile counts: assigned = completed + failed/unprocessed, and completed = retained candidates + rejected candidates after policy application. Report remaining failures; do not count them as intentional quality drops.
-7. Publish one merged immutable transcript table and four worker receipts; sum compute across workers and retries.
+4. Resume or retry only explicit failed/unprocessed records using the documented policy. Reuse completed outputs only if input/audio/model/code/config hashes match; preserve previous attempt records and refuse incompatible reuse.
+5. Consolidate checkpointed results by source ID into one canonical transcript table; reject unexpected IDs, duplicate canonical rows or inconsistent results. Resolve conflicts by rerunning the declared recipe, not selecting whichever transcript looks better without a defined rule.
+6. Reconcile counts: assigned = completed + failed + not_processed, with disjoint current states. After a complete selection pass, completed = retained candidates + rejected candidates. Report pending selection or processing work separately; do not count failures as intentional quality drops.
+7. Publish the immutable canonical transcript table, coverage/failure ledger and run receipt with all attempt timings; sum actual compute across initial execution, interrupted attempts and retries.
 
-**Artifacts:** raw ASR outputs, merged table, failure ledger, partition coverage report, GPU ledger. **Done when:** every intended source is accounted for and four-way output can be reproduced without manual transcript editing.
+**Artifacts:** raw ASR outputs, canonical transcript table, per-ID progress/failure ledger, job coverage report, run receipt and GPU ledger. **Done when:** every intended source has a terminal processing outcome with residual failures disclosed, coverage reconciles, and the single SSH procedure can reproduce its output without manual transcript editing. Do not label a run with unprocessed IDs complete.
 
 **Recommended speed option:** bucket batches by duration to reduce padding, while retaining per-item IDs. If changing precision/batching changes outputs, log it as a new experimental configuration rather than combining runs invisibly.
 
@@ -1390,8 +1406,8 @@ The strongest lead story may be a careful negative result: for example, a smalle
 | Risk | Trigger/evidence | Response | Owner |
 |---|---|---|---|
 | Hindi replaces Maithili | Native audit finds morphology/language substitutions despite fluent ASR | Calibrate language-aware filters; adapt ASR on legal gold; preserve uncertainty | DATA/LANG |
-| Four workers use different recipes | Model/config hashes differ | Stop merging; rerun affected partition under the declared recipe | DATA/OPS |
-| Transcription jobs silently skip clips | Assignment/result counts fail reconciliation | Resume explicit missing IDs; report failure separately from quality rejection | OPS |
+| SSH resume mixes different recipes | Cached output input/model/code/config hashes differ from the frozen run | Refuse incompatible reuse; preserve the old run and start a versioned run under the declared recipe | DATA/OPS |
+| SSH job stops or silently skips clips | Missing IDs, incomplete atomic output or source/result counts fail reconciliation | Validate durable progress, resume explicit pending/retryable IDs and report failure separately from quality rejection | OPS |
 | ASR hallucinations look plausible | Words appear during silence or disagree with native labels | Add validated silence/reliability checks; retain raw output for audit | DATA |
 | Precision improves but training collapses | Hours/speakers/rare-word coverage drops sharply | Test less aggressive threshold; compare voice outcome before promotion | DATA/TTS |
 | Too little labelled Mai evidence | Filter/ASR choices rest on a few easy clips | Expand stratified native audit before full-scale promotion | LANG |
@@ -1446,7 +1462,7 @@ No priority choice permits changing official test counts, fabricating scores or 
 |---|---|---|
 | LEAD | FND-01; assign owners and actual M/F dates; define one main P3 hypothesis | Dated board and scope; required/optional priorities |
 | OPS | FND-02/03/04; recover originals; profile available GPUs; reserve Sarvam-capable machine | Verified evidence inventory, environment smoke results and capacity plan |
-| DATA | P1-01/02/03 | Four disjoint ASR job manifests, pinned pilot recipe and gold audit plan |
+| DATA | P1-01/02/03 | Complete pool inventory, one SSH job manifest, pinned pilot recipe/resume check and gold audit plan |
 | TTS | Inspect P1 receipts; P1-08 pilot preparation; assist P2-03 | Current training facts, viable matched-recipe candidates and forgetting test |
 | VOICE | P2-01/02/04 on existing outputs | Tamil/Hindi stage diagnosis and reusable voice API |
 | READER | P3-01/02; begin P3-03 pilot | Exact Sarvam run, first listening cases and legal training-data design |
@@ -1479,13 +1495,13 @@ At each review, every owner brings:
 5. The next dependent owner and whether the handoff contract is met.
 6. One promotion/rejection/clarification decision with its effect on the deadline.
 
-Do not use “ran training,” “read papers” or “transcribed many clips” as completion statements. Translate them into results: a verified trained checkpoint, a specific design decision, or a complete auditable partition with measured transcription quality.
+Do not use “ran training,” “read papers” or “transcribed many clips” as completion statements. Translate them into results: a verified trained checkpoint, a specific design decision, or a coverage-reconciled SSH transcription run with measured transcription quality.
 
 ### 15.4 Project completion checklist
 
 - [ ] Actual official dates and named task owners recorded.
 - [ ] Original Week-1 evidence and trained-weight receipts recovered or limitations preserved honestly.
-- [ ] P1 source pinned; four partitions reconcile exactly; ASR decisions reproducible.
+- [ ] P1 source and single SSH job manifest pinned; per-ID coverage reconciles exactly; ASR decisions and compatible resume reproducible.
 - [ ] Native gold labels/orthography and independent audit exist.
 - [ ] Improved P1 corpus matches actual training data; baseline retains prescribed cleaning only.
 - [ ] Final P1 baseline/improved voice recipes are matched beyond just TTS.
@@ -1564,6 +1580,7 @@ Reply:
 
 | Version | Date | Change |
 |---|---|---|
+| 1.0.2 | 29 October 2026 | User-directed switch from four transcription jobs to one resumable job on the existing SSH system; updated interfaces, P1-01/03/04, compute estimates, risks and handoff/checklist. Added the single-system execution contract. Data rules, models, task IDs, evaluation and matched baseline controls unchanged |
 | 1.0.1 | 29 October 2026 | Repository references updated after restructuring; task definitions, research choices and submitted baseline retained |
 | 1.0 | 28 October 2026 | Full architecture-specific execution plan based on submitted baseline, clarified PS, supplied organiser clarifications, current code and primary model documentation. Includes four-way transcription, scalable compute, assignable tasks and final delivery gates |
 

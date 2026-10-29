@@ -4,6 +4,8 @@ The server used `/home/iitm150/HP-4` with top-level `notebooks/` and `artifacts/
 
 The local baseline folder is frozen history, but exact reproduction still needs remote artifacts. Public model revisions alone do not recover our trained weights, native judgments or original generated results.
 
+**Recovery update — 29 October 2026:** the small-file transfer succeeded: 146 original files, no selected files missing/skipped, and 34 audit checks passed. The complete 10,031-pair manifest, reviews, training/hash receipts and original per-item metric/prediction files are now local under `baselines/week1/recovered_from_ssh/week1_small_20261029_124611_48f46d74/`. See [Recovered_Baseline_Evidence_Status.md](Recovered_Baseline_Evidence_Status.md). The trained weights and full audio corpus still need separate backup. The sections below retain the original server locations and explain the scope of each backup.
+
 ## Priority 1 — Trained weights and their exact recipe
 
 Copy **the complete run folder**:
@@ -19,7 +21,7 @@ Most important contents:
 - Data recipe, source pins, train/preprocess configs, training populations, gradient checks, logs and timing JSONs.
 - `evaluations/week1_dev5_v2/`: original generated samples, text-to-audio mapping, synthesis protocol, Whisper hypotheses/results, completed listening sheet and scores.
 
-**Why:** the trained TTS is unique to our run. A fresh fine-tune is another run and may produce different weights/audio. Our local submitted packet has five voice WAVs and a completed review, but not the full trained checkpoint or all original receipts.
+**Why:** the trained TTS is unique to our run. A fresh fine-tune is another run and may produce different weights/audio. Its original training/weight-hash receipts and voice evaluation metadata are now local; the full trained checkpoint itself is not.
 
 ## Priority 2 — Complete baseline manifest and data identity
 
@@ -37,7 +39,7 @@ Required evidence:
 - Every audio file referenced by the complete manifest, for immediate self-contained reproduction.
 - `artifacts/maithili_dev_5.csv`, the actual five development texts.
 
-**Why:** the exact manifest/selection/review bytes fix our baseline and its measured 29/50 precision. The public pinned Vaani audio can generally be downloaded again, so those original public WAVs are less irreplaceable than the manifest and judgments; copying the retained audio avoids recovery/access/path problems. The full 10,031-row manifest has not been recovered locally.
+**Why:** the exact manifest/selection/review bytes fix our baseline and its measured 29/50 precision. These small originals are now recovered and verified. The public pinned Vaani audio can generally be downloaded again, so its original public WAVs are less irreplaceable than the manifest and judgments; copying the retained audio avoids recovery/access/path problems. The full retained audio pool was excluded from the small transfer.
 
 ## Priority 3 — Original Part 2 and Part 4 evidence
 
@@ -52,7 +54,7 @@ Part 2 needs enrollment and source TTS audio, all nine converted WAVs, input/sou
 
 Part 4 needs `manifest.csv`, `predictions.csv`, `evaluator_protocol.json`, `dev_protocol.json`, completed `review/ratings_hi.csv` and `ratings_ta.csv`, reference/generated audio and result JSON. The protocol contains the recorded UTMOS weight-file hash. The reported original predictions SHA-256 is `bc5bcacbcc21395728c6495342f93e4a9a71882041ed289a2b02fb299d35f065`.
 
-**Why:** machine outputs, mappings and human judgments are the evidence behind the submitted numbers. Local copies already preserve the nine cloned clips, relevant enrollment WAVs, completed P2 reviews and six P4 clips/ratings. The original per-item ASR/speaker files, predictions/protocol and other receipts are still needed to verify the pipeline end to end.
+**Why:** machine outputs, mappings and human judgments support the submitted numbers. The original per-item ASR/speaker files, predictions/protocol and other small receipts are now recovered and checked. The local submitted packet already preserves the nine cloned clips, relevant enrollment WAVs, completed P2 reviews and six P4 clips/ratings. Additional source/diagnostic audio was not included in the new metadata-only transfer.
 
 ## Priority 4 — Exact server source, patches and environment
 
@@ -63,6 +65,8 @@ The local preserved code snapshot is the working tree as of cleanup; it is not p
 Useful read-only records to capture on SSH into a backup folder are `git rev-parse HEAD`, `git status --short`, `git diff --binary`, the Python/package version list from each actual environment, and CUDA/GPU/driver information. Do not dump environment variables or credentials. Recreate environments from tested pins; a copied virtual environment can depend on its original absolute path.
 
 ## Lighter evidence transfer versus complete backup
+
+For the current metadata-only transfer, use [Fetch_Small_SSH_Evidence.md](Fetch_Small_SSH_Evidence.md). Its tested helper excludes audio/weights, limits size and verifies the ZIP. Under the user's transfer-only exception it copies originals into a fresh `baselines/week1/recovered_from_ssh/` subfolder without changing existing files; local verification reports go under `evaluation/dev/ssh_import_reports/`.
 
 The existing [collector](../baselines/week1/reproduction/notebooks/collect_week1_evidence.py) collects evidence and receipts without model weights or the complete training audio pool. Its [historical instructions](../baselines/week1/reproduction/notebooks/FETCH_WEEK1_EVIDENCE.md) were written for the original root layout; from the new local layout the upload source is:
 

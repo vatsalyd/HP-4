@@ -1,0 +1,19 @@
+{
+  "schema_version": "rime-p1-preparation-v1",
+  "source_repo": "ARTPARK-IISc/Vaani",
+  "source_revision": "9e6ed4f94f7060e633cbc500480623ae7521522c",
+  "source_prefix": "audio/Maithili",
+  "expected_shards": 146,
+  "expected_source_rows": 259081,
+  "raw_dir": "data/raw/vaani_maithili_v1",
+  "manifest_dir": "data/manifests/part1_maithili_v1",
+  "dev_dir": "evaluation/dev/part1_maithili_200_v1",
+  "dev_count": 200,
+  "calibration_count": 100,
+  "dev_seed": 20261029,
+  "dev_targets": {
+    "empty_original": 150,
+    "nonempty_original": 40,
+    "restricted_marker": 10
+  }
+}

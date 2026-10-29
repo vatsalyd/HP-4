@@ -2,12 +2,14 @@
 
 The implementation plan is [the execution spec](references/Track_1_Full_Execution_and_Team_Task_Spec.md). This document maps it to the new empty workspace. It defines locations rather than implementing interfaces.
 
+For the detailed Part 1 build sequence, use the subordinate [improved-dataset implementation plan](Part_1_Improved_Dataset_Implementation_Plan.md); it preserves the execution spec's single-SSH contract and distinguishes implemented preparation from planned ASR/selection work.
+
 ## Ownership and empty scaffold
 
 | Location | Owner roles / tasks | Future responsibility |
 |---|---|---|
 | `src/rime/common/` | OPS/EVAL; FND-03–05 | IDs, manifests, hashes, audio I/O, configuration, run/compute records |
-| `src/rime/part1_data/` | DATA/LANG; P1-01–07 | Vaani source inventory, four disjoint partitions, ASR, selection, provenance |
+| `src/rime/part1_data/` | DATA/LANG; P1-01–07 | Vaani source inventory, one resumable SSH ASR job, selection, provenance |
 | `src/rime/part1_tts/` | TTS; P1-08–10 | Codec preparation, matched baseline/improved training, voice experiments |
 | `src/rime/part2_voice/` | VOICE/TTS; P2-01–06 | Enrollment, multilingual TTS, VC and frozen pre-P3 voice |
 | `src/rime/part3_reader/` | READER; P3-01–11 | Exact fixed baseline, learned reader, semantic checks and optional streaming |
@@ -18,7 +20,7 @@ The implementation plan is [the execution spec](references/Track_1_Full_Executio
 | `scripts/{data,training,inference,evaluation,release}/` | Component owner/OPS | Future thin command entry points |
 | `tests/{unit,integration,fixtures}/` | Component owner/EVAL | Future contract checks and integration fixtures |
 
-Component scaffolds contain empty `__init__.py` and `.gitkeep` files. Repository safety checks are implemented in `tests/unit/test_repository_contracts.py`; future component changes must add their own tests under [AGENTS.md](../AGENTS.md). There are no pretend runnable pipeline CLI commands or populated model configurations.
+Most component scaffolds still contain empty `__init__.py` and `.gitkeep` files. P1-01 source extraction and the P1-02 review-pack preparation now have an offline CLI, configuration and tests; follow the [SSH preparation runbook](Part_1_Data_Preparation_SSH.md). This implements raw inventory/extraction and development selection only; ASR, human labels, automatic quality selection and the new model pipeline remain unimplemented. Repository safety checks are in `tests/unit/test_repository_contracts.py`; component changes must add their own tests under [AGENTS.md](../AGENTS.md).
 
 ## Data and model boundaries
 

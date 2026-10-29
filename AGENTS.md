@@ -15,7 +15,9 @@ Use current references rather than archived plans. Do not infer missing scores, 
 
 ## Never alter the frozen baseline
 
-**Treat the entire `baselines/` folder as read-only.** Never edit, move, delete, overwrite, reformat or regenerate anything inside it. This includes source code, notebooks, tests, dependencies, manifests, model receipts, CSVs, human reviews, audio, submitted Markdown/PDF, ZIPs and preservation inventories.
+**Treat existing files in `baselines/` as read-only.** Never edit, move, delete, overwrite, reformat or regenerate them. This includes source code, notebooks, tests, dependencies, manifests, model receipts, CSVs, human reviews, audio, submitted Markdown/PDF, ZIPs and preservation inventories.
+
+**User-authorised transfer exception:** original baseline files recovered from SSH may be copied into a fresh, uniquely named directory under `baselines/week1/recovered_from_ssh/`. Preserve their exact bytes and verify source hashes. This permits new file transfers and their directory structure only; it does not permit editing existing files, replacing submissions, updating preservation hashes, or writing locally generated reports/README files inside `baselines/`. Put local transfer reports under `evaluation/dev/ssh_import_reports/`. Never overwrite a prior recovery folder.
 
 - Read baseline artifacts for reference; implement improvements in the active workspace.
 - Never run a baseline command that writes outputs or installs an environment into `baselines/`. Run experiments in `runs/`, `data/` or another new active location.

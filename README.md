@@ -10,11 +10,11 @@ Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](d
 |---|---|
 | [docs/references/](docs/references/README.md) | Official PDFs, current execution spec, Discord clarification record and original screenshot |
 | [baselines/week1/](baselines/week1/README.md) | Preserved submitted baseline and reproduction workspace; edit neither to develop the next system |
-| `src/rime/` | Empty packages for the future shared utilities and four components |
-| `configs/` | Empty per-component configuration folders |
-| `scripts/` | Empty data/training/inference/evaluation/release entry-point folders |
-| `environments/` | Empty folders for future component-specific dependency locks |
-| `tests/` | Repository safety/reference tests and empty locations for future component tests |
+| `src/rime/` | Part 1 source-preparation utilities; other component packages remain scaffolds |
+| `configs/` | Pinned Part 1 source/dev preparation configuration; future component folders |
+| `scripts/` | Offline Part 1 preparation CLI and SSH evidence-transfer helpers; future entry-point folders |
+| `environments/` | Source-preparation environment notes; future component-specific locks |
+| `tests/` | Repository/reference checks and Part 1 extraction, resume, review-pack and CLI tests |
 | `data/` | Empty raw/interim/processed/manifest locations; runtime contents excluded from Git |
 | `runs/`, `checkpoints/` | Empty runtime output locations; contents excluded from Git |
 | `evaluation/` | Empty development/internal-test/released-input/locked-output locations |
@@ -24,13 +24,21 @@ Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](d
 
 ## Current implementation status
 
-The new component implementation, configuration, script and environment scaffold is intentionally empty. Repository safety tests now check frozen evidence, Git byte preservation and reference links; future component tests must accompany implementation. No new training pipeline, API, dependency set or runnable CLI has been implemented. Allocate a task ID from the execution spec before filling a component. Freeze its interface with its downstream consumer before integrating it.
+The first active implementation is **P1-01 source preparation and P1-02 blank review-pack export**: offline cached-Parquet checks, full original-audio extraction, durable resume and a reproducible 200-item development selection. Use the [SSH runbook](docs/Part_1_Data_Preparation_SSH.md). No native labels, ASR inference, improved-data quality policy or new training pipeline is implemented yet. Other components remain scaffolds. Allocate a task ID and preserve downstream contracts before extending them.
+
+The [complete Part 1 improved-dataset implementation plan](docs/Part_1_Improved_Dataset_Implementation_Plan.md) maps the remaining work to reference tasks, files, owners, tests and acceptance gates through final corpus freeze and matched voice validation.
 
 Run the repository checks with `python -B -m unittest discover -s tests/unit -p 'test_*.py'`. Follow [AGENTS.md](AGENTS.md) for mandatory testing, pipeline compatibility and baseline protection.
+
+Run the Part 1 command-line handoff tests with `python -B -m unittest discover -s tests/integration -p 'test_part1_preparation_cli.py'`. Real Parquet tests require PyArrow; a skip is not a verified extraction path.
 
 The working legacy Week-1 scripts are preserved under `baselines/week1/reproduction/notebooks/`. Their local reproduction root is **`baselines/week1/reproduction/`**, containing both `notebooks/` and `artifacts/`. Commands in their historical guides are relative to that reproduction root. See the [baseline guide](baselines/week1/README.md) before running them.
 
 The curated frozen evidence under that baseline `artifacts/` directory is intentionally versioned so a clone can verify its snapshot. New runtime data remains ignored and belongs outside `baselines/`. This preserved local subset does not include the missing full remote manifest or trained model.
+
+The user permits new SSH originals to be transferred byte-for-byte into a fresh folder under `baselines/week1/recovered_from_ssh/`, without editing any existing baseline file. Use the [small-evidence transfer guide](docs/Fetch_Small_SSH_Evidence.md). Local import reports remain outside the baseline tree.
+
+**Recovery status:** the 29 October small transfer recovered and verified 146 files, including the complete 10,031-pair manifest, reviews, training receipts and per-item scores. See [Recovered baseline evidence status](docs/Recovered_Baseline_Evidence_Status.md). Trained model weights and the complete retained audio pool still require separate backup.
 
 Do not rebuild the submitted baseline to begin Part 1 improvements. Start new runs, manifests and configurations in the active workspace and keep the prescribed baseline manifest unchanged.
 
