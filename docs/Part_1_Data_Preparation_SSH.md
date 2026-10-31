@@ -6,6 +6,8 @@ This stage extracts the complete permitted source pool and prepares blank native
 
 **Updated next stage:** DeepFilterNet is planned before transcription, subject to a paired original/denoised check on the 100 calibration clips. Keep the other 100 audit clips sealed during tuning. The current commands still preserve/extract original audio only; they do not implement denoising. See the [complete improved-dataset plan](Part_1_Improved_Dataset_Implementation_Plan.md#p1-plan-denoising).
 
+**Development-selection fix, 1 November 2026:** the legacy `prepare_part1.py select-dev` treats literal `NA` as a known speaker. Preserve its code and existing v1 pack for extraction identity/history, but use the separate [v2 reselection guide](Part_1_Dev_Reselection_SSH.md) for new selection. If source extraction is already complete, go straight to that guide; do not repeat extraction.
+
 ## 1. Transfer the new code from Windows
 
 The working files need to reach SSH first; creating them locally does not publish them to GitHub. This small code-only archive avoids pulling the repository restructure into the existing baseline workspace. It does not contain recordings, models, credentials or baseline files. If you instead transfer these files through Git, start at step 2 once the same code is on the server.
@@ -24,13 +26,18 @@ Run this whole block in Windows PowerShell:
         'src/rime/common/artifacts.py',
         'src/rime/part1_data/__init__.py',
         'src/rime/part1_data/preparation.py',
+        'src/rime/part1_data/dev_reselect.py',
         'scripts/data/prepare_part1.py',
+        'scripts/data/reselect_dev.py',
         'configs/part1_data/source_and_dev.json',
         'environments/data/README.md',
         'tests/fixtures/part1_fixture.py',
         'tests/unit/test_part1_preparation.py',
+        'tests/unit/test_dev_reselect.py',
         'tests/integration/test_part1_preparation_cli.py',
+        'tests/integration/test_dev_reselect_cli.py',
         'docs/Part_1_Data_Preparation_SSH.md',
+        'docs/Part_1_Dev_Reselection_SSH.md',
         'docs/Part_1_Improved_Dataset_Implementation_Plan.md'
     )
     tar -czf $RimeCode @RimeFiles
@@ -67,6 +74,8 @@ free -h
 df -h .
 PYTHONDONTWRITEBYTECODE=1 "$RIME_PYTHON" -B -m unittest discover -s tests/unit -p 'test_part1_preparation.py'
 PYTHONDONTWRITEBYTECODE=1 "$RIME_PYTHON" -B -m unittest discover -s tests/integration -p 'test_part1_preparation_cli.py'
+PYTHONDONTWRITEBYTECODE=1 "$RIME_PYTHON" -B -m unittest discover -s tests/unit -p 'test_dev_reselect.py'
+PYTHONDONTWRITEBYTECODE=1 "$RIME_PYTHON" -B -m unittest discover -s tests/integration -p 'test_dev_reselect_cli.py'
 RIME_CHECK
 ```
 
@@ -122,16 +131,16 @@ To resume an interruption, rerun the same extraction command. It verifies source
 
 ## 5. Select and export the 200 development clips
 
-After extraction and any failure inspection:
+After extraction and any failure inspection, use the corrected selector. **This block is for a first-ever selection only.** If a v1 pack already exists, use the [reselection guide](Part_1_Dev_Reselection_SSH.md) so its metadata and prior exposure are included:
 
 ```bash
 bash <<'RIME_DEV'
 set -euo pipefail
 cd /home/iitm150/HP-4
 RIME_PYTHON=/home/iitm150/HP-4/notebooks/.venv/bin/python
-"$RIME_PYTHON" -B scripts/data/prepare_part1.py select-dev \
+"$RIME_PYTHON" -B scripts/data/reselect_dev.py --no-previous-dev \
   --baseline-manifest artifacts/part1_maithili_full/baseline_pipeline_manifest.csv
-cat evaluation/dev/part1_maithili_200_v1/selection.json
+cat evaluation/dev/part1_maithili_200_v2/selection.json
 RIME_DEV
 ```
 
@@ -165,7 +174,7 @@ Keep independent judgments before adjudicating disagreements. Write the accepted
 
 Use only calibration labels to choose ASR decoders and automatic selection thresholds. Keep audit labels restricted to the evaluator until the procedure is locked. These clips evaluate transcription/filtering, not unseen TTS voice generalization. They are distinct from the official 100 authored sentences and final seeded precision sample.
 
-`dev_reserved.csv` identifies the selected audio hashes and every identical-audio copy for exclusion from ASR fitting and the improved TTS training population; those training exporters must consume it, including derivative ancestry. The mandated complete baseline control is an explicit exception: do not remove its pairs using the new reservation ledger. Report baseline overlap and use separate unseen sentences for voice generalization checks. The ASR inference job may still transcribe development audio for measurement. Speaker isolation is currently between calibration and audit; it does not claim no speaker overlap with all historical or future training. Any later ASR fitting needs its own training-speaker leakage checks. Frozen baseline data and prior training remain untouched.
+The legacy `dev_reserved.csv` stays unchanged. New selection writes `dev_reserved_part1_maithili_200_v2.csv`, reserving selected audio hashes, supplied previous selections and every identical-audio copy for exclusion from ASR fitting and the improved TTS training population; those training exporters must consume the new hash-bound ledger, including derivative ancestry. The mandated complete baseline control is an explicit exception: do not remove its pairs using the new reservation ledger. Report baseline overlap and use separate unseen sentences for voice generalization checks. The ASR inference job may still transcribe development audio for measurement. Speaker isolation is currently between calibration and audit; it does not claim no speaker overlap with all historical or future training. Any later ASR fitting needs its own training-speaker leakage checks. Frozen baseline data and prior training remain untouched.
 
 ## Outputs and next gate
 
@@ -176,13 +185,15 @@ data/manifests/part1_maithili_v1/
   asr_job_manifest.csv       technically validated audio; ASR status not_processed
   source_failures.csv        missing/unsupported/corrupt source records
   source_summary.json       coverage, counts and manifest hashes
-  dev_reserved.csv          selected IDs plus all copies of their audio hashes
-  dev_reserved.summary.json hash-based training exclusion contract
-evaluation/dev/part1_maithili_200_v1/
+  dev_reserved.csv          historical v1 exclusions, if v1 exists; unchanged
+  dev_reserved.summary.json historical v1 contract, if v1 exists; unchanged
+  dev_reserved_part1_maithili_200_v2.csv new union exclusions, bound by selection.json
+evaluation/dev/part1_maithili_200_v2/
   calibration/              100 audio files and blank independent review sheets
   audit/                    100 audio files and blank independent review sheets
   selection_private.csv     source metadata and original text; not a reviewer prompt
   selection.json            seed, target/actual strata, overlap and provenance
+  dev_reserved_part1_maithili_200_v2.csv exact copy of the new training exclusion list
 runs/part1_data/source_v1/
   run.json                  source/config/code/environment identity
   preflight.json            source hashes/counts and space estimate

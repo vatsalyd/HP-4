@@ -22,6 +22,8 @@ For the detailed Part 1 build sequence, use the subordinate [improved-dataset im
 
 Most component scaffolds still contain empty `__init__.py` and `.gitkeep` files. P1-01 source extraction and the P1-02 review-pack preparation now have an offline CLI, configuration and tests; follow the [SSH preparation runbook](Part_1_Data_Preparation_SSH.md). This implements raw inventory/extraction and development selection only; DeepFilterNet, its 100-clip calibration comparison, ASR, human labels, automatic quality selection and the new model pipeline remain unimplemented. Repository safety checks are in `tests/unit/test_repository_contracts.py`; component changes must add their own tests under [AGENTS.md](../AGENTS.md).
 
+P1-02 also has a separate [unknown-speaker reselection handoff](Part_1_Dev_Reselection_SSH.md). It corrects `NA` grouping, writes a fresh v2 review pack and versioned union reservations, and preserves the original extraction identity and v1 outputs. Future training exporters must explicitly read the new ledger named and hashed in v2 `selection.json`; the old `dev_reserved.csv` alone is insufficient.
+
 ## Data and model boundaries
 
 - `data/raw/`: original permitted inputs. Preserve source identity and hashes.

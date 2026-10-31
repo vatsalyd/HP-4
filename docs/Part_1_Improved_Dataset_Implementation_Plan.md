@@ -2,7 +2,7 @@
 
 **Team:** IIT_9984 · **Track:** 1 · **Lead research:** Part 3
 
-**Plan version:** 1.1 · **Date:** 29 October 2026
+**Plan version:** 1.2 · **Date:** 1 November 2026
 
 **Execution:** one resumable transcription job on the existing SSH system.
 
@@ -59,6 +59,7 @@ flowchart TD
 | Prescribed baseline | 10,031 unique pairs, 18.437197 hours, 927 speakers; immutable |
 | Baseline precision | 29/50 = 0.58 from one native reviewer; preliminary historical estimate |
 | Source preparation code | Implemented locally: offline preflight, original-byte extraction, progress/resume, development selection and review-pack export |
+| Development selection correction | Separate `reselect_dev.py` handles `NA` and explicit unknown-ID placeholders without editing extraction identity; local checks do not establish a completed v2 SSH selection |
 | Software validation | Local WAV/Parquet fixtures and subprocess handoff tested; this is not a completed run on the actual SSH pool |
 | New native development labels | Not established by the preparation code; reviewers must supply them |
 | DeepFilterNet stage and 100-clip paired gate | Planned; variant, eligible checkpoint/code/weight hashes, implementation and results remain pending |
@@ -146,6 +147,10 @@ The current configuration uses seed **20261029** and this diagnostic target:
 
 The selector separates known speaker groups and identical audio across the two subsets. It reports actual counts, missing speaker metadata, duration ranges and available geographic coverage. When a category is short, the implemented selector fills from other categories in the same split and reports the deviation; it never silently shrinks either 100-clip subset.
 
+**Unknown-speaker correction:** the user reported that missing Vaani IDs use `NA`, which the original selector treated as one known speaker. Use the separate [reselect_dev.py](../scripts/data/reselect_dev.py) and [manual reselection guide](Part_1_Dev_Reselection_SSH.md) to create `evaluation/dev/part1_maithili_200_v2`; preserve v1 and the extraction code/config/receipts. Explicit placeholders become unknown for grouping only; preserve original metadata. Group unknown clips by audio hash, keep known speakers separate and disclose that unknown identities may overlap. Actual unknown proportions must be inspected, not assumed balanced.
+
+The versioned `dev_reserved_part1_maithili_200_v2.csv` reserves the union of v2 and supplied earlier selections, including identical copies; future ASR/improved-TTS exporters must consume it and propagate exclusions to descendants. The complete baseline control remains the explicit exception. Default prior-use status is `unknown`: previous clips and known speakers cannot enter the new audit unless prior selections are explicitly declared unused. Record every prior selection; do not claim a previously consulted audit is sealed. Reselection alone does not create native gold or prove a denoising benefit.
+
 This sample deliberately overrepresents some categories. Its raw pass rate is not an unbiased whole-corpus or final-output precision estimate. Noise and true language cannot be assumed from the original metadata; reviewers establish those labels.
 
 Record overlap with the immutable baseline by audio hash. Some development audio may already have appeared in historical baseline training. Do not claim this is an unseen-TTS voice test. Current speaker separation is between calibration and audit, not a claim that these speakers never appear elsewhere in the pool.
@@ -171,7 +176,7 @@ Do not equate Devanagari with Maithili. Do not automatically translate unfamilia
 
 Planned work: `src/rime/part1_data/gold_labels.py`, with a thin command in `scripts/data/`. Validate unique IDs, exact audio hashes, split membership, allowed labels, reviewer metadata and completeness. Join by `source_id`, never by CSV row position. Produce versioned gold tables and a disagreement report.
 
-Separate calibration gold from sealed audit gold in the evaluation workspace. The tuning runner must not read sealed audit answers. Protect `selection_private.csv` from use as an independent reviewer prompt. Keep `dev_reserved.csv` and its audio-hash/ancestry exclusions as inputs to every later training exporter.
+Separate calibration gold from sealed audit gold in the evaluation workspace. The tuning runner must not read sealed audit answers. Protect `selection_private.csv` from use as an independent reviewer prompt. Preserve the old `dev_reserved.csv`, but make every later training exporter consume the active versioned union ledger named and hashed in `selection.json`, including its audio-hash/ancestry exclusions.
 
 **Tests:** shuffled rows, duplicate/missing IDs, malformed labels, changed audio, incomplete reviews, disagreement preservation, unknown speakers and duplicate/derived-audio leakage.
 
@@ -516,7 +521,7 @@ All proposed `part1_data/` and `part1_tts/` module paths are under `src/rime/`. 
 
 Use the full spec's existing gates: foundation/data boundaries at G0; source/ASR pilot work at G1; selected data/recipe by G4; decisive comparisons by G5; rehearsal before final freeze. Exact official dates remain those announced by organisers; do not invent a new calendar deadline from this plan. Update capacity from measured extraction, ASR, labelling and training time. Human labels can be a critical-path dependency even when GPU capacity increases.
 
-**Immediate next action:** run Steps 1–3 of the [SSH preparation runbook](Part_1_Data_Preparation_SSH.md): transfer the active code, run its real Parquet tests on SSH, verify the cached source and extract one shard. After space/timing checks, finish the complete extraction and export the 200-clip pack. The next coding task is label validation/adjudication, followed by the DeepFilterNet adapter and paired provisional-ASR test. Full-pool denoising/transcription waits for the 100-calibration gate; the other 100 audit clips remain sealed during selection.
+**Immediate next action:** if complete source extraction already exists on SSH, follow the [reselection guide](Part_1_Dev_Reselection_SSH.md), inspect v2 coverage and begin native calibration review. Do not re-extract merely to fix speaker grouping. If extraction is not complete, start with the [SSH preparation runbook](Part_1_Data_Preparation_SSH.md), verify cached source and storage, then finish the complete extraction before selecting development clips. The next coding task is label validation/adjudication, followed by the DeepFilterNet adapter and paired provisional-ASR test. Full-pool denoising/transcription waits for the 100-calibration gate; the other 100 audit clips remain sealed during selection.
 
 ## Completion checklist
 
@@ -539,3 +544,5 @@ Use the full spec's existing gates: foundation/data boundaries at G0; source/ASR
 - [ ] Existing frozen baseline files unchanged and preservation checks passing.
 
 **Change record:** version 1.1 adds the user-directed DeepFilterNet-first stage and the 100-clip calibration gate, updates paired-ASR evidence, ordering, lineage and final training-audio identity, and preserves the existing 200-item split, single SSH executor and prescribed baseline.
+
+Version 1.2 adds the P1-02 unknown-speaker correction and versioned reselection/exclusion handoff. User-reported SSH statistics remain observations rather than newly measured local results. Architecture, original extraction identity, baseline definitions and the 100-calibration gate are unchanged.

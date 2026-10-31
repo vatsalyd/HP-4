@@ -1,7 +1,7 @@
 # Track 1: complete execution and team task specification
 
 **Team:** IIT_9984 · **Language:** Maithili · **Lead research part:** Part 3  
-**Version:** 1.1.0 · **Prepared:** 28 October 2026 · **Updated:** 29 October 2026 · **Status:** internal execution plan; proposed experiments have not been run unless explicitly marked as reported results.
+**Version:** 1.1.1 · **Prepared:** 28 October 2026 · **Updated:** 1 November 2026 · **Status:** internal execution plan; proposed experiments have not been run unless explicitly marked as reported results.
 
 This document turns our submitted architecture into work that members can own, execute and verify. It covers all four parts, the contributed test sets, research comparisons, integration, freeze, evaluation and final submission. It is a living internal specification, not an additional competition submission file.
 
@@ -497,6 +497,8 @@ One resumable transcription job on the SSH system is our chosen execution plan. 
 4. Write a short accepted-orthography guide with native-approved examples: spelling variants, English words in Latin script, disfluencies, incomplete words, numbers and punctuation. Avoid converting Maithili morphology into Hindi.
 5. Split gold data into calibration and sealed audit partitions before tuning. Keep speaker overlap visible if insufficient speakers prevent a clean split.
 6. If adapting ASR, build a separate gold training subset; exclude sealed audit labels from it.
+
+**Implemented selection correction:** treat literal `NA` and documented placeholders as unknown speaker metadata for grouping, retaining raw values. Unknown clips group by audio hash; keep known speakers and identical audio separated across calibration/audit while disclosing that unknown identities can overlap. Use [the v2 reselection handoff](../Part_1_Dev_Reselection_SSH.md), preserve the original extraction identity and v1, account for prior use before declaring a new audit sealed, and propagate the union of old/new reservations to improved/ASR training. The mandated complete baseline control remains unchanged. This is a metadata bug fix, not a new architecture or evidence that native labels already exist.
 
 **Artifacts:** gold labels, reviewer records, orthography guide, split IDs. **Done when:** ASR and filter errors can be counted against native labels rather than another model's guesses.
 
@@ -1608,6 +1610,7 @@ Reply:
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.1 | 1 November 2026 | P1-02 unknown-speaker metadata correction with a separate versioned selector, prior-exposure protection and union training exclusions; extraction identity, architecture and frozen baselines unchanged |
 | 1.1.0 | 29 October 2026 | User-directed DeepFilterNet-first improved-data architecture with a 100-clip paired calibration gate and sealed 100-clip audit; updated diagrams, provenance interfaces, task ordering, processing failures and Hindi/unknown-language policy. Denoising implementation/pins remain pending; prescribed baseline and original audio unchanged |
 | 1.0.2 | 29 October 2026 | User-directed switch from four transcription jobs to one resumable job on the existing SSH system; updated interfaces, P1-01/03/04, compute estimates, risks and handoff/checklist. Added the single-system execution contract. Data rules, models, task IDs, evaluation and matched baseline controls unchanged |
 | 1.0.1 | 29 October 2026 | Repository references updated after restructuring; task definitions, research choices and submitted baseline retained |

@@ -26,6 +26,8 @@ Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](d
 
 The first active implementation is **P1-01 source preparation and P1-02 blank review-pack export**: offline cached-Parquet checks, full original-audio extraction, durable resume and a reproducible 200-item development selection. Use the [SSH runbook](docs/Part_1_Data_Preparation_SSH.md). Native labels, DeepFilterNet denoising, its paired calibration gate, ASR inference, improved-data quality policy and the new training pipeline remain unimplemented. Other components remain scaffolds. Allocate a task ID and preserve downstream contracts before extending them.
 
+**Next handoff:** [correct the unknown-speaker dev selection on SSH](docs/Part_1_Dev_Reselection_SSH.md). The separate v2 selector handles `NA` placeholders without changing extraction code or re-extracting audio. Preserve v1; inspect the new 100/100 coverage, use its versioned union exclusions and send only calibration clips for native review.
+
 The [complete Part 1 improved-dataset implementation plan](docs/Part_1_Improved_Dataset_Implementation_Plan.md) maps the remaining work to reference tasks, files, owners, tests and acceptance gates through final corpus freeze and matched voice validation.
 
 Before full-pool processing, compare original/denoised versions of the same 100 calibration clips for native word/speaker preservation and fixed-ASR accuracy. Keep the other 100 audit clips sealed. Pin the eligible denoiser and processing settings only after this check passes; the frozen baseline retains original audio throughout.
