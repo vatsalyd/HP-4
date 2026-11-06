@@ -10,6 +10,8 @@ Read the clarified PS first. The original PS and older answers provide history; 
 | [Track 1 Full Execution and Team Task Spec](Track_1_Full_Execution_and_Team_Task_Spec.md) | Current internal execution plan and 54 assignable tasks |
 | [Discord clarifications](discord_clarifications.md) | Supplied organiser Discord messages only: dated answers/announcements, superseded instructions and unanswered questions. This is not a restatement of the PS or PDF Q&A |
 | [Week-1 Discord screenshot](WhatsApp%20Image%202026-10-24%20at%209.43.16%20AM.jpeg) | Original supplied screenshot about Week-1 submission |
+| [rime-midterm-submission-guidelines.pdf](rime-midterm-submission-guidelines.pdf) | Official Mid-Term submission guidelines (deliverables, test-set spec, logistics, evaluation criteria) |
+| [Mid-Term submission checklist](midterm_submission_checklist.md) | Track 1 checklist derived from the Mid-Term guidelines; working document, not an organiser source |
 
 The official clarified PDF is preserved whole; deleting its Track 2 pages would alter the source of truth. Standalone Track 2 working documents were removed. Historical Track 1 research/planning documents are in [archived/docs/](../../archived/docs/), not active rule sources.
 
