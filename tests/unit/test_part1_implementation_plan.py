@@ -47,7 +47,7 @@ class Part1ImplementationPlan(unittest.TestCase):
             self.assertEqual(int(row[3]), self.config["dev_targets"][targets[row[0]]])
 
     def test_production_and_audit_boundaries_are_explicit(self):
-        for phrase in ("one resumable VAD → denoise → transcribe → rescore → parse job", "100 calibration", "100 sealed audit",
+        for phrase in ("one resumable denoise → segment → transcribe → rescore → parse → select job", "100 calibration", "100 sealed audit",
                        "not PS quotas", "Lock the policy before opening sealed audit labels",
                        "mark that audit spent", "new unbiased sample", "not an unbiased",
                        "ASR fitting", "derived descendants", "official 100 authored"):

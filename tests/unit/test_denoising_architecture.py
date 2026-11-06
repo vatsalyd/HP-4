@@ -16,23 +16,27 @@ class DenoisingArchitecture(unittest.TestCase):
         cls.detail = cls.plan.split("### C0. Add DeepFilterNet", 1)[1].split("### C1.", 1)[0]
 
     def test_both_diagrams_put_denoising_before_asr_and_preserve_baseline_branch(self):
-        self.assertIn("V --> VAD[pyannote voice-activity detection]", self.spec)
-        self.assertIn("VAD --> UP[Resample to 48 kHz]", self.spec)
+        self.assertIn("V --> UP[Resample to 48 kHz]", self.spec)
         self.assertIn("UP --> N[DeepFilterNet after 100-clip calibration gate]", self.spec)
         self.assertIn("N --> DN[Resample to 16 kHz]", self.spec)
-        self.assertIn("DN --> A[IndicConformer encoder + RNNT decoder]", self.spec)
+        self.assertIn("DN --> VAD[pyannote VAD on clean 16 kHz audio]", self.spec)
+        self.assertIn("VAD --> A[IndicConformer encoder + RNNT decoder]", self.spec)
         self.assertIn("A --> LM[KenLM rescoring]", self.spec)
-        self.assertIn("LM --> DP[Deterministic parsing: script, ITN, orthography, Hindi/unknown rejection]", self.spec)
+        self.assertIn("LM --> DP[Deterministic parsing: strip tags, brackets, noise markers; normalize whitespace and Unicode]", self.spec)
+        self.assertIn("DP --> L[Language-aware selection: Hindi/unknown rejection + keep/drop/repair]", self.spec)
         self.assertIn("V[Permitted Vaani Maithili pool] --> B[Prescribed baseline cleaning]", self.spec)
         self.assertIn("L --> PM[Improved training manifest]", self.spec)
-        self.assertIn("F --> P1[pyannote voice-activity detection on SSH]", self.plan)
-        self.assertIn("B --> P1", self.plan)
-        self.assertIn("P1 --> P2[Resample segments to 48 kHz]", self.plan)
-        self.assertIn("P2 --> P3[DeepFilterNet denoising]", self.plan)
-        self.assertIn("P3 --> P4[Resample to 16 kHz]", self.plan)
-        self.assertIn("P4 --> P5[IndicConformer encoder + RNNT decoder]", self.plan)
-        self.assertIn("P5 --> P6[KenLM rescoring]", self.plan)
-        self.assertIn("P6 --> P7[Deterministic parsing: script, ITN, orthography and Hindi/unknown rejection]", self.plan)
+        # Plan pipeline mermaid: DFN before VAD, parsing is text-cleanup only, language rejection
+        # has moved into language-aware selection downstream of parsing.
+        self.assertIn("SRC --> UP[Resample 16 kHz → 48 kHz<br/>pinned resampler + length check]", self.plan)
+        self.assertIn("UP --> DFN[DeepFilterNet denoising", self.plan)
+        self.assertIn("DFN --> DN[Resample 48 kHz → 16 kHz<br/>clean audio at pyannote's native rate]", self.plan)
+        self.assertIn("DN --> VAD[pyannote voice-activity detection<br/>clean audio → segments", self.plan)
+        self.assertIn("VAD --> ASR[IndicConformer encoder<br/>+ RNNT decoder per segment", self.plan)
+        self.assertIn("ASR --> LM[KenLM rescoring", self.plan)
+        self.assertIn("LM --> DP[Deterministic parsing: text cleanup only]", self.plan)
+        self.assertIn("DP --> DP1[strip annotation tags", self.plan)
+        self.assertIn("SEL --> SEL1{language_id_and_rejection", self.plan)
 
     def test_gate_uses_existing_100_calibration_not_the_sealed_100(self):
         config = json.loads((ROOT / "configs/part1_data/source_and_dev.json").read_text())
@@ -108,8 +112,8 @@ class DenoisingArchitecture(unittest.TestCase):
         self.assertIn("they do not implement denoising", runbook)
         self.assertIn("#p1-plan-denoising", runbook)
         self.assertIn('<a id="p1-plan-denoising"></a>', self.plan)
-        self.assertIn("VAD or denoising failures cannot silently fall back to original audio", (ROOT /
-                      "docs/Structure_and_Integration.md").read_text(encoding="utf-8"))
+        self.assertIn("DFN, VAD, ASR, LM, parsing or selection failures cannot silently fall back to original audio",
+                      (ROOT / "docs/Structure_and_Integration.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

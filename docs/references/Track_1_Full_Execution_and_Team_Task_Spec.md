@@ -155,14 +155,14 @@ These weights come from PS pp. 22–25. Results points are absolute measures, no
 ```mermaid
 flowchart TD
   V[Permitted Vaani Maithili pool] --> B[Prescribed baseline cleaning]
-  V --> VAD[pyannote voice-activity detection]
-  VAD --> UP[Resample to 48 kHz]
+  V --> UP[Resample to 48 kHz]
   UP --> N[DeepFilterNet after 100-clip calibration gate]
   N --> DN[Resample to 16 kHz]
-  DN --> A[IndicConformer encoder + RNNT decoder]
+  DN --> VAD[pyannote VAD on clean 16 kHz audio]
+  VAD --> A[IndicConformer encoder + RNNT decoder]
   A --> LM[KenLM rescoring]
-  LM --> DP[Deterministic parsing: script, ITN, orthography, Hindi/unknown rejection]
-  DP --> L[Quality selection]
+  LM --> DP[Deterministic parsing: strip tags, brackets, noise markers; normalize whitespace and Unicode]
+  DP --> L[Language-aware selection: Hindi/unknown rejection + keep/drop/repair]
   B --> BM[Baseline manifest]
   L --> PM[Improved training manifest]
   BM --> TB[Matched baseline TTS training]
@@ -206,11 +206,12 @@ Known revisions below are from SUB. A Git revision identifies repository content
 | Component | Model/code and known revision | Execution decision |
 |---|---|---|
 | Pool | `ARTPARK-IISc/Vaani@9e6ed4f94f7060e633cbc500480623ae7521522c` | Required P1 source, `audio/Maithili/` |
-| Voice activity detection | [pyannote/voice-activity-detection](https://huggingface.co/pyannote/voice-activity-detection) | User-selected v1.3 first processing stage before denoising; pyannote-audio version, model revision, segment-ID contract and VAD-vs-DFN ordering A/B all pending the Section 7.3 gate |
-| Denoising stage | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | User-selected v1.3 stage after VAD, with 16 kHz → 48 kHz → DFN → 16 kHz resample; exact variant (native 16 kHz vs 48 kHz-upsample), code/weight SHA-256 and pre-PS release/licence evidence pending. Promote only after Section 7.3's 100-clip calibration gate, including a resampling-only bypass control |
+| Denoising stage | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | User-selected v1.3 first processing stage after source preservation, with 16 kHz → 48 kHz → DFN → 16 kHz resample; exact variant (native 16 kHz vs 48 kHz-upsample), code/weight SHA-256 and pre-PS release/licence evidence pending. Promote only after Section 7.3's 100-clip calibration gate, including a resampling-only bypass control |
+| Voice activity detection | [pyannote/voice-activity-detection](https://huggingface.co/pyannote/voice-activity-detection) | User-selected v1.4 stage after DeepFilterNet, running on clean 16 kHz audio (pyannote's native target); pyannote-audio version, model revision, segment-ID contract and minimum-segment-length policy pending the Section 7.3 gate |
 | ASR encoder/decoder | `ai4bharat/indic-conformer-600m-multilingual` (Conformer encoder, RNNT decoder) | User-selected v1.3 selection ASR; checkpoint SHA, environment lock, CTC retention for agreement signals and RNNT beam settings pending |
 | Language model | KenLM n-gram rescoring over Devanagari + Latin code-mix | User-selected v1.3 LM stage; Maithili source corpus, n-gram order, tokenization, fusion method (RNNT shallow fusion with ILM estimation, or CTC+KenLM rescoring) and LM weight pending |
-| Deterministic parsing | Script normalization, inverse text normalization, orthography mapping, Hindi/unknown-language rejection | User-selected v1.3 final selection stage; per-substep input/output contracts, rules and tests pending |
+| Deterministic parsing | Text cleanup only: strip Vaani annotation tags (`[UNK]`, `[NOISE]`, `[MUSIC]`, `[LAUGHTER]`, `[SILENCE]`, …), strip inline brackets/parentheses used as annotation, normalize whitespace and Unicode NFC, canonicalize punctuation and digits | User-selected v1.4 parser; closed set of annotation tokens to strip and bracket/punctuation rules pending test fixtures |
+| Language-aware selection | Hindi/unknown-language rejection + calibrated keep/drop/repair policy | User-selected v1.4 final selection stage; evidence sources (script ratios, decoder disagreement, acoustic LID, native-calibration thresholds) and fusion pending |
 | TTS | `ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1` | Continue as the main starting checkpoint |
 | TTS training code | `huggingface/parler-tts@d108732cd57788ec86bc857d99a6cabd66663d68` | Existing patched wrapper needs end-to-end verification on new hardware |
 | Description tokenizer | `google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a` | Preserve exact tokenizer/description contract |
@@ -307,7 +308,7 @@ If F−14d is too close, reduce model variants, streaming experiments and traini
 
 ### 4.4 Dependency map
 
-- **P1 path (v1.3):** FND → original pool preservation → native calibration gold → paired VAD + DeepFilterNet + IndicConformer-RNNT + KenLM + deterministic-parsing calibration gate (with resampling-only bypass control) → frozen full-pool pyannote VAD → 48 kHz resample → DeepFilterNet → 16 kHz resample → IndicConformer-RNNT → KenLM rescoring → deterministic parsing (script, ITN, orthography, Hindi/unknown rejection) → remaining quality selection policy → candidate manifest with VAD-segment ancestry → paired TTS → shared VC → P1 voice comparison.
+- **P1 path (v1.4):** FND → original pool preservation → native calibration gold → paired DeepFilterNet + pyannote VAD + IndicConformer-RNNT + KenLM + parsing + language-aware-selection calibration gate (with resampling-only bypass control) → frozen full-pool 48 kHz resample → DeepFilterNet → 16 kHz resample → pyannote VAD on clean audio → IndicConformer-RNNT → KenLM rescoring → deterministic parsing (strip annotation tags/brackets/noise markers, normalize whitespace and Unicode) → language-aware selection (Hindi/unknown rejection + keep/drop/repair) → candidate manifest with DFN-derivative and VAD-segment ancestry → paired TTS → shared VC → P1 voice comparison.
 - **P2 path:** existing public outputs → stage diagnosis → multilingual TTS decision + VC tuning → unseen-speaker tests → `VOICE_PRE_P3`.
 - **P3 path:** legal text cases + exact Sarvam runner → baseline → learned student/data → controlled comparison on common voice → optional streaming → final decision.
 - **P4 path:** official interface + public adapters → labelled development sets → criterion modules → held-out correlations/word/ranking → diagnostic use on P2/P3.
@@ -448,7 +449,7 @@ For each trainable component, plan a small frontier such as restricted-layer/ful
 
 **Required:** use the pinned Vaani Maithili pool as the only source of Maithili speech data; public pre-PS pretrained models may already contain Maithili. Other-language speech and external text are allowed. New synthetic Maithili speech is not additional permitted training data. Our generated Mai evaluation outputs are outputs, not a source to feed back into training. [PS pp. 4–6]
 
-**Plan (v1.3):** preserve original audio, validate the (pyannote VAD → 48 kHz → DeepFilterNet → 16 kHz → IndicConformer-RNNT → KenLM → deterministic parsing) chain on the 100 calibration clips against original audio (plus a resampling-only bypass control), then run the promoted recipe at full pool. Deterministic parsing handles script normalization, inverse text normalization, orthography mapping and the Hindi/unknown-language rejection; the remaining transcript/quality selection policy runs on parsed text. Additional correction or segmentation beyond VAD still requires measured benefit. Fluent ASR text and pleasant denoised sound do not establish Maithili membership or word correctness.
+**Plan (v1.4):** preserve original audio, validate the (48 kHz resample → DeepFilterNet → 16 kHz resample → pyannote VAD on clean audio → IndicConformer-RNNT → KenLM → deterministic parsing → language-aware selection) chain on the 100 calibration clips against original audio (plus a resampling-only bypass control), then run the promoted recipe at full pool. Deterministic parsing is text cleanup only: strip annotation tags (`[UNK]`/`[NOISE]`/`[MUSIC]`/`[LAUGHTER]`/`[SILENCE]`, …), strip inline brackets/parentheses used as annotation, normalize whitespace and Unicode NFC, canonicalize punctuation and digits. The Hindi/unknown-language rejection and the keep/drop/repair policy run in the subsequent language-aware selection stage. Additional correction or segmentation beyond DFN+VAD still requires measured benefit. Fluent ASR text and pleasant denoised sound do not establish Maithili membership or word correctness.
 
 One resumable transcription job on the SSH system is our chosen execution plan. Humans may start or resume the job, inspect failures and create development labels. The production keep/drop/transcribe/repair policy must be implementable without a person listening to every candidate and editing its result.
 
