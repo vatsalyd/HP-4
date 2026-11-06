@@ -1,10 +1,12 @@
 # Discord clarifications — supplied organiser messages
 
-**Updated:** 29 October 2026 · **Team:** IIT_9984 · **Source:** Discord messages and screenshot supplied by the user in this conversation.
+**Updated:** 4 November 2026 · **Team:** IIT_9984 · **Source:** Discord messages and screenshot supplied by the user in this conversation.
 
 This file records what organisers/company representatives **said on Discord**. It is not a summary of the problem statement or the Track 1 PDF Q&A. Those documents are separate references in this folder. Repeated replies are consolidated; participant proposals and unanswered questions do not become rules.
 
-Dates and times below are the supplied Discord display values; **their timezone was not supplied**. “Yesterday” is retained because the copied label alone does not establish an absolute date. Historical deadlines are not new deadlines for current work. Message permalinks were not supplied. Quoted text is an excerpt; unquoted lists are summaries of the supplied messages.
+Dates and times below are the supplied Discord display values; **their timezone was not supplied**. “Yesterday” and time-only labels are retained when the copied label does not establish an absolute date; the date the user pasted a message is not proof of its posting date. The new explicit 28 October dates resolve the earlier relative labels for DC-18/DC-19 only. Historical deadlines are not new deadlines for current work. Message permalinks were not supplied. Quoted text is an excerpt; unquoted lists are summaries of the supplied messages.
+
+**Scope:** this remains the Track 1 team's source log. Confirmed Track 2 replies in the latest supplied extract are preserved separately in [DC-29–33](#track-2-context) for completeness. They do not change our selected track, architecture or Track 1 permissions. Participant questions, team experiments and assistant interpretations are not organiser rules.
 
 ## Quick status index
 
@@ -21,6 +23,16 @@ Dates and times below are the supplied Discord display values; **their timezone 
 | Drive access | Organiser address followed by five company addresses; historical 27 October deadline | [DC-16](#dc-16) |
 | Part 4 `text` | Intended words, retained even if audio says something else; not transcript/caption | [DC-18](#dc-18) |
 | Part 4 public data | Public human/text/reference data with sharing rights; team generates TTS clips; organisers provide ratings | [DC-19](#dc-19) |
+| Part 4 answers and coverage | Team writes clip metadata; organisers add two-listener labels; scoring answers released after outputs are locked | [DC-20](#dc-20) |
+| Part 4 reference language and mixed speech | Reference language unrestricted; main clip language `hi`/`ta`, English insertions allowed; minimal-pair words Hindi/Tamil | [DC-21](#dc-21) |
+| Part 3 amount readings | `1.2 cr` may be “ek crore bees lakh”; Appendix-B-compliant unlisted readings can count; “twelve million” rejected | [DC-22](#dc-22) |
+| Part 2 microphones, reverb and accents | No required mic model; quiet-room WAV requirements; accented multilingual speech allowed | [DC-23](#dc-23) |
+| Part 1 test sentences with entities | Everyday names/dates/times/amounts allowed; numbers as Devanagari words; exclude PNR/UPI-style IDs | [DC-24](#dc-24) |
+| Part 3 accuracy versus efficiency | Results are absolute accuracy; latency/compute can support novelty under the stated comparison conditions | [DC-25](#dc-25) |
+| Part 4 references on every clip | Submit reference audio in inputs; every clip needs a reference; multiple references per set allowed | [DC-26](#dc-26) |
+| Part 4 agreement statistics | Nonconstant listener ratings; unweighted set averages; six combinations equally weighted; average ranks for Spearman ties | [DC-27](#dc-27) |
+| Part 4 text visibility and contrast errors | Heard-word judgment before text; pronunciation sees text; clear contrast-word errors are useful eligible items | [DC-28](#dc-28) |
+| Track 2 context only | Round 0, later rounds, common held-out pool, autonomous compositions and frozen DSP; not Track 1 permissions | [DC-29–33](#track-2-context) |
 
 <a id="dc-01"></a>
 ## DC-01 — Model-size cap removed
@@ -245,7 +257,9 @@ No replacement Discord invite URL is supplied. The “6 PM” discussion about m
 <a id="dc-18"></a>
 ## DC-18 — Part 4 `text` is the intended sentence
 
-**Confirmed answer:** Ankit — **“Yesterday at 03:38 AM”**, replying to Sraavvyyy⚡. Absolute date/timezone cannot be established from the copied label alone.
+**Confirmed answer:** Ankit — **28 October 2026, 03:38 AM**, replying to Sraavvyyy⚡'s **28 October, 12:38 AM** question about intended text versus transcript/caption.
+
+**Provenance update:** the earlier supplied extract displayed “Yesterday at 03:38 AM”; the explicit date in the new extract resolves that label. Timezone remains unspecified. This is the same answer, not a second clarification.
 
 > In Part 4’s input contract, text is the sentence the clip was meant to say. For a TTS clip, that’s the text given to the TTS system. For a human recording, it’s the script the speaker read. It’s not a transcript of what was actually said, and it’s not a caption.
 
@@ -261,7 +275,9 @@ This resolves intended script versus actual transcript/caption. It does not inst
 <a id="dc-19"></a>
 ## DC-19 — Public Part 4 data and optional original recording
 
-**Confirmed answer:** Ankit — **“Yesterday at 11:56 PM”**, replying to SipSpace's 10:25 PM question. Absolute date/timezone cannot be established from the copied label alone.
+**Confirmed answer:** Ankit — **28 October 2026, 11:56 PM**, replying to SipSpace's **28 October, 10:25 PM** question about whether original Part 4 collection is mandatory.
+
+**Provenance update:** the earlier supplied extract displayed “Yesterday at 11:56 PM”; the explicit date in the new extract resolves that label. Timezone remains unspecified. This is the same answer, not a second clarification.
 
 > Original data collection isn’t required for Part 4. You can rely on public datasets, within these rules:
 
@@ -274,18 +290,208 @@ Ankit advises that mid-term test-set quality is scored, with top marks requiring
 
 **Scope:** public human inputs do not remove the instruction to generate the TTS portion ourselves. Official contributed-set ratings are distinct from small dev listening checks in DC-04/DC-10.
 
+<a id="dc-20"></a>
+## DC-20 — Part 4 scoring answers and coverage-report timing
+
+**Confirmed answer:** Ankit — **1 November 2026, 03:40 AM**, within the combined reply. **Question:** Sraavvyyy⚡ — **30 October 2026, 06:02 AM**, asking when answers are added and whether teams see them. The referenced image was not supplied as a readable source in this extract.
+
+1. At mid-term, the team supplies its clips and writes `answers/clip_metadata.csv` itself.
+2. After mid-term, organisers' native listeners rate every clip, **two listeners per clip**, and add `answers/ratings.csv` and `answers/heard_words.csv`.
+3. Mid-term feedback includes a coverage report: usable clips, agreed minimal pairs and pairs that qualify. Repair shortfalls after that feedback.
+4. Ratings and heard-word answers are released in the **final window, after outputs are locked**, at “Answers released” in the evaluation sequence. They are scoring answers for every team's evaluator and are not shared earlier.
+5. Exact milestone dates will be announced on Discord; this answer supplies no calendar dates for them.
+
+**Clarifies DC-19:** team-authored clip metadata is distinct from organiser-authored scoring labels. The coverage report does not mean teams receive early access to those labels. This does not prohibit separately collected development ratings under DC-04/DC-10.
+
+<a id="dc-21"></a>
+## DC-21 — Part 4 reference language and English insertions
+
+**Confirmed answer:** Ankit — **1 November 2026, 03:40 AM**, within the combined reply. **Questions:** Sraavvyyy⚡, in the follow-ups to the 30 October Part 4 question; separate posting times for these follow-ups were not supplied.
+
+- Evaluation clips have main language Hindi or Tamil. The PS sets **no language restriction on the target-speaker reference recording**.
+- Hindi/Tamil references are a simple choice; another language, such as English, can test cross-lingual speaker similarity.
+- Clips compared for speaker similarity must share the same target-speaker reference. DC-26 further clarifies per-clip references and multiple references in one set.
+- Hindi with English words and Tamil with English words are allowed. Keep the main language Hindi/Tamil and set `language` to `hi`/`ta` respectively.
+- Use **Hindi or Tamil words for minimal pairs**.
+
+**Scope:** permission for English insertions does not change Part 4's scored language labels to `hi-en`/`ta-en` or allow an English-only contribution as a Hindi/Tamil clip.
+
+<a id="dc-22"></a>
+## DC-22 — Part 3 amount readings and scale wording
+
+**Confirmed answer:** Ankit — **1 November 2026, 03:40 AM**, within the combined reply. **Question:** Superss — **31 October 2026, 12:24 PM**, asking whether `1.2 cr` can be read as one crore twenty lakh.
+
+- **“Ek crore bees lakh” is accepted** as a fluent Indian-number-word reading of `1.2 cr` under Appendix B.
+- Include it in accepted readings alongside alternatives such as “one point two crore”.
+- A reading not listed in the team's answers can still count if it follows Appendix B; the team's list is not an exhaustive limit on valid readings.
+- Ankit explicitly rejects **“twelve million”**, describing it as a change of scale. Preserve that wording restriction even though the numerical quantities are equivalent; do not turn equivalence into permission to change the scale wording.
+
+**Scope:** this is Part 3's accepted-reading policy, separate from the Part 1 contributed-sentence formatting in DC-24.
+
+<a id="dc-23"></a>
+## DC-23 — Part 2 microphones, room reverb and accents
+
+**Confirmed answer:** Ankit — **“Yesterday at 07:49 AM”**, within the combined reply. Absolute date/timezone cannot be established from the supplied label. **Question:** evans4cod — **1 November 2026, 05:15 PM**, asking about microphones, room reverb and multilingual speakers' accents.
+
+- **No particular microphone is required.** Record mono WAV at **16 kHz or higher**, with samples of **at least 16 bits**.
+- Use a quiet room, no music or other voices and one speaker per clip.
+- The requirement is a quiet room; a small furnished room with little echo is Ankit's practical recommendation. Avoid bare, echoing rooms. This does not introduce a numerical reverberation threshold.
+- Accents in a speaker's non-native languages are allowed.
+- Ankit's explanation: teams are never scored on their own contributed speakers; teams face the same speakers. Speaker similarity and intelligibility are normalized by the corresponding real-recording values. Naturalness/pronunciation compare two teams on the same speaker and sentence.
+
+**Relationship to DC-07:** accepting an accented contributed speaker does not require synthesized pronunciation to preserve that accent. Native-like target pronunciation remains the results objective; accent preservation is the optional research direction described there.
+
+<a id="dc-24"></a>
+## DC-24 — Part 1 held-out sentences with names, amounts, dates and times
+
+**Confirmed answer:** Ankit — **“Yesterday at 07:49 AM”**, within the combined reply. Absolute date/timezone cannot be established from the supplied label. **Question:** Magic_inair15 — **1 November 2026, 05:56 PM**, asking whether the 100 contributed Part 1 sentences may contain IDs, amounts, names, dates and times.
+
+- **Names, dates, times and amounts are allowed** if the sentence remains an everyday sentence of **5–20 words**.
+- **Write numbers as words in Devanagari, not digits or symbols**, so every team reads the same words.
+- **Leave out IDs such as PNRs or UPI IDs.** Ankit says these do not fit the intended everyday sentences.
+- His distinction: Part 1 tests the chosen language; Part 3 tests reading numbers and IDs.
+
+**Scope:** this refines the contributed Part 1 held-out sentence format. It is not permission to normalize the frozen baseline transcripts or a new restriction on Part 3 entity examples. Existing native-word/English-word script rules still apply; the instruction to spell out numbers is not a blanket instruction to put English words in Devanagari.
+
+<a id="dc-25"></a>
+## DC-25 — Part 3 absolute accuracy, latency and compute
+
+**Confirmed answer:** Ankit — **“Yesterday at 07:49 AM”**, within the combined reply. Absolute date/timezone cannot be established from the supplied label. **Question:** Tony Stark — **2 November 2026, 10:01 AM**, asking whether scoring is relative to Sarvam and includes latency/computational overhead.
+
+- **Results points use absolute accuracy:** facts/names **3 points**, mixed-language reading **2 points**.
+- Facts/names measure amounts, dates, times, IDs and names that listeners hear correctly.
+- Mixed-language reading measures the share of listeners passing a reply on **right language, same person and natural**.
+- `sarvam-m` is reported alongside the system and **does not change its results points**. Latency and compute are not components of those results points.
+- Efficiency can count under **novelty and depth**. Compare the **complete system with the complete baseline on the same hardware**, reporting model sizes, inference settings and **time to first audio**.
+- Speed counts only when the system's results are **not clearly worse than the baseline's**. A frontend that works on streaming text can also count under novelty.
+- Fewer reported GPU-hours breaks a tie on total score.
+
+**Scope:** this supports a measured Part 3 efficiency study; it does not award automatic points for a smaller frontend, a lookahead proposal or an isolated LLM benchmark without the complete-system comparison.
+
+<a id="dc-26"></a>
+## DC-26 — Part 4 references on every clip and multiple speakers per set
+
+**Confirmed answer:** Ankit — **“Yesterday at 05:36 PM”**, within the combined Part 4 reply. Absolute date/timezone cannot be established from the supplied label. **Question:** Sraavvyyy⚡ — **“Yesterday at 05:16 PM”**, asking about reference submission, every-clip coverage and several target speakers in one set.
+
+- **Submit the actual speaker-reference audio.** It is an evaluator input and belongs in `inputs/`, alongside the clips.
+- **Every clip needs a `reference_audio_path`, including minimal-pair clips**, because listeners rate every clip on all three criteria, including speaker similarity.
+- A set can contain several target-speaker references, for example one male and one female.
+- Clips compared for speaker similarity must use the same reference. For pairwise ranking, clips of the same text from different systems therefore share their target-speaker reference.
+
+**Clarifies DC-21:** reference language can differ from the clip language; reference presence is required. Multiple references per set are allowed, but a compared pair cannot silently change target speaker/reference.
+
+<a id="dc-27"></a>
+## DC-27 — Part 4 nonconstant ratings, unweighted sets and Spearman ties
+
+**Confirmed answer:** Ankit — **“Yesterday at 05:36 PM”**, within the same reply as DC-26. **Question:** Sraavvyyy⚡ — **“Yesterday at 05:16 PM”**. Absolute dates/timezone remain unresolved.
+
+- “The ratings of each listener vary” means **not constant**. There is **no minimum spread**; variation is needed to compute Spearman and the human reference value.
+- A wider spread of clip quality can make that reference value more stable; this is advice, not an additional numerical eligibility threshold.
+- **Average over qualifying sets without weighting by clip count.** Ankit's example gives a qualifying 30-clip set the same weight as a 150-clip set.
+- Then average the **six criterion–language combinations equally**.
+- For ties in Spearman, use **average ranks**, matching the standard definition and `scipy.stats.spearmanr` default.
+
+**Scope:** the 30-versus-150 example explains qualifying-set weighting; it does not announce a reduction of the contributed-set size requirement.
+
+<a id="dc-28"></a>
+## DC-28 — Part 4 text visibility and useful contrast-word errors
+
+**Confirmed answer:** Ankit — **“Yesterday at 05:36 PM”**, within the same reply as DC-26. **Question:** Sraavvyyy⚡ — **“Yesterday at 05:16 PM”**. Absolute dates/timezone remain unresolved.
+
+- Listeners **see the intended text when rating pronunciation**, because the criterion asks whether the sounds are correct.
+- For minimal pairs, listeners first record the heard word **before seeing the text**, choosing one of the two words or **“unclear”**.
+- Audio saying the contrast word is **allowed and useful**. Keep `text` and `target_word` as intended; do not replace them with the word actually spoken.
+- Such cases prevent a system that always predicts `target_word` from scoring perfectly.
+- A minimal-pair item counts only when **both listeners agree on the word heard**; the contrast should be clear.
+
+**Relationship to DC-18:** intended text stays fixed even when actual speech is wrong. The separate heard-word answer records that error. Eligibility depends on organiser listening judgments; do not invent them locally.
+
+<a id="track-2-context"></a>
+## Track 2 context only — confirmed replies retained from the supplied extract
+
+The following are **Track 2 only**. We remain a Track 1 team. These entries preserve the supplied conversation without creating Track 2 tasks, changing our architecture or importing Track 2 allowances into Track 1. Existing Track 1 rules require their own sources.
+
+<a id="dc-29"></a>
+### DC-29 — Track 2 round 0 may be as-is or fine-tuned
+
+**Confirmed answer:** Ankit — **1 November 2026, 03:40 AM**, within the combined reply. **Question:** AreyBc — **31 October 2026, 11:30 PM**, asking whether Qwen captioner/generator baselines must be fine-tuned.
+
+- Either is allowed: round 0 can be any open model, at any precision, with a reproducible recipe. As-is Qwen or Qwen fine-tuned on Hindi/Tamil can both be round 0.
+- Round 0 is **reported, not scored**; scores are absolute.
+- At mid-term submit `round0.zip` with code, settings and checkpoint hashes; if fine-tuned, include the fine-tuning recipe.
+- Put round 0 numbers in `results.csv`, measured on held-out **real audio**, and report its compute like every round.
+- Run at least one loop round after round 0.
+
+**Scope:** Track 2 only. This does not add `round0.zip` to the Track 1 submission or replace Track 1's part-specific baseline definitions.
+
+<a id="dc-30"></a>
+### DC-30 — Track 2 later retraining allowed; round 0 fixed at mid-term
+
+**Confirmed answer:** Ankit — **1 November 2026, 03:49 AM**. **Question:** AreyBc — **1 November, 03:47 AM**, asking about retraining and changing baselines after mid-term.
+
+- Mid-term fixes **only round 0**. Later captioner/generator retraining continues through the loop; at least one post-round-0 loop round is required.
+- At the freeze, `freeze.txt` records every round's checkpoint hashes. Final captioner/generator are scored; report every round's scores and compute.
+- Round 0 cannot be changed after mid-term: `round0.zip` fixes the baseline used for later comparisons.
+- A weaker round 0 costs no results points because scores are absolute. Other models may still help later training rounds.
+
+**Scope:** Track 2 only; do not transfer its baseline-lock timing to Track 1.
+
+<a id="dc-31"></a>
+### DC-31 — Track 2 held-out pool size and later expansion
+
+**Confirmed answer:** Ankit — **1 November 2026, 04:12 AM**. **Question:** AreyBc — **1 November, 03:50 AM**, asking about minimum evaluation sample count and extending the pool.
+
+- No minimum held-out clip count is specified for round 0 or later rounds.
+- Use enough real clips per language for bootstrap confidence intervals to distinguish rounds, and keep them out of training.
+- Add harder clips when models stop failing on the held-out pool.
+- When expanding, run **round 0 on the added clips too**, then report **every round on the same set**. Round 0 checkpoints stay fixed; only evaluation clips change.
+
+**Scope:** Track 2 only. This is not permission to expand or tune on the official contributed test sets after their applicable freeze.
+
+<a id="dc-32"></a>
+### DC-32 — Track 2 independent contributions, transcripts and autonomous compositions
+
+**Confirmed answer:** Ankit — **“Yesterday at 06:03 PM”**. **Question:** Jeevesh23 — **“Yesterday at 06:01 PM”**, asking whether clips/descriptions correspond, whether transcripts are required and whether systems may combine tools/models. Absolute dates/timezone cannot be established from the supplied labels.
+
+- Clips and descriptions are **independent**. Per language, mid-term contributions are **30 recorded clips** for captioners and **30 descriptions**, each with text to say, for generators.
+- Teams do not describe the captioner-test clips; Rime supplies each clip's rubric. Generator-test descriptions have no accompanying recording or speaker sample, because several renderings can be valid.
+- Full transcripts are **not required**. Rubric axes are voice, recording and intent; none of the item types is a transcript. A few quoted words may anchor a moment.
+- Descriptions are cut at **300 words** before grading; long transcripts consume that allowance.
+- A captioner can be an autonomous system of tools/smaller open models: one audio file of at most **30 seconds** in, text out.
+- A generator takes text plus description and returns audio at **24 kHz or higher**.
+- Internals must run on their own: **open models only, no closed API, no person correcting or selecting outputs**.
+- Report quality versus model size/compute on a Pareto frontier; the supplied answer says ties break by less compute.
+
+**Scope:** Track 2 only; this does not approve a named Track 1 model router/composition. No separate model composition is implemented by recording this answer.
+
+<a id="dc-33"></a>
+### DC-33 — Track 2 deterministic DSP inside the frozen generator
+
+**Confirmed answer:** Ankit — **“12:50 AM”**, date/timezone not supplied. **Question:** Jeevesh23 — **“12:38 AM”**, date not supplied, asking whether description-directed DSP is allowed inside inference. Do not infer these dates from the time this transcript was pasted.
+
+- **Deterministic DSP code/Python libraries are allowed inside the frozen generator**, including description-directed pause lengths, pitch range, event counts/timing, reverb and channel effects. Inference is not restricted to loudness normalization.
+- The generator must run autonomously, with open models, no closed API and no human correction/selection.
+- DSP must be **inside the generation command**, which produces final audio. **After that run, no output edits or choosing between generations.** Submit **exactly 10 renderings per description**.
+- Any model reading the description to produce DSP settings is part of the generator and must be open, not an API.
+- Include DSP in `code.zip` at the frozen commit, with pinned dependencies.
+- Outputs still face fixed checks for artifacts, one consistent voice, natural timing and realistic events, plus blind naturalness CMOS against other teams. Audible processing can lose more than it gains on relevance.
+- Compute remains part of the Pareto reporting and ties.
+
+**Scope:** Track 2 only. This answer does not independently authorize Track 1 output post-processing or replace Track 1's own freezing/output rules. It permits automatic processing within the frozen Track 2 command, not editing its already generated outputs.
+
 ## Unanswered questions in the supplied extract
 
 | Question | Supplied follow-up | Status |
 |---|---|---|
 | Tamil Whisper CER may include high ASR error on clean human speech | Tony Stark, 20 October; Amar Krish promised follow-up; Ankit opened a thread on 23 October | No replacement metric or waiver supplied |
-| Exact eligibility of a particular router/model composition | Suggested interpretation in DC-08 | No named composition approved by this extract |
+| Track 1 eligibility of a particular router/model composition | Suggested interpretation in DC-08; DC-32 explicitly concerns Track 2 | No named Track 1 composition approved by this extract |
 | Precise initial Drive file structure/model-hash schema | Relevant-material examples in DC-15 | No stricter exact format given |
 | Drive owner email reveals institute | Questions on 27 October | No answer supplied |
 | Statistical reasoning/replacement normalization | Alternatives proposed, criteria confirmed unchanged | No replacement adopted; later reasoning request unanswered |
 | Remaining milestone/deletion timestamps | Not present | Obtain later announcements; do not derive from these historical dates |
+| Whether company officials are in every individual IIT thread | kyu [::<>], “Yesterday at 01:30 AM”; Tony Stark requested a reply in the IIT-code thread on 1 November at 06:33 AM | No direct organiser answer to thread membership supplied |
 
-Track 2 loop questions and participant complaints without organiser answers are not Track 1 rules. No organiser answer about our four-way transcription implementation was supplied. Never attribute team/assistant interpretations to judges.
+The previously asked Part 4 answer-release, reference-language and mixed-speech questions are answered in DC-20/DC-21; they are not pending. Confirmed Track 2 replies are preserved in DC-29–33 without becoming Track 1 rules. Participant complaints without answers are not rules. No organiser answer about our earlier four-way transcription implementation was supplied. Never attribute team/assistant interpretations to judges.
 
 ## Adding future messages
 
