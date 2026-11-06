@@ -2,15 +2,29 @@
 
 **Team:** IIT_9984 · **Track:** 1 · **Lead research:** Part 3
 
-**Plan version:** 1.2 · **Date:** 1 November 2026
+**Plan version:** 1.3 · **Date:** 6 November 2026
 
-**Execution:** one resumable transcription job on the existing SSH system.
+**Execution:** one resumable VAD → denoise → transcribe → rescore → parse job on the existing SSH system.
 
 **Scope:** P1-01 through P1-07 in detail, with the P1-08 through P1-10 training/voice checks needed to establish that the dataset helped.
 
-This is the detailed implementation sequence for the existing architecture. It is subordinate to the [full execution spec](references/Track_1_Full_Execution_and_Team_Task_Spec.md#s7), not a replacement architecture. Future filenames below describe planned work; their presence in this document does not mean those components exist. Implement and verify one task at a time.
+This is the detailed implementation sequence for the current architecture. It is subordinate to the [full execution spec](references/Track_1_Full_Execution_and_Team_Task_Spec.md#s7). Future filenames below describe planned work; their presence in this document does not mean those components exist. Implement and verify one task at a time.
 
-**User-directed update, 29 October 2026:** preserve original audio first, then apply DeepFilterNet before IndicConformer transcription and calibrated Hindi/unknown-language rejection. Full-pool denoising is blocked until the paired **100-calibration-clip check** passes. The other **100 audit clips stay sealed** during calibration. This is the chosen processing order, not a claim that DeepFilterNet code, model pins or quality results already exist. See the [main denoising gate](references/Track_1_Full_Execution_and_Team_Task_Spec.md#p1-denoising-gate).
+**User-directed architecture update, 6 November 2026 (v1.3):** the Part 1 selection pipeline is now **pyannote voice-activity detection → resample to 48 kHz → DeepFilterNet → resample to 16 kHz → IndicConformer encoder with RNNT decoder → KenLM rescoring → deterministic parsing**. Deterministic parsing covers script normalization, inverse text normalization (ITN) and the Hindi/unknown-language rejection that previously sat as a separate step. All prior controls carry over unchanged: original audio is preserved; the baseline branch bypasses VAD and denoising and retains original audio; the **100-calibration-clip paired check** still gates full-pool denoising; the **100 audit clips stay sealed** during tuning; a VAD or DeepFilterNet failure cannot silently fall back to original audio; dev-reservation exclusions propagate through parent `source_id` and `audio_sha256` ancestry when VAD splits a parent into child segments.
+
+**User-directed update, 29 October 2026 (v1.2, retained):** preserve original audio first, then apply DeepFilterNet before IndicConformer transcription and calibrated Hindi/unknown-language rejection. Full-pool denoising is blocked until the paired **100-calibration-clip check** passes. The other **100 audit clips stay sealed** during calibration. See the [main denoising gate](references/Track_1_Full_Execution_and_Team_Task_Spec.md#p1-denoising-gate).
+
+### Open architecture questions (v1.3 — pending user direction)
+
+The user-supplied v1.3 pipeline is authoritative but leaves these points to decide before code lands; downstream text treats them as TBD, not as silently chosen defaults:
+
+1. **VAD position relative to DFN.** pyannote VAD on raw noisy Vaani may under-trim speech. The 100-clip gate must A/B (VAD→DFN) vs (DFN→VAD) and freeze the winner.
+2. **DeepFilterNet variant.** The 16 kHz → 48 kHz → DFN → 16 kHz round-trip runs the 48 kHz model on upsampled telephony-band audio. A/B against DFN's native 16 kHz variant on the same gate; include a resampling-only bypass control so resampling effects are not credited to denoising.
+3. **ASR architecture naming.** "Conformer / RNNT" is the Conformer-RNNT architecture of `ai4bharat/indic-conformer-600m-multilingual` (RNNT decoder on the Conformer encoder), not two separate stages. Decide whether to keep the CTC head for agreement signals.
+4. **KenLM integration.** Pin a Maithili + code-mix source corpus, n-gram order, tokenization (Devanagari + Latin), fusion method (RNNT shallow-fusion with ILM estimation, or decode via the CTC head with KenLM rescoring), and LM weight. Report WER with vs. without LM on the gate.
+5. **Deterministic parsing substeps.** The v1.3 label absorbs: `language_id_and_rejection` (Hindi / unknown), `script_normalization`, `inverse_text_normalization`, `orthography_mapping`. Each substep owes an input/output contract and its own tests before this stage is merged.
+
+Whisper remains the prescribed diagnostic CER scorer; the new pipeline's ASR is our *selection* ASR, not the scorer. See [the single-system contract](references/Track_1_Full_Execution_and_Team_Task_Spec.md#p1-single-system).
 
 ## Sources and labels
 
@@ -38,16 +52,21 @@ flowchart TD
   B --> C[200 development clips: 100 calibration, 100 sealed audit]
   C --> D[Native labels and accepted orthography]
   B --> E[Technical audio checks]
-  D --> V[100-clip paired original versus DeepFilterNet check]
-  V --> F[Freeze denoising and IndicConformer recipes]
-  F --> N[Full-pool DeepFilterNet denoising on SSH]
-  B --> N
-  N --> G[One resumable IndicConformer job on SSH]
-  G --> H[Transcript reliability, language and alignment evidence]
+  D --> V[100-clip paired original versus VAD plus DeepFilterNet check]
+  V --> F[Freeze VAD, denoising, ASR, LM and parsing recipes]
+  F --> P1[pyannote voice-activity detection on SSH]
+  B --> P1
+  P1 --> P2[Resample segments to 48 kHz]
+  P2 --> P3[DeepFilterNet denoising]
+  P3 --> P4[Resample to 16 kHz]
+  P4 --> P5[IndicConformer encoder + RNNT decoder]
+  P5 --> P6[KenLM rescoring]
+  P6 --> P7[Deterministic parsing: script, ITN, orthography and Hindi/unknown rejection]
+  P7 --> H[Transcript reliability, language and alignment evidence]
   E --> H
   D --> I[Calibrate automatic keep/drop/repair policy]
   H --> I
-  I --> J[Candidate manifest, deduplication and training exclusions]
+  I --> J[Candidate manifest with VAD-segment ancestry, deduplication and training exclusions]
   J --> K[Sealed audit and independent output-precision check]
   K --> L[Matched baseline-data and improved-data TTS experiment]
   L --> M[Final corpus decision and freeze]
@@ -62,7 +81,10 @@ flowchart TD
 | Development selection correction | Separate `reselect_dev.py` handles `NA` and explicit unknown-ID placeholders without editing extraction identity; local checks do not establish a completed v2 SSH selection |
 | Software validation | Local WAV/Parquet fixtures and subprocess handoff tested; this is not a completed run on the actual SSH pool |
 | New native development labels | Not established by the preparation code; reviewers must supply them |
-| DeepFilterNet stage and 100-clip paired gate | Planned; variant, eligible checkpoint/code/weight hashes, implementation and results remain pending |
+| pyannote VAD stage | Planned (v1.3); pyannote-audio version, model revision and segment-ID contract pending |
+| DeepFilterNet stage and 100-clip paired gate | Planned; variant (16 kHz vs 48 kHz-upsample), eligible checkpoint/code/weight hashes, implementation and results remain pending |
+| Resamplers at 48 kHz and 16 kHz boundaries | Planned; resampler library/quality and length-preservation checks pending |
+| IndicConformer-RNNT + KenLM + deterministic parsing | Planned (v1.3); RNNT decoder, KenLM corpus/n-gram/fusion, parsing substep contracts and model/env pins all pending |
 | New ASR environment/weights/runner | Not implemented or pinned by source preparation |
 | Automatic quality/language policy | Not implemented |
 | Improved training manifest | Not built |
@@ -80,7 +102,8 @@ flowchart TD
 6. **Implementation choice:** reserve all 200 development audio hashes, identical copies and their derived descendants from ASR fitting and the improved TTS training population. Calibration labels may calibrate the selection policy. ASR fitting, if later necessary, needs a separate legal training subset. **Prescribed baseline control exception:** the complete baseline population must remain unchanged, including any development overlap. Do not apply this new exclusion to the mandated baseline control; report the overlap and use separate unseen material for voice generalization claims.
 7. **Required:** final baseline/improved voice branches differ only in Part 1 training data; match the remaining full recipe, including later training and voice conversion. [Clarified PS, p. 6](references/InterIIT_2026_Rime_Challenge_two_tracks_clarified.pdf#page=6)
 8. **Repository rule:** existing `baselines/` files are read-only. New data, code, reports, models and controls live in the active workspace.
-9. **Implementation choice:** DeepFilterNet is the first processing stage after source preservation; a failed or inconclusive 100-clip gate blocks full processing. Preserve original audio and compare against it; the baseline branch always bypasses denoising. Model transforms on audit audio may run under the frozen procedure later, but audit labels/outputs are not inspected to tune denoising.
+9. **Implementation choice (v1.3):** the active-selection pipeline is pyannote VAD → 48 kHz resample → DeepFilterNet → 16 kHz resample → IndicConformer-RNNT → KenLM → deterministic parsing. A failed or inconclusive 100-clip gate blocks full processing. Preserve original audio and compare against it; the baseline branch always bypasses VAD and denoising. VAD or denoising failures cannot silently fall back to original audio. Model transforms on audit audio may run under the frozen procedure later, but audit labels/outputs are not inspected to tune VAD, denoising, ASR, LM or parsing.
+10. **Implementation choice (v1.3):** when VAD splits a parent `source_id` into child segments, every child carries parent `source_id`, parent `audio_sha256`, (`start_ms`, `end_ms`), VAD/DFN config hashes and its own derived hash. The reservation ledger excludes by parent ancestry; a reserved parent's VAD children cannot enter training.
 
 ## 3. Phase A — verify and extract the entire original pool
 
@@ -546,3 +569,5 @@ Use the full spec's existing gates: foundation/data boundaries at G0; source/ASR
 **Change record:** version 1.1 adds the user-directed DeepFilterNet-first stage and the 100-clip calibration gate, updates paired-ASR evidence, ordering, lineage and final training-audio identity, and preserves the existing 200-item split, single SSH executor and prescribed baseline.
 
 Version 1.2 adds the P1-02 unknown-speaker correction and versioned reselection/exclusion handoff. User-reported SSH statistics remain observations rather than newly measured local results. Architecture, original extraction identity, baseline definitions and the 100-calibration gate are unchanged.
+
+Version 1.3 replaces the single-stage ASR architecture with the user-supplied pipeline: pyannote VAD → 48 kHz resample → DeepFilterNet → 16 kHz resample → IndicConformer encoder with RNNT decoder → KenLM rescoring → deterministic parsing (script normalization, inverse text normalization and Hindi/unknown-language rejection). All earlier controls carry over unchanged: original-audio preservation, 100-clip calibration gate, sealed audit, baseline bypass, no-silent-fallback failure rule, resampling-only bypass control (required by execution-spec §7.3), matched data-only control and pre-P3 voice checkpoint distinction. A new segment-ancestry rule propagates dev-reservation exclusions from parent `source_id` and `audio_sha256` through VAD children. Model pins, variant choices (DFN 16 kHz vs 48 kHz; VAD position; CTC retention; KenLM corpus/fusion) and per-substep parsing contracts remain open and are listed under "Open architecture questions" above. No new baseline *dataset* is required: the frozen Week-1 baseline manifest is still the comparison anchor, used for `system=baseline` rows in `results.csv` against the same v2 200-clip dev pack as the new pipeline, with new-pipeline segment decisions aggregated up to source-clip granularity for apples-to-apples precision reporting.

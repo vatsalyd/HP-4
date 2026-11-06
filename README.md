@@ -2,7 +2,7 @@
 
 **Language:** Maithili · **Lead research part:** Part 3.
 
-Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) and [Discord clarifications](docs/references/discord_clarifications.md). The proposed system is original Vaani preservation → DeepFilterNet denoising after the 100-clip calibration gate → IndicConformer transcription → validated Hindi/unknown-language rejection and selection → Indic Parler TTS → Seed-VC voice conversion, with a learned mixed-language reader and a separate evaluator.
+Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) and [Discord clarifications](docs/references/discord_clarifications.md). The proposed Part 1 pipeline is original Vaani preservation → pyannote voice-activity detection → resample to 48 kHz → DeepFilterNet denoising (promoted only after the 100-clip calibration gate) → resample to 16 kHz → IndicConformer encoder → RNNT decoder → KenLM rescoring → deterministic parsing (includes script normalization, inverse text normalization and the Hindi/unknown-language rejection). Downstream: Indic Parler TTS → Seed-VC voice conversion, with a learned mixed-language reader and a separate evaluator. The baseline branch always bypasses VAD/denoising and retains original audio.
 
 ## Repository map
 

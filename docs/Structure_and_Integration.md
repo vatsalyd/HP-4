@@ -9,7 +9,7 @@ For the detailed Part 1 build sequence, use the subordinate [improved-dataset im
 | Location | Owner roles / tasks | Future responsibility |
 |---|---|---|
 | `src/rime/common/` | OPS/EVAL; FND-03–05 | IDs, manifests, hashes, audio I/O, configuration, run/compute records |
-| `src/rime/part1_data/` | DATA/LANG; P1-01–07 | Vaani source inventory, DeepFilterNet/100-calibration gate, one resumable SSH ASR job, language/quality selection, raw/derived provenance |
+| `src/rime/part1_data/` | DATA/LANG; P1-01–07 | Vaani source inventory, pyannote VAD segmentation, DeepFilterNet/100-calibration gate, one resumable SSH IndicConformer-RNNT + KenLM job, deterministic parsing (script/ITN/orthography) with Hindi/unknown-language rejection, raw/derived provenance |
 | `src/rime/part1_tts/` | TTS; P1-08–10 | Codec preparation, matched baseline/improved training, voice experiments |
 | `src/rime/part2_voice/` | VOICE/TTS; P2-01–06 | Enrollment, multilingual TTS, VC and frozen pre-P3 voice |
 | `src/rime/part3_reader/` | READER; P3-01–11 | Exact fixed baseline, learned reader, semantic checks and optional streaming |
@@ -48,7 +48,7 @@ Data, answers, weights and runtime output contents are ignored by Git. The empty
 6. Models may read declared inputs; final scoring answers and hidden source metadata are not inference features.
 7. Add integration entry points only when they actually run. Document setup and a small real smoke check with the implementation.
 
-The planned first processing stage is DeepFilterNet, promoted only after a paired check on the 100 calibration source clips; the other 100 audit clips remain sealed during selection. Preserve the original source inventory, add a derivative manifest, and bind ASR inputs and final improved training pairs to actual denoised hashes plus original-parent hashes. Denoising failures cannot silently fall back to original audio. The complete prescribed baseline branch always bypasses enhancement.
+The planned active-selection pipeline is pyannote VAD → 48 kHz resample → DeepFilterNet → 16 kHz resample → IndicConformer encoder + RNNT decoder → KenLM rescoring → deterministic parsing (script normalization, inverse text normalization and the Hindi/unknown-language rejection). DeepFilterNet is still promoted only after a paired check on the 100 calibration source clips; the other 100 audit clips remain sealed during selection. Preserve the original source inventory, add a derivative manifest, and bind ASR inputs and final improved training pairs to actual VAD-segment and denoised hashes plus original-parent hashes. VAD or denoising failures cannot silently fall back to original audio. The complete prescribed baseline branch always bypasses VAD and enhancement. When VAD splits a `source_id` into segments, the reservation ledger must propagate exclusions through parent ancestry so reserved audio cannot leak into training via a child segment.
 
 ## Remote-layout transition
 

@@ -58,7 +58,9 @@ class ExecutionSpecContracts(unittest.TestCase):
         structure = (ROOT / "docs/Structure_and_Integration.md").read_text(encoding="utf-8")
         data_row = next(line for line in structure.splitlines()
                         if line.startswith("| `src/rime/part1_data/`"))
-        self.assertIn("one resumable SSH ASR job", data_row)
+        self.assertIn("one resumable SSH IndicConformer-RNNT + KenLM job", data_row)
+        self.assertIn("pyannote VAD segmentation", data_row)
+        self.assertIn("deterministic parsing", data_row)
         self.assertNotIn("partitions", data_row)
 
     def test_single_run_handoff_documents_resume_and_data_boundaries(self):
