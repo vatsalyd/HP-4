@@ -32,6 +32,10 @@ __pycache__/
 !/evaluation/*/.gitkeep
 /contributed/part_*/inputs/*
 !/contributed/part_*/inputs/.gitkeep
+# Carve-out: version-control the midterm Part 1 held-out sentences so the
+# native-review workflow runs through git. Keep other contributed/inputs
+# runtime artifacts ignored.
+!/contributed/part_1/inputs/sentences.csv
 /contributed/part_*/answers/*
 !/contributed/part_*/answers/.gitkeep
 
