@@ -38,6 +38,13 @@ __pycache__/
 !/contributed/part_1/inputs/sentences.csv
 /contributed/part_*/answers/*
 !/contributed/part_*/answers/.gitkeep
+# Carve-out: the Part 2 speaker set and Part 3 replies/readings are versioned so
+# the team can review them. Private repo only; Part 2 audio is consented test
+# material and must be purged from history by the Appendix D deletion date.
+!/contributed/part_2/inputs/*
+!/contributed/part_2/answers/*
+!/contributed/part_3/inputs/*
+!/contributed/part_3/answers/*
 
 # Old generated handoff copies; the submitted packet is in baselines/week1/.
 /archived/build_artifacts/

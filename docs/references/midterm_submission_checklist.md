@@ -135,49 +135,55 @@ test_set.zip
 
 ## 6. Part 2 contribution (`part2/inputs/` and `part2/answers/`)
 
+Staged under `contributed/part_2/` (see its [README](../../contributed/part_2/README.md) for the per-speaker audit and open release blockers B1–B5).
+
 Three consenting speakers, none in any public dataset:
 
-- [ ] Speaker A: **Hindi** enrollment
-- [ ] Speaker B: **Tamil** enrollment
-- [ ] Speaker C: **English** enrollment
+- [x] **Speaker_3**: Hindi enrollment (`inputs/Speaker_3/_Hindi_enrollment_audio.wav`, 29.31 s)
+- [x] **Speaker_1**: Tamil enrollment (`inputs/Speaker_1/_Tamil_enrollment_audio.wav`, 25.56 s)
+- [x] **Speaker_2**: English enrollment (`inputs/Speaker_2/_English_enrollment_audio.wav`, 26.50 s)
 
 Per speaker:
 
-- [ ] One enrollment clip, **10–30 s** of natural speech, in the enrollment language
-- [ ] **10 reference sentences in each of the other two languages** (so 20 reference recordings per speaker; 30 reference recordings total across the three speakers, plus 3 enrollment clips)
-- [ ] Reference sentences are new, 5–20 words, everyday topics, not from public datasets, no personal information
+- [x] One enrollment clip, **10–30 s** of natural speech, in the enrollment language (actuals above; all within 10–30 s)
+- [ ] **10 reference sentences in each of the other two languages** — Speaker_1 ✅ (12 Hindi + 12 English); Speaker_2 ✅ (12 Hindi + 12 Tamil); **Speaker_3 ❌ 12 English present, 0 Tamil** (blocker B2)
+- [ ] Reference sentences are new, 5–20 words, everyday topics, not from public datasets, no personal information (blocker B4 — native-language word-count audit pending across all 72 target sentences)
 
 Recording specification (§2.3):
 
-- [ ] Each speaker is **≥ 18 years old**
-- [ ] Quiet room, no music, no other voices, one speaker per clip
-- [ ] **Mono WAV, ≥ 16 kHz sample rate, ≥ 16-bit samples**
-- [ ] Non-native accents are acceptable
-- [ ] Signed Appendix D consent form on file for each speaker (kept by team, not in the ZIP)
+- [ ] Each speaker is **≥ 18 years old** (team confirmation required)
+- [ ] Quiet room, no music, no other voices, one speaker per clip (confirm by listening pass)
+- [x] **Mono WAV, ≥ 16 kHz sample rate, ≥ 16-bit samples** (automated audit: all 63 placed files are mono / 16 kHz / 16-bit PCM)
+- [x] Non-native accents are acceptable (noted)
+- [ ] Signed Appendix D consent form on file for each speaker (kept by team, not in the ZIP) (blocker B5 — team confirms where forms are held)
 
-File placement:
+File placement (relative to `contributed/part_2/`):
 
-- [ ] Enrollment clips and sentence text in `part2/inputs/`
-- [ ] Reference recordings in `part2/answers/`
-- [ ] No filenames or embedded WAV metadata reveal speaker legal name or IIT
+- [x] Enrollment clips and sentence text in `inputs/` (3 enrollments + `Speaker1.txt`, `Speaker2.txt`, `Speaker3.txt`)
+- [x] Reference recordings in `answers/` (60 placed; a further 10–12 Tamil WAVs for Speaker_3 still owed per B2)
+- [x] No filenames or embedded WAV metadata reveal speaker legal name or IIT — **B1 resolved** (speaker-name tags stripped from the Speaker1/2/3.txt headers); **B3 passed** (only the ffmpeg encoder tag `Lavf63.1.102` in each WAV's INFO chunk)
 
 ---
 
 ## 7. Part 3 contribution (`part3/inputs/` and `part3/answers/`)
 
-- [ ] **50 realistic agent replies in Hindi–English** (`hi-en`)
-- [ ] **50 realistic agent replies in Tamil–English** (`ta-en`)
-- [ ] Each reply is **≤ 40 words**
-- [ ] Each reply from a realistic domain (banking, healthcare, travel, government services, etc.)
-- [ ] **Every reply contains at least one of: amount, date, time, ID, or name**
-- [ ] Hindi–English replies written in **Latin script**
-- [ ] Tamil–English replies written in **Tamil script** with English words in **Latin script**
+Staged under `contributed/part_3/` (see its [README](../../contributed/part_3/README.md) for the per-reply entity audit and open release blockers R1–R5).
+
+- [x] **50 realistic agent replies in Hindi–English** (`hi-en`) — `inputs/replies_hi.csv`, IDs `hi_001…hi_050`
+- [x] **50 realistic agent replies in Tamil–English** (`ta-en`) — `inputs/replies_ta.csv`, IDs `ta_001…ta_050`
+- [x] Each reply is **≤ 40 words** (automated check in `tests/unit/test_part3_test_set.py`)
+- [x] Each reply from a realistic domain (banking, government services, travel, insurance, education, subscriptions, mutual funds — see the Part 3 README diversity audit)
+- [x] **Every reply contains at least one of: amount, date, time, ID, or name** (automated: 50/50 have a name; avg 3.36 entities per reply)
+- [x] Hindi–English replies written in **Latin script** (automated: no Devanagari or Tamil codepoints in Hindi `text`)
+- [x] Tamil–English replies written in **Tamil script** with English words in **Latin script** (automated: Tamil codepoints present in every Tamil `text`)
 
 Accepted readings and name recordings (go in `part3/answers/`):
 
-- [ ] For every amount, date, time and ID: list **all accepted readings** per the policy in **Appendix B of the problem statement**
-- [ ] For every name: include a **reference recording of the accepted pronunciation**
-- [ ] No IIT-identifying content in any name recording, filename or script
+- [x] For every amount, date, time and ID: **seed list** of accepted readings per Appendix B is in `answers/readings_{hi,ta}.jsonl` (2–5 readings per entity; unlisted correct readings are also accepted per PS p.10) — **blocker R2**: native-speaker expansion still owed
+- [ ] For every name: reference WAV recording — **blocker R1**: 17 names (15 shared by both languages + Hindi-only Saurabh and Bhavna; listed in `internal/names_to_record.csv`) still need recording to the PS Part 2 §2.3 spec (mono WAV, ≥ 16 kHz, ≥ 16-bit, quiet room, one speaker, Appendix D consent on file)
+- [x] `answers/` holds only the accepted readings and name recordings (PS p.10, p.19); reference readings and the recording manifest live in `contributed/part_3/internal/` and are not packaged
+- [x] Appendix B item types covered: lakh/crore and fractional amounts, ordinal/cardinal dates, clock times, letter-by-letter IDs, UPI `.`/`@` handles (`*_007`, `*_015`), double/triple digit runs (`*_029`, `*_040`)
+- [x] No IIT-identifying content in any filename or script (automated anonymity grep returns empty)
 
 ---
 
