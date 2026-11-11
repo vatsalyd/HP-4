@@ -119,12 +119,12 @@ Counts per language across the 50 replies each:
 | date (full dates + day-of-month "5 tarikh" / "5-ம் தேதி") | 39 | 39 |
 | id | 38 | 38 |
 | amount | 32 | 32 |
-| time | 12 | 12 |
+| time (Tamil includes 6 day ranges) | 12 | 18 |
 | email_upi (`.` + `@`) | 2 | 2 |
 | **entities per reply** | **3.46** | **3.46** |
 | **graded facts per reply excluding names** | **2.46** | **2.46** |
 
-Day ranges such as "2-3 din" / "2-3 days" are durations, not an amount, date, time or ID, so they carry no listed readings (the PS grades only those four fact types plus names).
+Day ranges: in **Tamil** (since 12 Nov 2026) every range such as `5-7 days` or `2–3 working days` is a graded `time` entity. Its readings say the dash (`ஐந்து முதல் ஏழு days`, `ஐந்து முதல் ஏழு நாட்கள்`, `ஐந்து to ஏழு days`, `five to seven days`). In **Hindi**, ranges such as "2-3 din" are still unlisted.
 
 ### Script of accepted readings
 
@@ -185,6 +185,12 @@ PS p.10 Facts-and-names says the grader plays each name's reference WAV to the l
 - B6: day-of-month dates (`5 tarikh`, `1 tarikh`, `10 tarikh` and Tamil equivalents) were missing from the answers — now listed.
 - B7: PM dayparts were wrong (9:00 PM was "dopahar") — now 24-hour based.
 - B8: Hindi reference readings had names and Hindi words in Latin (`bhai`, `har mahine`, `tarikh`, …) — now Devanagari.
+- B9 (reviewers, Hindi; applied to Tamil on 12 Nov 2026): symbols must survive into every accepted reading.
+  - A `₹` amount is always read with the currency word (ரூபாய் / rupees, before or after). This dropped 114 Tamil readings that had no currency word.
+  - An AM/PM time always keeps the part of day (காலை / மதியம் / மாலை / இரவு, or a m / p m / in the morning …). This dropped 36 Tamil readings.
+  - Enforced by `Part3SymbolsAreRead` in the tests.
+- B10: Tamil day ranges added as graded entities with the dash read as முதல் / to; the reference readings now use முதல் instead of `to`.
+- B11: Tamil reference readings now say ரூபாய் after every amount. `ta_045` `ஒன்று லட்சம்` was fixed to `ஒரு லட்சம் ரூபாய்`.
 
 ### R2. Accepted-readings list is a seed, not exhaustive
 

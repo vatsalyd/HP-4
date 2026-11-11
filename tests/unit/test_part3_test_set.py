@@ -327,6 +327,57 @@ class Part3AppendixBCoverage(unittest.TestCase):
                         self.assertNotIn("NEEDS_REVIEW", r)
 
 
+class Part3SymbolsAreRead(unittest.TestCase):
+    """Reviewer rule (12 Nov 2026): a symbol in the reply must survive into every
+    accepted reading. The rupee sign is said as the currency word, AM/PM as the
+    part of day, and the dash of a day range as 'muthal' / 'to'."""
+
+    CURRENCY = ("रुपये", "रुपया", "ரூபாய்", "rupees")
+    DAYPART = re.compile(
+        r"सुबह|दोपहर|शाम|रात|காலை|மதியம்|மாலை|இரவு"
+        r"|\ba m\b|\bp m\b|in the morning|in the afternoon|in the evening|at night"
+    )
+    RANGE = re.compile(r"\d+\s*[-–]\s*\d+")
+
+    def test_every_rupee_amount_reading_says_the_currency(self) -> None:
+        for lang in ("hi", "ta"):
+            for row in _load_jsonl(ANSWERS / f"readings_{lang}.jsonl"):
+                for e in row["entities"]:
+                    if e["type"] == "amount" and "₹" in e["surface"]:
+                        for r in e["accepted_readings"]:
+                            with self.subTest(reply=row["reply_id"], reading=r):
+                                self.assertTrue(any(c in r for c in self.CURRENCY))
+
+    def test_every_am_pm_time_reading_keeps_the_part_of_day(self) -> None:
+        for lang in ("hi", "ta"):
+            for row in _load_jsonl(ANSWERS / f"readings_{lang}.jsonl"):
+                for e in row["entities"]:
+                    if e["type"] == "time" and re.search(r"\b(AM|PM)\b", e["surface"]):
+                        for r in e["accepted_readings"]:
+                            with self.subTest(reply=row["reply_id"], reading=r):
+                                self.assertIsNotNone(self.DAYPART.search(r))
+
+    def test_tamil_day_ranges_are_listed_and_read_the_dash(self) -> None:
+        texts = {r["reply_id"]: r["text"] for r in _load_csv(INPUTS / "replies_ta.csv")}
+        for row in _load_jsonl(ANSWERS / "readings_ta.jsonl"):
+            ranges = [e for e in row["entities"] if self.RANGE.search(e["surface"])]
+            with self.subTest(reply=row["reply_id"]):
+                self.assertEqual(len(ranges), len(self.RANGE.findall(texts[row["reply_id"]])))
+                for e in ranges:
+                    self.assertEqual(e["type"], "time")
+                    for r in e["accepted_readings"]:
+                        self.assertTrue("முதல்" in r or " to " in r, r)
+
+    def test_tamil_reference_readings_keep_rupee_and_range_words(self) -> None:
+        texts = {r["reply_id"]: r["text"] for r in _load_csv(INPUTS / "replies_ta.csv")}
+        for row in _load_jsonl(INTERNAL / "reference_readings_ta.jsonl"):
+            ref, text = row["reference_reading"], texts[row["reply_id"]]
+            with self.subTest(reply=row["reply_id"]):
+                self.assertGreaterEqual(ref.count("ரூபாய்"), text.count("₹"))
+                self.assertIsNone(re.search(r"[஀-௿]+ to [஀-௿]+", ref))
+                self.assertGreaterEqual(ref.count("முதல் "), len(self.RANGE.findall(text)))
+
+
 class Part3Anonymity(unittest.TestCase):
     def test_no_team_identifier_in_any_contributed_file(self) -> None:
         for p in ROOT.rglob("*"):
