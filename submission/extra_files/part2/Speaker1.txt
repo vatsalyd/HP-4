@@ -1,0 +1,41 @@
+Tamil Enrollment Script – Advanced 30-Second Version 
+
+திடீரெனத் துண்டிக்கப்பட்ட மின்சார இணைப்பால், தானியங்கிக் கருவியின் சுழற்சிப் பொறிமுறை சீர்குலைந்தது. உலோகக் கூறுகள் ஒன்றோடொன்று உராய்ந்து, கூர்மையான ஒலிகளையும் முரண்பட்ட அதிர்வுகளையும் உருவாக்கின. “சுற்றமைப்பை மாற்றாமல் இந்தப் பிழையைத் துல்லியமாகத் திருத்த முடியுமா?” என்று தலைமைப் பொறியாளர் கேட்டார். இதற்கிடையில், நுண்ணிய மின்சுற்றுப் பகுதிகளில் எதிர்பாராத வெப்பநிலை மாற்றங்களும் மின்னழுத்த ஏற்றத்தாழ்வுகளும் பதிவாகின. பலமுறை மறுபரிசோதனை செய்தும், தடங்கலுக்கான உண்மையான காரணத்தைக் கண்டறிய முடியவில்லை.
+
+English Reference Sentences – Part 2 Speaker Evaluation
+
+1. HSBC reversed an unauthorised debit of six hundred and eighty-five million rupees after detecting suspicious transactions.
+2. During Tuesday's audit, the Singapore branch mistakenly authorised a cross-border remittance worth nine hundred and thirty-two million yen.
+3. Violet velvet veils fluttered vigorously while five vengeful villagers voiced vehement objections.
+4. The ophthalmologist prescribed chlorhexidine drops for extraordinarily dry conjunctival membranes.
+5. Worcestershire's bewildering rural boroughs witnessed unprecedented droughts throughout February.
+6. Acknowledging the discrepancy, the meticulous jeweller exchanged counterfeit brooches for genuine jewellery.
+7. The quirky magistrate abruptly questioned the juxtaposition of jeopardy, privilege, and prejudice.
+8. Particularly precarious circumstances necessitated simultaneous negotiations between six multilingual ambassadors.
+9. The buoyant buoy drifted diagonally through turbulent waterways despite intermittent squalls.
+10. Fervently bewildered, the excavator manoeuvred through treacherous crevices beneath the rugged plateau.
+
+Hindi Reference Sentences – Part 2 Speaker Evaluation
+
+1. क्षुब्ध न्यायाधीश ने ज्ञात तथ्यों और अज्ञात परिस्थितियों के बीच सूक्ष्म अंतर स्पष्ट किया।
+
+2. फुर्तीले पक्षी ने झाड़ियों के झुरमुट में छिपे दुर्लभ कीटों को झटपट पकड़ लिया।
+
+3. ऋत्विज्ञ ने षड्यंत्रपूर्ण वक्तव्यों और स्पष्ट तर्कों के विरोधाभासों का विश्लेषण किया।
+
+4. दृष्टिहीन वृद्ध ने चिकित्सक से दृष्टि और सृष्टि के बीच अंतर पूछा।
+
+5. झंझावाती हवाओं के बावजूद क्षितिज पर चमकती विद्युत किरणों ने यात्रियों को विस्मित किया।
+
+6. प्रज्ञेश ने त्रुटिपूर्ण प्रतिलिपि में शुद्ध शब्दों और अशुद्ध उच्चारणों का अंतर पहचाना।
+
+7. चंचल छात्र ने छह क्षैतिज रेखाओं के नीचे चार गोलाकार चिह्न सावधानीपूर्वक अंकित किए।
+
+8. घनिष्ठ मित्रों ने ज्ञापन में उल्लिखित कठिन शर्तों और कानूनी प्रतिबंधों पर चर्चा की।
+
+9. वैज्ञानिकों ने ध्वन्यात्मक परीक्षण द्वारा स्फुट स्वरों और अस्पष्ट व्यंजनों का पृथक्करण किया।
+
+10. बैंक ने तेईस सितंबर को रात ग्यारह उनसठ पर सात लाख नवासी हजार रुपये हस्तांतरित किए।
+
+
+

@@ -11,3 +11,6 @@ contributed/results.csv text eol=lf
 
 # Frozen Week-1 artifacts must retain their exact bytes across Windows/Linux.
 baselines/** -text
+
+# The staged mid-term submission must keep its exact bytes (no CRLF conversion).
+submission/** -text
