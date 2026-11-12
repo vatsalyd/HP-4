@@ -15,7 +15,7 @@ contributed/part_3/
 │   ├── readings_hi.jsonl            (50 rows, one per reply, with per-entity accepted readings)
 │   ├── readings_ta.jsonl            (50 rows, same)
 │   └── names/
-│       └── <slug>.wav               (17 files — not yet recorded, see R1)
+│       └── <slug>.wav               (17 files, recorded 12 Nov 2026)
 └── internal/                        (never packaged)
     ├── reference_readings_hi.jsonl  (one full-sentence reading per reply, for QA only)
     ├── reference_readings_ta.jsonl
@@ -67,8 +67,7 @@ One JSON object per line, one line per `reply_id`. Each object:
       "entity_id": "e1",
       "type": "name",
       "surface": "Rahul",
-      "name_recording_path": "names/rahul.wav",
-      "needs_recording": true
+      "name_recording_path": "names/rahul.wav"
     },
     {
       "entity_id": "e2",
@@ -101,13 +100,13 @@ One full-sentence reading per reply, for QA only. Not packaged and not used for 
 
 ### `internal/names_to_record.csv`
 
-Manifest of the 17 names that still need WAV recordings. Columns:
+Manifest of the 17 name recordings. Columns:
 
 ```
 name_slug,say_it_as,devanagari,tamil,languages,planned_wav_path,used_in_replies_count,used_in_replies,status
 ```
 
-Each row tells the recording team what to capture and where to place it. All 17 start at `status = pending_recording`.
+Each row tells the recording team what to capture and where to place it. All 17 are `status = recorded`.
 
 ## Entity coverage snapshot
 
@@ -171,9 +170,9 @@ Entity patterns used for coverage:
 
 ## Release blockers — must be resolved before packaging into `test_set.zip`
 
-### R1. Name reference recordings not yet recorded
+### R1. Name reference recordings — RESOLVED (12 Nov 2026)
 
-PS p.10 Facts-and-names says the grader plays each name's reference WAV to the listener. `answers/names/<slug>.wav` is referenced by every name entity but no WAVs exist yet. **17 names need recording** (manifest: `internal/names_to_record.csv`): 15 shared, said once in a neutral way that fits both Hindi and Tamil, plus Saurabh and Bhavna said the Hindi way, with the aspiration audible. Recording spec from PS Part 2 §2.3 applies: mono WAV, ≥ 16 kHz, ≥ 16-bit, quiet room, one speaker, Appendix D consent on file. One consented speaker can record all 17 in about 15 minutes: say each name once, cleanly, with a short pause before and after, and save it under the exact slug filename.
+All 17 recordings are in `answers/names/<slug>.wav`: mono, 16 kHz, 16-bit PCM, 1.2–2.0 s each, with only the ffmpeg encoder tag as metadata. The internal `needs_recording` flag was removed from both readings files. Still to confirm by ear: each clip says the right name, and Saurabh and Bhavna have audible aspiration. The speaker's Appendix D consent is item R5.
 
 ### Fixes applied by the builder (v3)
 

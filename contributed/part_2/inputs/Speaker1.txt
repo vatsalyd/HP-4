@@ -1,21 +1,19 @@
-Tamil Enrollment Script – Advanced 30-Second Version
+Tamil Enrollment Script – Advanced 30-Second Version 
 
 திடீரெனத் துண்டிக்கப்பட்ட மின்சார இணைப்பால், தானியங்கிக் கருவியின் சுழற்சிப் பொறிமுறை சீர்குலைந்தது. உலோகக் கூறுகள் ஒன்றோடொன்று உராய்ந்து, கூர்மையான ஒலிகளையும் முரண்பட்ட அதிர்வுகளையும் உருவாக்கின. “சுற்றமைப்பை மாற்றாமல் இந்தப் பிழையைத் துல்லியமாகத் திருத்த முடியுமா?” என்று தலைமைப் பொறியாளர் கேட்டார். இதற்கிடையில், நுண்ணிய மின்சுற்றுப் பகுதிகளில் எதிர்பாராத வெப்பநிலை மாற்றங்களும் மின்னழுத்த ஏற்றத்தாழ்வுகளும் பதிவாகின. பலமுறை மறுபரிசோதனை செய்தும், தடங்கலுக்கான உண்மையான காரணத்தைக் கண்டறிய முடியவில்லை.
 
 English Reference Sentences – Part 2 Speaker Evaluation
 
-1. The quirky magistrate abruptly questioned the juxtaposition of jeopardy, privilege, and prejudice.
-2. Fervently bewildered, the excavator manoeuvred through treacherous crevices beneath the rugged plateau.
+1. HSBC reversed an unauthorised debit of six hundred and eighty-five million rupees after detecting suspicious transactions.
+2. During Tuesday's audit, the Singapore branch mistakenly authorised a cross-border remittance worth nine hundred and thirty-two million yen.
 3. Violet velvet veils fluttered vigorously while five vengeful villagers voiced vehement objections.
 4. The ophthalmologist prescribed chlorhexidine drops for extraordinarily dry conjunctival membranes.
 5. Worcestershire's bewildering rural boroughs witnessed unprecedented droughts throughout February.
 6. Acknowledging the discrepancy, the meticulous jeweller exchanged counterfeit brooches for genuine jewellery.
-7. The pheasant's feathers shimmered beneath translucent foliage while the exhausted forester whistled.
+7. The quirky magistrate abruptly questioned the juxtaposition of jeopardy, privilege, and prejudice.
 8. Particularly precarious circumstances necessitated simultaneous negotiations between six multilingual ambassadors.
 9. The buoyant buoy drifted diagonally through turbulent waterways despite intermittent squalls.
-10. Gregarious genealogists enthusiastically investigated inexplicable discrepancies in ecclesiastical manuscripts.
-11. HSBC reversed an unauthorised debit of six hundred and eighty-five million rupees after detecting suspicious transactions.
-12. During Tuesday's audit, the Singapore branch mistakenly authorised a cross-border remittance worth nine hundred and thirty-two million yen.
+10. Fervently bewildered, the excavator manoeuvred through treacherous crevices beneath the rugged plateau.
 
 Hindi Reference Sentences – Part 2 Speaker Evaluation
 
@@ -35,10 +33,9 @@ Hindi Reference Sentences – Part 2 Speaker Evaluation
 
 8. घनिष्ठ मित्रों ने ज्ञापन में उल्लिखित कठिन शर्तों और कानूनी प्रतिबंधों पर चर्चा की।
 
-9. श्रीवास्तव ने षट्कोणीय संरचना के प्रत्येक कोण और पृष्ठ की लंबाई पुनः जाँची।
+9. वैज्ञानिकों ने ध्वन्यात्मक परीक्षण द्वारा स्फुट स्वरों और अस्पष्ट व्यंजनों का पृथक्करण किया।
 
-10. वैज्ञानिकों ने ध्वन्यात्मक परीक्षण द्वारा स्फुट स्वरों और अस्पष्ट व्यंजनों का पृथक्करण किया।
+10. बैंक ने तेईस सितंबर को रात ग्यारह उनसठ पर सात लाख नवासी हजार रुपये हस्तांतरित किए।
 
-11. बैंक ने तेईस सितंबर को रात ग्यारह उनसठ पर सात लाख नवासी हजार रुपये हस्तांतरित किए।
 
-12. मंगलवार सुबह छह बजे बैंक ने जटिल जाँच के बाद पचहत्तर लाख रुपये स्वीकृत किए।
+

@@ -35,7 +35,7 @@ REQUIRED = {
 EXTRA = {
     "1": {"voice_whisper_cer_proxy", "retained_hours"},
     "2": set(),
-    "3": {"facts_team_text_rating", "naturalness_team_text_rating"},
+    "3": set(),
     "4": set(),
 }
 ALLOWED_LANGUAGES = {
@@ -109,11 +109,26 @@ class ResultsCsvTest(unittest.TestCase):
             if row[1] == "1":
                 self.assertEqual(row[2], "mai")
 
-    def test_part4_rows_held_until_listener_ratings(self):
-        # Part 4 PS measures need two-listener dev ratings (DC-10); none exist yet.
+    def test_no_row_is_blank(self):
+        # Every measure has a number for the mid-term (voice gain arrived on
+        # 12 Nov 2026), so an accidental blank cannot slip through.
+        blank = {tuple(r[:5]) for r in self.rows[1:] if r[5] == ""}
+        self.assertEqual(blank, set())
+
+    def test_share_and_similarity_values_are_in_range(self):
+        unit = {"pipeline_precision", "speaker_similarity", "pronunciation",
+                "facts_and_names", "mixed_language_reading", "word_identification",
+                "pairwise_ranking"}
         for row in self.rows[1:]:
-            if row[1] == "4":
-                self.assertEqual(row[5:], ["", ""], row)
+            if row[5] == "":
+                continue
+            value = float(row[5])
+            if row[4] in unit:
+                self.assertTrue(0.0 <= value <= 1.0, row)
+            if row[4] == "agreement_with_listeners":
+                self.assertTrue(-1.0 <= value <= 1.0, row)
+            if row[4] == "intelligibility":  # mean Whisper CER, unclamped
+                self.assertGreaterEqual(value, 0.0, row)
 
     def test_no_anonymity_breaking_strings(self):
         lowered = self.text.lower()

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rime Track 1 Mid-term Report</title>
+<!--
+Source of report.pdf. Build and check with:
+  python -B scripts/release/build_midterm_package.py
+Limits (mid-term guidelines 1.1 and 5): at most 6 pages of main content,
+references excluded, no appendix. The build measures the page count with the
+references section removed.
+Anonymity: no institute name, internal identifier, member or annotator name.
+Held items use class="pending"; they print in red and the build lists them.
+-->
+<style>
+@page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+* { box-sizing: border-box; }
+html { font-family: Cambria, "Times New Roman", "Nirmala UI", serif; font-size: 9.35pt; line-height: 1.24; color: #111; }
+body { margin: 0; }
+h1 { font-size: 15pt; margin: 0 0 1pt; text-align: center; }
+.byline { text-align: center; margin: 0 0 5pt; font-size: 9.4pt; }
+h2 { font-size: 11.2pt; margin: 7pt 0 2.5pt; border-bottom: 0.6pt solid #444; padding-bottom: 1pt; break-after: avoid; }
+h3 { font-size: 9.7pt; margin: 4.5pt 0 1.5pt; break-after: avoid; }
+p { margin: 0 0 3pt; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 3pt; padding-left: 13pt; }
+li { margin: 0 0 1.2pt; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 2.5pt 0 4pt; font-size: 8.25pt; line-height: 1.17; }
+th, td { border-top: 0.4pt solid #999; padding: 1.5pt 3pt; vertical-align: top; text-align: left; }
+thead th { border-top: 0.9pt solid #000; border-bottom: 0.6pt solid #000; font-weight: bold; }
+tbody tr:last-child td { border-bottom: 0.9pt solid #000; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.sep td { border-top: 0.7pt solid #000; }
+tr { break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.9em; }
+.summary { border: 0.6pt solid #444; background: #f4f4f4; padding: 3.5pt 6pt 1.5pt; margin: 0 0 4pt; }
+.summary p { margin-bottom: 2pt; }
+.pending { color: #a40000; font-weight: bold; }
+.small { font-size: 8.25pt; }
+.better { font-weight: bold; }
+section#references { font-size: 7.9pt; line-height: 1.16; }
+section#references ol { padding-left: 17pt; columns: 2; column-gap: 14pt; }
+section#references li { text-align: left; margin-bottom: 0.8pt; break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<h1>Rime Track 1: Mid-term Report</h1>
+<p class="byline">Team <span class="pending">Pending: registered team code</span> &nbsp;·&nbsp; Part 1 language: Maithili (<code>mai</code>) &nbsp;·&nbsp; Lead research part: Part 3</p>
+
+<div class="summary">
+<p><b>Part 1.</b> A two-recogniser agreement pipeline with a Maithili-versus-Hindi language gate turned the 258,671-clip Vaani Maithili pool into a 27,571-pair, 44.26&nbsp;h manifest, 2.4× the baseline's 18.44&nbsp;h. In one blind listening round its precision is 0.50 against 0.28 for the baseline manifest (difference +0.22, 95% CI 0.04 to 0.40). Hindi speech and wrong words are halved; noisy audio is now the main failure.</p>
+<p><b>Part 2.</b> Our current system, Indic Parler-TTS fine-tuned on that manifest and followed by Seed-VC, is <em>worse</em> than the public baseline on the same 160 items: Whisper CER rises from 0.28 to 0.41 (Hindi), 0.41 to 0.55 (Tamil) and 0.05 to 0.16 (English). The cause is Maithili-only adaptation of shared weights. A zero-shot OmniVoice model scored CER 0.04, 0.05 and 0.003 on the same items, and is our planned replacement.</p>
+<p><b>Part 3 (lead).</b> Our three-pass reader is rated above the Sarvam baseline on the same replies: 3.17 against 2.95 out of 5 for Hindi–English (50 replies) and 1.97 against 1.20 for Tamil–English (20 replies). It is not yet a learned contribution; the plan trains its two models on our labelled synthetic corpus.</p>
+<p><b>Part 4.</b> The public evaluator baseline runs on all three measures. Adapting its naturalness head on public Indic ratings did not improve ranking: on a two-listener set it lifts Tamil agreement from −0.18 to 0.03 but halves Tamil ranking accuracy (0.67 to 0.33), and Hindi is unchanged. We keep the public predictor. Our test set has 144 clips per language from three TTS systems and human speech.</p>
+</div>
+
+<h2>1&nbsp; Problem framing and prior work</h2>
+
+<h3>1.1&nbsp; The task and why it is hard</h3>
+<p>Part 1 builds a Maithili speech–text corpus from Vaani and uses it to teach a voice the language. Part 2 clones an enrolled speaker into Hindi, Tamil and English. Part 3 reads mixed-language agent replies with every amount, date, time, ID and name in an accepted reading. Part 4 builds an automatic evaluator that agrees with native listeners. Each stage inherits the errors of the one before. For Maithili, audio is plentiful (about 446&nbsp;h after voice-activity detection) but labels are scarce and noisy: in our blind round only 14 of 50 pairs of the baseline manifest passed a native listener.</p>
+
+<h3>1.2&nbsp; Relevant prior work</h3>
+<p><b>Maithili ASR and filtering.</b> Whisper [1] does not list Maithili. IndicConformer [2] covers it with CTC and RNN-T [3] decoders; on our 94-clip calibration set RNN-T gave 28.97% WER against 30.73% for CTC. A public Maithili w2v-BERT&nbsp;2.0 checkpoint [4, 5] is an independent second recogniser, and agreement between recognisers is a long-standing confidence signal [6, 7]. GlotLID [8] identifies about 2,000 languages. Cross-entropy data selection [9] motivates our score ΔL: per-word log-probability under a Maithili KenLM [10] minus that under a Hindi one, both from RESPIN [11], which pre-dates Vaani [12]. We use pyannote [13] for voice activity, and we tested the DeepFilterNet denoiser [14] instead of assuming that it helps.</p>
+<p><b>Multilingual TTS and voice cloning.</b> Indic Parler-TTS [15, 16] generates speech from text and a voice description, and Seed-VC [17] converts timbre zero-shot. OmniVoice [18] is an open multilingual zero-shot cloning model whose training data already include 131&nbsp;h of Maithili. Fine-tuning a shared network on one new task causes catastrophic forgetting [19]; rehearsal, which mixes old-task data into training, is the standard mitigation [20].</p>
+<p><b>Text for speech in mixed-language replies.</b> Text normalisation for TTS has used rules and neural sequence models [21, 22]; code-switched speech processing is surveyed in [23]. IndicXlit, trained on Aksharantar [24], and the Dakshina lexicon [25] transliterate romanised Indic words. MixLID [26] labels the language of each token in a code-mixed sentence, and the ITRANS scheme [27] converts romanised text to native script by rule. IndicBART [28] is a multilingual Indic sequence-to-sequence model.</p>
+<p><b>Speech-quality evaluation.</b> UTMOS [29, 30] was built for VoiceMOS 2022 [31], whose listening tests are not Indic. WavLM-base-plus-sv [32] gives speaker embeddings, and Whisper CER is a common intelligibility proxy. MANGO [37] and SpeechArenaBench [38] carry human ratings of Indic TTS, but their rating questions differ from the three PS criteria and most of their clips have no speaker reference.</p>
+
+<h3>1.3&nbsp; Gap, contribution, hypothesis and reason, for each part</h3>
+<table>
+<thead><tr><th style="width:3%">Part</th><th style="width:21%">Precise gap in prior work</th><th style="width:22%">Our stated contribution</th><th style="width:29%">Testable hypothesis and how it is tested</th><th style="width:25%">Why it should work</th></tr></thead>
+<tbody>
+<tr><td>1</td>
+<td>No Maithili corpus built from Vaani reports blind-listener precision while removing Hindi speech and wrong text at scale.</td>
+<td>A reproducible pipeline (full pool in 5.1&nbsp;h on 2×V100, zero failures, every file hash-locked); a tiered manifest of human text or text that two independent recognisers agree on, behind a leak-free language gate; measured rejection of two common steps (denoising, a Vaani-trained language model).</td>
+<td><b>H1</b>, written before the round: the manifest reaches precision ≥ 0.58 (the Week-1 baseline figure) with ≥ 2× the baseline's hours. <i>Test:</i> one blind, shuffled round of 50 baseline and 50 of our pairs. <i>Outcome:</i> hours 2.4×; precision 0.50 against 0.28 in the same session. It beats the baseline clearly but misses 0.58, which came from a different rater session.</td>
+<td>The corpus has two independent error sources, and each gets an independent signal. Language: 35.1% of baseline clips fail the ΔL gate. Words: when both recognisers give identical words, the text is within 10% of the human transcript in 88.6% of clips (n&nbsp;=&nbsp;219), against 32.2% when they disagree (n&nbsp;=&nbsp;8,780).</td></tr>
+<tr><td>2</td>
+<td>No report of how much single-language data a shared multilingual TTS can absorb before its other languages degrade, and no cross-lingual Indic evaluation of open zero-shot cloners.</td>
+<td>A controlled measurement of the cross-lingual cost of Maithili-only adaptation in a TTS + voice-conversion cascade, and a 160-item evaluation of a zero-shot cloner with an impostor check on the similarity metric.</td>
+<td><b>H2a</b> (risk named in our plan before the run): Maithili-only fine-tuning lowers Hindi, Tamil and English intelligibility. <i>Outcome:</i> supported (§3). <b>H2b:</b> a system that needs no Maithili-only update of shared weights, or one trained with a Hindi/Tamil/English rehearsal mix, keeps CER at or below the baseline's on the same 160 items with the same scripts.</td>
+<td>The damage is what forgetting predicts: only the last decoder layer was trained, on one language, and every other language reads through it. Rehearsal is the standard remedy [20]; OmniVoice already has Maithili in its pretraining, so it needs no such update to start.</td></tr>
+<tr><td>3<br>(lead)</td>
+<td>A front end must decide, per token, whether to keep an English loanword in Latin script, spell an abbreviation in native letter names, transliterate a romanised word, or read an ID character by character. No open pipeline makes this four-way decision; the Sarvam baseline conflates the cases on finance and government text.</td>
+<td>A three-pass reader that resolves structure before any model sees a token and then labels tokens in sentence context; a 2,500-reply-per-language synthetic code-mixed corpus with a gold labeler (exact match 78% Hindi, 94% Tamil on 50-pair dev sets) as the training signal for the learned stage.</td>
+<td><b>H3a:</b> the reader is rated above the Sarvam baseline on facts and naturalness for the same replies. <i>Outcome:</i> supported for both language pairs (§3). <b>H3b</b> (the learned contribution): the same reader with its token tagger and transliterator fine-tuned on our labelled corpus beats the reader with off-the-shelf models on the PS measures, same replies and same voice.</td>
+<td>Deterministic rules settle IDs, dates and abbreviations first, so the models never see the short capitalised tokens they garble. The errors that remain are classification errors on in-domain words (<i>demat</i>, <i>cashback</i>), and we hold in-domain labels for exactly that decision.</td></tr>
+<tr><td>4</td>
+<td>No public model is validated per criterion on Hindi and Tamil across unseen TTS systems, least of all for the actual word in a minimal pair and for identity against a reference. A recogniser's language model can silently correct a mispronounced word.</td>
+<td>A pinned public evaluator with the full output contract, scored on all three PS measures with two-listener labels; a controlled negative result on adapting the naturalness head; a fully parallel 288-clip test set.</td>
+<td><b>H4a:</b> adapting only the final projection of UTMOS on Indic ratings improves rank agreement and same-text ordering. <i>Outcome:</i> not supported (§3); the public predictor stays. <b>H4b</b> (next): acoustic evidence of the contrast word predicts listeners' heard-word judgments better than whole-sentence Whisper CER, on held-out generators.</td>
+<td>H4a assumed that the gap is one of rating scale; the result says it is not, since the scale fit improved while ranking did not. H4b targets what a language model cannot repair: the aspiration or length cue is in the audio whatever word the recogniser prints.</td></tr>
+</tbody></table>
+
+<h2>2&nbsp; Baselines and evaluation setup</h2>
+
+<h3>2.1&nbsp; The baseline running for every part, the current system, and how we measure</h3>
+<table>
+<thead><tr><th style="width:3%">Part</th><th style="width:25%">Baseline (run)</th><th style="width:25%">Current system</th><th style="width:28%">How we measure</th><th style="width:19%">Our development data</th></tr></thead>
+<tbody>
+<tr><td>1</td>
+<td>The PS seven-step manifest: 10,031 pairs, 18.44&nbsp;h (hash <code>271fdc8a</code>). Voice-gain baseline: the same TTS recipe trained on it.</td>
+<td>Balanced manifest: 27,571 pairs, 44.26&nbsp;h (<code>d64f7f33</code>). Resample → pyannote VAD → IndicConformer RNN-T → text cleanup → gates (ΔL&nbsp;≥&nbsp;0.4, 2.5–15&nbsp;s, 6–20 characters/s, clipping ≤&nbsp;0.1%) → second recogniser → tier.</td>
+<td><code>pipeline_precision</code>: share of pairs a native listener passes on all three checks (words match, clean audio, Maithili not Hindi). <code>voice</code>: both voices on the same sentences and enrolled speaker.</td>
+<td>50 + 50 pairs drawn by the PS Appendix A selection (seed 20261111), shuffled together under opaque IDs.</td></tr>
+<tr><td>2</td>
+<td>Public Indic Parler-TTS (<code>faa38664</code>), no adaptation → Seed-VC V2 (<code>257283f9</code>; 30 diffusion steps, CFG 0.7).</td>
+<td>Indic Parler-TTS fine-tuned on the Balanced manifest (3,447 steps; last decoder layer, 26.8&nbsp;M of 937.8&nbsp;M parameters) → the same Seed-VC.</td>
+<td><code>speaker_similarity</code>: WavLM-base-plus-sv cosine to the speaker's five held-out real clips. <code>intelligibility</code>: Whisper-large-v3 CER, language forced (lower is better). <code>naturalness</code>: UTMOS22 proxy. <code>pronunciation</code>: 1&nbsp;−&nbsp;CER proxy.</td>
+<td><code>part2_dev_open_v1</code>: 8 public speakers, each cloned into the two languages they did not record; 160 items (60&nbsp;hi, 50&nbsp;ta, 50&nbsp;en), 10 texts per language.</td></tr>
+<tr><td>3</td>
+<td>The Sarvam rewrite of each reply, run on the same replies (about 1 GPU-hour).</td>
+<td>Three-pass reader. Pass&nbsp;0: Unicode and digit-group cleanup. Pass&nbsp;1: ordered rules for amounts, dates, times, abbreviations and IDs. Pass&nbsp;2: MixLID (<code>ce46ad81</code>) token labels with ITRANS conversion for Tamil; lexicon lookup then IndicXlit (<code>b4b83915</code>) for Hindi.</td>
+<td>Two annotators rate each output: facts 0–3 and naturalness 0–2. <code>results.csv</code> stores these divided by 3 and by 2, as a disclosed team proxy for <code>facts_and_names</code> and <code>mixed_language_reading</code> until the listening test through the voice is run.</td>
+<td>50 Hindi–English and 20 Tamil–English replies with amounts, dates, IDs, abbreviations and names.</td></tr>
+<tr><td>4</td>
+<td>Public evaluator: UTMOS22-strong (<code>ed25eacb</code>) for naturalness; 1&nbsp;−&nbsp;CER from Whisper-large-v3 (<code>06f233fe</code>) for pronunciation; WavLM-base-plus-sv (<code>feb593a6</code>) cosine to the reference for speaker similarity; the Whisper transcript mapped to the target or contrast word, else <code>unclear</code>.</td>
+<td>The same evaluator with the UTMOS final projection fine-tuned on MANGO ratings (encoder frozen). Pronunciation, similarity and the word adapter are identical to the baseline.</td>
+<td>The three PS measures with the PS filters: Spearman against the mean of two listeners on clips where they differ by at most one point, averaged over the three criteria; heard-word accuracy where both listeners agree; ordering accuracy on same-text pairs both listeners rank the same way.</td>
+<td>20 clips: 5 texts per language, each rendered by DhVaani-0.5 and IndicF5 with a shared reference, rated blind by two listeners. Separate from our contributed set.</td></tr>
+</tbody></table>
+
+<p class="small"><b>Part 1 tiers.</b> H+: human text with the RNN-T output within 5% of it (730 pairs, 1.11&nbsp;h). H: human text (4,963; 8.69&nbsp;h). A: identical words from both recognisers (4,837; 5.09&nbsp;h). B: both recognisers within 5% of characters (17,041; 29.38&nbsp;h). 138,841 clips pass every gate; the language gate alone removes 94,620. <b>Compute so far.</b> Part 1: full-pool transcription 5.1&nbsp;h on 2×V100. Part 2: one fine-tune of 3,447 steps on 2×V100; OmniVoice inference on the 160 items in 12 minutes on one RTX&nbsp;3060. Part 3: about 46 GPU-hours on one RTX&nbsp;3060, including failed runs and the baseline. Part 4: 0.59 recorded GPU-hours of TTS generation on one RTX&nbsp;2050; evaluator scoring ran on CPU.</p>
+
+<h3>2.2&nbsp; Controlled comparisons</h3>
+<ul>
+<li><b>Part 1, data only.</b> The two manifests are judged in one blind round by the same raters with the same three checks; only the manifest differs. For the voice, one recipe is trained on each manifest and both voices read the same sentences in the same enrolled voice.</li>
+<li><b>Part 2, adaptation only.</b> Baseline and current share the 30 texts, the TTS seed, the voice description, every Seed-VC setting and the metric code; only the TTS weights differ. One uncontrolled factor is disclosed: the fine-tuned model was trained with a Maithili description and is prompted with the target-language one.</li>
+<li><b>Part 3, reader only.</b> Both systems rewrite the same replies and are rated by the same two annotators on one rubric. <i>Designed for the learned stage:</i> rules alone against rules plus the fine-tuned models, read by the same frozen voice, so the gain of training is isolated.</li>
+<li><b>Part 4, naturalness head only.</b> Both evaluators score the same clips against the same listener labels with the same scoring code; only the naturalness projection differs. The same pair is also compared on held-out MANGO utterances (75 per language) and on 40 SpeechArenaBench clips per language.</li>
+</ul>
+
+<h3>2.3&nbsp; Errors divided by category</h3>
+<table>
+<thead><tr><th style="width:3%">Part</th><th>Category (count or rate)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>Failed checks in the blind round, baseline / ours</b> (a pair can fail more than one): words do not match 13 / 7; speech is Hindi 15 / 8; audio not clean 19 / 19. <b>Our passes by tier:</b> H+ 1/1, H 2/6, A 7/11, B 15/32. <b>Recogniser errors</b> (586 word errors on 78 native-gold clips): different word 42.0%, near-miss of one or two letters 23.5%, missing word 15.7%, spelling variant 8.5%, extra word 8.2%. Only one error turns Maithili into Hindi, so Hindi comes from the speaker and is decided per clip.</td></tr>
+<tr><td>2</td><td><b>Clips with CER above 0.5, baseline / current:</b> Hindi 4 / 14 of 60; Tamil 10 / 29 of 50; English 0 / 5 of 50. <b>Items where current is worse / better / tied:</b> Hindi 41 / 18 / 1; Tamil 40 / 9 / 1; English 30 / 12 / 8. No clip in either system reaches CER 1, so the errors are substituted, dropped or garbled words and not empty or runaway audio. Similarity by speaker stays within 0.905–0.965; no speaker fails outright.</td></tr>
+<tr><td>3</td><td>(a) Abbreviations of two or three letters outside the table reach the tagger and are transliterated instead of spelled (TDS). (b) Indian finance words (<i>demat</i>, <i>cashback</i>, <i>autopay</i>) are labelled Tamil and converted. (c) A fallback path collapses some English words to one character. (d) Hyphenated IDs were split when their parts matched the abbreviation rule first (ID-category CER 20.1% → 32.6%; fixed). (e) Twelve-digit Aadhaar numbers were not read digit by digit (fixed). (f) Titles such as “Dr.” lose their period before the abbreviation step. (g) The voice cuts off inside long code-mixed sentences, which no rewrite can repair.</td></tr>
+<tr><td>4</td><td><b>Measured:</b> Tamil agreement is negative for the baseline (−0.18); Tamil ranking accuracy falls with the adapted head (0.67 to 0.33); Tamil word identification is at chance (2 of 4 agreed items), Hindi 4 of 5. <b>Tracked causes:</b> (a) recogniser and text normalisation: English insertions, script and digits change CER without a pronunciation error; (b) language-model correction hides aspiration, dental/retroflex, vowel-length and consonant-length contrasts; (c) rating-construct shift between public datasets and the PS criteria; (d) speaker and channel confounds in embedding cosine; (e) a missing reference, which gives a blank similarity score and a diagnostic, never zero; (f) listener ties and disagreement, which shrink the usable counts.</td></tr>
+</tbody></table>
+
+<h2>3&nbsp; Early results on our own development data</h2>
+<table>
+<thead><tr><th style="width:3%">Part</th><th style="width:24%">Measure (as in <code>results.csv</code>)</th><th colspan="3">Baseline → current, by language</th><th class="n" style="width:10%">Items</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>pipeline_precision</code></td><td colspan="3">mai: 0.28 → <span class="better">0.50</span> &nbsp;(14/50 → 25/50; difference +0.22, 95% CI 0.04 to 0.40)</td><td class="n">50 each</td></tr>
+<tr><td>1</td><td><code>voice</code></td><td colspan="3"><span class="pending">Pending: voice-gain numbers for the baseline-manifest and Balanced voices.</span> Week-1 baseline voice (5 clips): Whisper CER 0.928, 3 of 5 intelligible.</td><td class="n">awaited</td></tr>
+<tr><td>1</td><td><i>extra:</i> <code>retained_hours</code> (pairs)</td><td colspan="3">mai: 18.44&nbsp;h (10,031) → <span class="better">44.26&nbsp;h (27,571)</span></td><td class="n">–</td></tr>
+<tr class="sep"><td>2</td><td><code>speaker_similarity</code> (cosine)</td><td>hi: 0.946 → 0.947</td><td>ta: 0.945 → 0.917</td><td>en: 0.932 → 0.923</td><td class="n">60 / 50 / 50</td></tr>
+<tr><td>2</td><td><code>intelligibility</code> (CER, lower is better)</td><td>hi: <span class="better">0.280</span> → 0.407</td><td>ta: <span class="better">0.406</span> → 0.553</td><td>en: <span class="better">0.054</span> → 0.156</td><td class="n">60 / 50 / 50</td></tr>
+<tr><td>2</td><td><code>naturalness</code> (UTMOS22 proxy)</td><td>hi: 3.33 → 3.20</td><td>ta: 3.13 → 2.99</td><td>en: 3.76 → 3.65</td><td class="n">60 / 50 / 50</td></tr>
+<tr><td>2</td><td><code>pronunciation</code> (1 − CER proxy)</td><td>hi: 0.720 → 0.593</td><td>ta: 0.594 → 0.447</td><td>en: 0.946 → 0.844</td><td class="n">60 / 50 / 50</td></tr>
+<tr class="sep"><td>3</td><td><code>facts_and_names</code> (team proxy)</td><td>hi-en: 0.592 → <span class="better">0.629</span></td><td>ta-en: 0.267 → <span class="better">0.405</span></td><td></td><td class="n">50 / 20</td></tr>
+<tr><td>3</td><td><code>mixed_language_reading</code> (team proxy)</td><td>hi-en: 0.587 → <span class="better">0.643</span></td><td>ta-en: 0.200 → <span class="better">0.375</span></td><td></td><td class="n">50 / 20</td></tr>
+<tr class="sep"><td>4</td><td><code>agreement_with_listeners</code></td><td>hi: 0.334 → 0.334</td><td>ta: −0.182 → <span class="better">0.025</span></td><td></td><td class="n">21 / 28</td></tr>
+<tr><td>4</td><td><code>word_identification</code></td><td>hi: 0.800 → 0.800</td><td>ta: 0.500 → 0.500</td><td></td><td class="n">5 / 4</td></tr>
+<tr><td>4</td><td><code>pairwise_ranking</code></td><td>hi: 0.833 → 0.833</td><td>ta: <span class="better">0.667</span> → 0.333</td><td></td><td class="n">4 / 6</td></tr>
+</tbody></table>
+<p class="small">Bold marks the better system where the two differ. These are development measurements on our own data, not official scores. Part 2 values are raw means, not PS ratios, because each public dev speaker exists in one language only. Part 4 item counts sum the usable items over the criteria of a measure (three for agreement, two for ranking), so they exceed the 10 clips per language.</p>
+
+<p><b>Part 1.</b> The pipeline delivers 2.4× the hours and, in the same blind session, 0.22 more precision than the baseline manifest; the interval excludes zero. Both raters show the same direction on their halves (7/27 against 14/23, and 7/23 against 11/27). Wrong-word and Hindi failures fall by about half (13 → 7 and 15 → 8), which is what the two-recogniser check and the language gate were built to do. Audio-quality failures do not move (19 → 19), because no gate measures noise. The automatic text is not the weak point: pairs whose text two recognisers agreed on (tiers A and B) pass 22 of 43, while pairs with Vaani's human text (H+ and H) pass 3 of 7. On the 15 native-gold clips present in both manifests our text is at least as accurate as Vaani's human transcript (CER 13.3% against 16.0%; difference 2.7 points, 95% CI −0.4 to +5.3, not significant). Limits: one rating per pair; 60% of our rows have no Vaani speaker ID; and if the second recogniser saw Vaani in training, our agreement evidence is optimistic.</p>
+
+<p><b>Part 2.</b> The current system is less intelligible than the baseline in all three languages. The paired differences in CER are +0.127 for Hindi (95% CI 0.000 to 0.245), +0.147 for Tamil (0.051 to 0.256) and +0.102 for English (−0.024 to 0.256), from a cluster bootstrap over the 10 sentences per language; only the Tamil interval clearly excludes zero. Naturalness is lower in every language, with all intervals including zero. Speaker similarity is unchanged in Hindi and slightly lower in Tamil (−0.028) and English (−0.010). For scale, real recordings score CER 0.132, 0.119 and 0.032 under the same scorer, and real same-speaker pairs average cosine 0.969 against 0.743 for different speakers, so 0.92–0.95 means that the target voice largely survives conversion in both systems.</p>
+<p>We know why the current system is worse. Its only change from the baseline is fine-tuning on Maithili, and we test on Hindi, Tamil and English, which the fine-tuned layer still has to speak. An earlier check without voice conversion pointed the same way and scaled with data: the model trained on 27,571 Maithili pairs was worse than one trained on 10,031 in all three languages (CER 0.19 → 0.28 Hindi, 0.08 → 0.23 English, 0.17 → 1.50 Tamil; 10 sentences each, step count not matched). A zero-shot OmniVoice model, which needs no such update, cloned the same 160 items with CER 0.037, 0.047 and 0.003 and was closest to the correct speaker in 157 of 160 (cosine 0.97 to its own enrollment against 0.75 to other speakers). Those OmniVoice numbers come from a separate script without the Seed-VC stage and with similarity measured to the enrollment clip, so they are evidence for H2b, not yet a row in the table.</p>
+
+<p><b>Part 3.</b> The reader is rated above the Sarvam baseline on both language pairs and both dimensions. Hindi–English (50 replies): facts 1.89 against 1.78 out of 3, naturalness 1.29 against 1.17 out of 2, total 3.17 against 2.95 (+7.6%). Tamil–English (20 replies): facts 1.22 against 0.80, naturalness 0.75 against 0.40, total 1.97 against 1.20; the paired difference is +0.77 (95% CI 0.10 to 1.42, bootstrap over replies), and the reader wins on facts in 12 replies, loses in 7 and ties in 1. The Tamil scores are low for both systems because that set concentrates the hard cases: abbreviations, long IDs and finance vocabulary. Limits: the rules were developed on these replies, so this is not a held-out estimate; the ratings are a team proxy and not the listening test; and the reader's models are still off the shelf. A first learned model, IndicBART fine-tuned to imitate the gold labels (three runs of about 4 GPU-hours), matched the rules but did not beat them, so imitation of the labels is not the learned gain the PS asks for.</p>
+
+<p><b>Part 4.</b> On the two-listener set the public evaluator agrees moderately with listeners in Hindi (0.33) and not at all in Tamil (−0.18). The adapted head moves Tamil agreement to 0.03 and leaves Hindi unchanged, but its Tamil ranking accuracy is 0.33 against 0.67, and word identification cannot change because the word adapter is shared. Two larger checks say the same thing. On held-out MANGO utterances (75 per language) Spearman is 0.135 → 0.133 for Hindi and 0.742 → 0.740 for Tamil, with pair accuracy 0.533 → 0.527 and 0.827 → 0.827, while mean absolute error falls from 0.82 to 0.17 and from 0.85 to 0.37. On SpeechArenaBench (40 clips per language) Spearman is 0.204 → 0.199 for Hindi and 0.150 → 0.212 for Tamil, with pair accuracy unchanged. So adaptation fits the rating scale, not the ranking, and H4a is not supported. Limits: every count on the two-listener set is below the PS coverage thresholds (30 usable clips, 10 agreed minimal pairs, 10 usable pairs), and the MANGO split holds out texts, not generators.</p>
+
+<h2>4&nbsp; Revised plan</h2>
+
+<h3>4.1&nbsp; Failure analysis</h3>
+<ul>
+<li><b>Part 1: noise is the limit now.</b> 19 of our 50 sampled pairs fail on audio quality alone or with other faults, and tier H (human text) passes only 2 of 6. The gates test clipping and speech rate but have no signal-to-noise threshold. Two earlier ideas failed on measurement and stay removed: DeepFilterNet deleted real speech (34 empty transcripts against 11 on 9,978 paired clips, and CER about 2.5 points worse on 66 native-gold clips), and a KenLM trained on Vaani text leaked (it kept 84% of its own training sentences against 73% of unseen text) and favoured Hindi.</li>
+<li><b>Part 2: single-language adaptation forgets.</b> Training one layer on Maithili alone degrades the three languages we are scored on, and the damage grows with the amount of Maithili training. The description mismatch may add to it; we did not separate the two.</li>
+<li><b>Part 3: the remaining errors are model errors on in-domain tokens</b>, not rule gaps: short abbreviations and finance words that off-the-shelf MixLID and IndicXlit misjudge. The contribution is also not yet learned in the PS sense, since rules, lookup tables and pretrained models do not count alone. Mid-utterance cut-offs come from the voice.</li>
+<li><b>Part 4: scale adaptation is not ranking.</b> The adapted naturalness head cut absolute error but did not improve rank agreement or pair ordering on any of three sets, so the domain gap is not a calibration gap. The pronunciation score is a whole-sentence CER proxy that a language model can flatter, and the speaker score has no criterion-pure human labels yet. Too few labelled items exist to rank evaluators.</li>
+<li><b>Across parts:</b> the Part 2 and Part 3 listening measures still rest on automatic or team proxies.</li>
+</ul>
+
+<h3>4.2&nbsp; Plan that follows from the failures</h3>
+<table>
+<thead><tr><th style="width:2%">#</th><th style="width:19%">Failure</th><th style="width:46%">Action</th><th style="width:33%">Success criterion</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>P1 noisy audio passes the gates</td><td>Add a signal-to-noise and clipping gate, tuned on the 100 rated pairs and checked on a fresh blind sample; apply the same gate to tier H.</td><td>Audio failures below 19/50 and precision above 0.50 in a new same-session round, without losing the 2× hours.</td></tr>
+<tr><td>2</td><td>P1 voice gain unmeasured</td><td>Train the final recipe once on each manifest with an identical step count; same sentences and enrolled speaker; blind listening plus Whisper CER.</td><td>Both voices scored on the same items; gain reported with a paired interval.</td></tr>
+<tr><td>3</td><td>P2 forgetting</td><td>Run OmniVoice through the same Seed-VC stage and scripts as an arm of the same comparison; ablate the description for the fine-tuned Parler; if any fine-tuning is kept, add a Hindi/Tamil/English rehearsal mix and fix the step count.</td><td>H2b: CER at or below the baseline's in all three languages on the 160 items, with similarity not lower.</td></tr>
+<tr><td>4</td><td>P2 proxies</td><td>Blind listening on a stratified subset that includes the worst clips; replace the 1 − CER pronunciation proxy with minimal-pair target-word accuracy; add dev texts and seeds.</td><td>Naturalness and pronunciation from listeners; narrower intervals.</td></tr>
+<tr><td>5</td><td>P3 not yet learned</td><td>Fine-tune MixLID on token labels from the 2,500-reply-per-language corpus, and IndicXlit on in-domain romanised pairs; keep the rules as the first pass; compare rules alone with rules plus trained models.</td><td>H3b on the PS measures, both language pairs, through the frozen voice.</td></tr>
+<tr><td>6</td><td>P3 rule and guard gaps</td><td>Extend the abbreviation table and the English keep-list from a domain scan; fix the one-character collapse and the “Dr.” path; rate held-out replies.</td><td>Abbreviation and loanword categories cleared on replies the rules were not written on.</td></tr>
+<tr><td>7</td><td>P3 baseline through the voice</td><td>Run the pinned <code>sarvam-m</code> revision with the Appendix C prompt and our reader through the same frozen voice; native listeners score both.</td><td><code>facts_and_names</code> and <code>mixed_language_reading</code> by listening, replacing the proxy.</td></tr>
+<tr><td>8</td><td>P3 voice cut-offs</td><td>Test long code-mixed sentences on the candidate voice before it is frozen; if cut-offs persist, add such sentences to its fine-tuning data.</td><td>No cut-offs on the dev replies.</td></tr>
+<tr><td>9</td><td>P4 few labels; adaptation did not rank</td><td>Keep public UTMOS as the default and the adapted head as an ablation. Collect criterion-pure two-listener labels on a separate development corpus that reaches the PS counts, split by text, speaker and generator with leave-one-generator-out tests. Build the acoustic contrast module (H4b) from IndicConformer evidence and score target, contrast and <code>unclear</code> by sound contrast.</td><td>H4b on held-out generators; all three measures at or above the baseline in both languages, on qualifying counts.</td></tr>
+</tbody></table>
+
+<h2>5&nbsp; Our choices where the problem statement is silent</h2>
+<table>
+<thead><tr><th style="width:20%">Decision</th><th style="width:27%">Our choice</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Denoising before ASR (Part 1)</td><td>Off</td><td>It removed speech and worsened CER (§4.1).</td></tr>
+<tr><td>Language score and gate</td><td>RESPIN ΔL ≥ 0.4 alone</td><td>RESPIN pre-dates Vaani, so there is no leakage. On 144 labelled clips the gate catches 25 of 27 non-Maithili clips; adding GlotLID catches one more but removes only 563 pairs.</td></tr>
+<tr><td>Which pairs to train on</td><td>Balanced manifest (tiers H+, H, A, B)</td><td>Dropping the agreement tiers leaves fewer hours than the baseline; clips without agreement are excluded, not rescued.</td></tr>
+<tr><td>Maithili spelling</td><td>Vaani's own orthography for human text; IndicConformer's Devanagari output otherwise</td><td>Maithili has no single standard spelling. We do not normalise spelling beyond the PS cleanup, and the PS counts any accepted spelling as correct.</td></tr>
+<tr><td>Part 2 system</td><td>Now: fine-tuned Parler → Seed-VC. Planned: OmniVoice</td><td>Parler is the approved baseline family and shares the Part 1 recipe; the measured forgetting (§3) is the reason to move.</td></tr>
+<tr><td>Part 2 development speakers</td><td>Ungated public speech: IndicTTS Hindi and English [33], Tamil SLR65 [34], FLEURS [35] for the real-speech reference</td><td>Our consented speakers belong to the contributed set and must stay out of development.</td></tr>
+<tr><td>Part 2 listening measures</td><td>UTMOS22 and 1 − CER proxies for now</td><td>Automatic and repeatable on all 160 items; replaced by listening in the plan.</td></tr>
+<tr><td>Part 3 abbreviations</td><td>Spelled in native letter names (T as “டி”)</td><td>It is how speakers dictate abbreviations, and it keeps one script inside the word.</td></tr>
+<tr><td>Part 3 Tamil conversion</td><td>MixLID labels, then rule-based ITRANS</td><td>Sentence context keeps <i>card</i> and <i>balance</i> in Latin script without a dictionary; a rule converter cannot produce garbage on short tokens, which IndicXlit does.</td></tr>
+<tr><td>Part 3 words forced to native script</td><td>A small curated list (band, fine, hall, suit)</td><td>They are English dictionary words that speakers say as native words.</td></tr>
+<tr><td>Part 3 training data</td><td>Synthetic replies from a local open LLM (Qwen3-14B [36]), scenario-first</td><td>No public corpus has code-mixed service replies with this density of amounts, dates, IDs and names; the PS requires open models for this data.</td></tr>
+<tr><td>Part 3 proxy scale</td><td>Ratings divided by their maximum</td><td>It puts the team rating on the 0–1 scale of the PS measures without claiming it is the listening test.</td></tr>
+<tr><td>Part 4 score scales</td><td>UTMOS mapped to 0–1 as (x − 1)/4; cosine as (c + 1)/2; pronunciation as 1 − min(1, CER)</td><td>One common scale for the three criteria; monotonic, so Spearman and pair ordering are unaffected.</td></tr>
+<tr><td>Part 4 missing reference</td><td>Blank similarity score plus a diagnostic row</td><td>A missing measurement is not a zero; the other two criteria still complete.</td></tr>
+<tr><td>Part 4 references in our test set</td><td>One shared target-speaker reference per language for every clip</td><td>Same-text clips from different systems can then be ranked for similarity, as the PS requires.</td></tr>
+</tbody></table>
+
+<h2>6&nbsp; Part 4: TTS systems in our test set</h2>
+<p>Every text is rendered or read by all four sources under one <code>text_id</code>: 36 texts per language, of which 20 are minimal-pair prompts, so each language has 144 clips and 80 minimal-pair items. All clips are mono 16-bit WAV between 2.2 and 17.2&nbsp;s. Every clip carries a speaker reference, shared within a language.</p>
+<table>
+<thead><tr><th style="width:27%">TTS system</th><th>Checkpoint</th><th style="width:13%">Licence</th><th class="n" style="width:6%">hi</th><th class="n" style="width:6%">ta</th></tr></thead>
+<tbody>
+<tr><td>DhVaani-0.5 [39]</td><td><code>ARTPARK-IISc/DhVaani-0.5</code> rev. <code>582a342b</code></td><td>CC BY-NC 4.0</td><td class="n">36</td><td class="n">36</td></tr>
+<tr><td>IndicF5 [40]</td><td><code>ai4bharat/IndicF5</code> rev. <code>fb652a96</code></td><td>MIT</td><td class="n">36</td><td class="n">36</td></tr>
+<tr><td>Our current Part 2 system</td><td>Indic Parler-TTS fine-tuned on the Balanced manifest (weights <code>eb638cb8</code>) → Seed-VC V2 (<code>257283f9</code>)</td><td>Apache-2.0 base</td><td class="n">36</td><td class="n">36</td></tr>
+<tr><td>Human recordings (not a TTS system)</td><td>Consented native speakers, Appendix D forms held by the team</td><td>–</td><td class="n">36</td><td class="n">36</td></tr>
+</tbody></table>
+
+<section id="references">
+<h2>References</h2>
+<ol>
+<li>A. Radford et al. Robust speech recognition via large-scale weak supervision. ICML, 2023.</li>
+<li>AI4Bharat. IndicConformer: multilingual ASR for 22 Indian languages, 2024. github.com/AI4Bharat/IndicConformer</li>
+<li>A. Graves. Sequence transduction with recurrent neural networks. ICML Workshop on Representation Learning, 2012.</li>
+<li>Maithili-w2v-bert-2.0 (rev. dcb67361, MIT), 2026. huggingface.co/dhasmana/Maithili-w2v-bert-2.0</li>
+<li>Seamless Communication et al. Seamless: multilingual expressive and streaming speech translation. arXiv:2312.05187, 2023.</li>
+<li>J. G. Fiscus. A post-processing system to yield reduced word error rates: recognizer output voting error reduction (ROVER). IEEE ASRU, 1997.</li>
+<li>D. S. Park et al. Improved noisy student training for automatic speech recognition. Interspeech, 2020.</li>
+<li>A. H. Kargaran, A. Imani, F. Yvon, H. Schütze. GlotLID: language identification for low-resource languages. Findings of EMNLP, 2023.</li>
+<li>R. C. Moore, W. Lewis. Intelligent selection of language model training data. ACL, 2010.</li>
+<li>K. Heafield. KenLM: faster and smaller language model queries. WMT, 2011.</li>
+<li>IISc Bangalore. RESPIN Maithili and Hindi n-gram language models, v1.0, 2024. CC BY 4.0.</li>
+<li>ARTPARK and IISc. Vaani: language, voice and diversity dataset, rev. 9e6ed4f9. vaani.iisc.ac.in</li>
+<li>H. Bredin. pyannote.audio 2.1 speaker diarization pipeline: principle, benchmark, and recipe. Interspeech, 2023.</li>
+<li>H. Schröter et al. DeepFilterNet: a low complexity speech enhancement framework for full-band audio based on deep filtering. ICASSP, 2022.</li>
+<li>D. Lyth, S. King. Natural language guidance of high-fidelity text-to-speech with synthetic annotations. arXiv:2402.01912, 2024.</li>
+<li>AI4Bharat and Hugging Face. Indic Parler-TTS, 2024. huggingface.co/ai4bharat/indic-parler-tts-pretrained</li>
+<li>S. Liu. Zero-shot voice conversion with diffusion transformers (Seed-VC). arXiv:2411.09943, 2024.</li>
+<li>k2-fsa. OmniVoice. arXiv:2604.00688, 2026; weights rev. c5fdb5cc (CC BY-NC). huggingface.co/k2-fsa/OmniVoice</li>
+<li>J. Kirkpatrick et al. Overcoming catastrophic forgetting in neural networks. PNAS, 2017.</li>
+<li>A. Robins. Catastrophic forgetting, rehearsal and pseudorehearsal. Connection Science, 1995.</li>
+<li>R. Sproat, N. Jaitly. RNN approaches to text normalization: a challenge. arXiv:1611.00068, 2016.</li>
+<li>H. Zhang et al. Neural models of text normalization for speech applications. Computational Linguistics, 2019.</li>
+<li>S. Sitaram, K. R. Chandu, S. K. Rallabandi, A. W. Black. A survey of code-switched speech and language processing. arXiv:1904.00784, 2019.</li>
+<li>Y. Madhani et al. Aksharantar: open Indic-language transliteration datasets and models for the next billion users. Findings of EMNLP, 2023.</li>
+<li>B. Roark et al. Processing South Asian languages written in the Latin script: the Dakshina dataset. LREC, 2020.</li>
+<li>MixLID: token-level language identification for code-mixed text (rev. ce46ad81). huggingface.co/nlpai-lab/MixLID</li>
+<li>indic_transliteration: ITRANS and other romanisation schemes for Indic scripts. github.com/indic-transliteration/indic_transliteration_py</li>
+<li>R. Dabre et al. IndicBART: a pre-trained model for Indic natural language generation. Findings of ACL, 2022.</li>
+<li>T. Saeki et al. UTMOS: UTokyo-SaruLab system for VoiceMOS Challenge 2022. Interspeech, 2022.</li>
+<li>tarepan. SpeechMOS (UTMOS22-strong reimplementation), rev. ed25eacb. github.com/tarepan/SpeechMOS</li>
+<li>W.-C. Huang et al. The VoiceMOS Challenge 2022. Interspeech, 2022.</li>
+<li>S. Chen et al. WavLM: large-scale self-supervised pre-training for full stack speech processing. IEEE JSTSP, 2022.</li>
+<li>A. Baby et al. Resources for Indian languages. CBBLR Workshop, TSD, 2016.</li>
+<li>F. He et al. Open-source multi-speaker speech corpora for building Gujarati, Kannada, Malayalam, Marathi, Tamil and Telugu speech synthesis systems. LREC, 2020.</li>
+<li>A. Conneau et al. FLEURS: few-shot learning evaluation of universal representations of speech. IEEE SLT, 2022.</li>
+<li>Qwen Team. Qwen3 technical report, 2025.</li>
+<li>AI4Bharat. MANGO: human ratings of Indic text-to-speech. huggingface.co/datasets/ai4bharat/MANGO</li>
+<li>AI4Bharat. SpeechArenaBench. huggingface.co/datasets/ai4bharat/SpeechArenaBench</li>
+<li>ARTPARK. DhVaani-0.5 (CC BY-NC 4.0). huggingface.co/ARTPARK-IISc/DhVaani-0.5</li>
+<li>AI4Bharat. IndicF5. huggingface.co/ai4bharat/IndicF5</li>
+</ol>
+</section>
+
+</body>
+</html>

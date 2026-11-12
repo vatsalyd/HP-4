@@ -146,21 +146,21 @@ Three consenting speakers, none in any public dataset:
 Per speaker:
 
 - [x] One enrollment clip, **10–30 s** of natural speech, in the enrollment language (actuals above; all within 10–30 s)
-- [ ] **10 reference sentences in each of the other two languages** — Speaker_1 ✅ (12 Hindi + 12 English); Speaker_2 ✅ (12 Hindi + 12 Tamil); **Speaker_3 ❌ 12 English present, 0 Tamil** (blocker B2)
-- [ ] Reference sentences are new, 5–20 words, everyday topics, not from public datasets, no personal information (blocker B4 — native-language word-count audit pending across all 72 target sentences)
+- [x] **10 reference sentences in each of the other two languages** — set replaced on 12 Nov 2026: Speaker_1 (10 Hindi + 10 English), Speaker_2 (10 Hindi + 10 Tamil), Speaker_3 (10 Tamil + 10 English)
+- [ ] Reference sentences are new, 5–20 words, everyday topics, not from public datasets, no personal information — automated word count passes for 59 of 60; **Speaker_3 English sentence 2 has 21 words** (see the Part 2 README, open item 1)
 
 Recording specification (§2.3):
 
 - [ ] Each speaker is **≥ 18 years old** (team confirmation required)
 - [ ] Quiet room, no music, no other voices, one speaker per clip (confirm by listening pass)
-- [x] **Mono WAV, ≥ 16 kHz sample rate, ≥ 16-bit samples** (automated audit: all 63 placed files are mono / 16 kHz / 16-bit PCM)
+- [x] **Mono WAV, ≥ 16 kHz sample rate, ≥ 16-bit samples** (automated audit in `scripts/release/build_midterm_package.py`: all 63 files are mono / 16 kHz / 16-bit PCM)
 - [x] Non-native accents are acceptable (noted)
 - [ ] Signed Appendix D consent form on file for each speaker (kept by team, not in the ZIP) (blocker B5 — team confirms where forms are held)
 
 File placement (relative to `contributed/part_2/`):
 
 - [x] Enrollment clips and sentence text in `inputs/` (3 enrollments + `Speaker1.txt`, `Speaker2.txt`, `Speaker3.txt`)
-- [x] Reference recordings in `answers/` (60 placed; a further 10–12 Tamil WAVs for Speaker_3 still owed per B2)
+- [x] Reference recordings in `answers/` (60 placed, 10 per speaker per language)
 - [x] No filenames or embedded WAV metadata reveal speaker legal name or IIT — **B1 resolved** (speaker-name tags stripped from the Speaker1/2/3.txt headers); **B3 passed** (only the ffmpeg encoder tag `Lavf63.1.102` in each WAV's INFO chunk)
 
 ---
@@ -180,7 +180,7 @@ Staged under `contributed/part_3/` (see its [README](../../contributed/part_3/RE
 Accepted readings and name recordings (go in `part3/answers/`):
 
 - [x] For every amount, date, time and ID: **seed list** of accepted readings per Appendix B is in `answers/readings_{hi,ta}.jsonl` (2–5 readings per entity; unlisted correct readings are also accepted per PS p.10) — **blocker R2**: native-speaker expansion still owed
-- [ ] For every name: reference WAV recording — **blocker R1**: 17 names (15 shared by both languages + Hindi-only Saurabh and Bhavna; listed in `internal/names_to_record.csv`) still need recording to the PS Part 2 §2.3 spec (mono WAV, ≥ 16 kHz, ≥ 16-bit, quiet room, one speaker, Appendix D consent on file)
+- [x] For every name: reference WAV recording — all 17 names (15 shared by both languages + Hindi-only Saurabh and Bhavna) are recorded in `answers/names/` (mono, 16 kHz, 16-bit); Appendix D consent for the speaker must be on file
 - [x] `answers/` holds only the accepted readings and name recordings (PS p.10, p.19); reference readings and the recording manifest live in `contributed/part_3/internal/` and are not packaged
 - [x] Appendix B item types covered: lakh/crore and fractional amounts, ordinal/cardinal dates, clock times, letter-by-letter IDs, UPI `.`/`@` handles (`*_007`, `*_015`), double/triple digit runs (`*_029`, `*_040`)
 - [x] No IIT-identifying content in any filename or script (automated anonymity grep returns empty)

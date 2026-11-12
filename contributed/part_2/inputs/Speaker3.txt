@@ -1,18 +1,30 @@
-Hindi Enrollment Script – Advanced 30-Second Version
+Hindi Enrollment Script – Advanced 30-Second Version 
 
 अचानक भूमिगत अनुसंधान केंद्र की विद्युत प्रणाली में गंभीर व्यवधान उत्पन्न हुआ। धात्विक संयोजकों के घर्षण से तीव्र झनझनाहट और अनियमित कंपन सुनाई देने लगे। वरिष्ठ अभियंता ने पूछा, “क्या जटिल परिपथ को विच्छिन्न किए बिना क्षतिग्रस्त संरचना सुधारी जा सकती है?” विशेषज्ञों ने उपकरणों की जाँच की, लेकिन बारंबार परीक्षणों के बावजूद खराबी का वास्तविक कारण स्पष्ट नहीं हुआ।
 
 English Reference Sentences – Part 2 Speaker Evaluation
 
- 1. The sixth Swiss physicist swiftly scrutinised Szczepanski's extraordinarily sophisticated quantum-mechanical instrumentation.
+1. The sixth Swiss physicist swiftly scrutinised Szczepanski's extraordinarily sophisticated quantum-mechanical instrumentation.
 2. “Had you realised,” Ximena whispered, “that the pharmaceutical laboratory had misidentified the supposedly harmless chemical?”
 3. The conscientious archaeologist meticulously reconstructed three-thousand-year-old hieroglyphics beneath Edinburgh's intricate subterranean architecture.
 4. Though thoroughly frustrated, Dr. Sheikh questioned whether the patient's inexplicable symptoms were genuinely neurological.
 5. George's unprecedented discovery exposed discrepancies between archived manuscripts and electronically reconstructed transcriptions.
 6. “I would've thought you'd've recognised the difference between appropriately stressed syllables and incorrectly emphasised vowels.”
 7. The extraordinarily resilient infrastructure couldn't withstand simultaneous synchronisation failures, unpredictable fluctuations, and electromagnetic interference.
-8. The bewildered archaeologist unearthed an extraordinarily intricate manuscript containing cryptic hieroglyphics, archaic expressions, and perplexing phonetic sequences.
+8. The nocturnal orchestra produced piercing whistles, guttural murmurs, brittle rattles, and peculiar resonances beneath the cavernous observatory.
 9. The prosecutor challenged the witness's recollection, questioning whether the alleged allusion constituted an illusion or deliberate misrepresentation.
 10. Professor Zhou's algorithm analysed heterogeneous datasets, anomalous trajectories, probabilistic distributions, and exponentially fluctuating parameters.
-11.The meticulous treasurer questioned three hundred and sixty-five thousand pounds transferred on Thursday, the thirteenth of February, at eight fifteen PM.
-12.Barclays flagged a fraudulent transfer of four million seven hundred thousand dollars on Thursday evening.
+
+
+Tamil Reference Sentences – Part 2 Speaker Evaluation
+
+1. காலையில் பெய்த மழையால் பழைய மரங்களின் இலைகளும் மலர்களும் புத்துணர்ச்சியுடன் அழகாகக் காட்சியளித்தன.
+2. சிற்றூரில் வாழ்ந்த சிறுவர்கள் குளத்தருகே விளையாடிக்கொண்டே பழுத்த பழங்களைப் பறித்துச் சுவைத்தனர்.
+3. அறிவியல் வளர்ச்சியால் மனித வாழ்க்கை எளிதாகியிருந்தாலும் இயற்கையைப் பாதுகாப்பது நமது தலையாய கடமையாகும்.
+4. வெள்ளத்தில் மூழ்கிய பள்ளத்தாக்கில் வாழ்ந்த மக்கள் தங்களுடைய பொருட்களைப் பாதுகாப்பாக எடுத்துச் சென்றனர்.
+5. தமிழறிஞர் தனது தெளிவான சொற்பொழிவால் மாணவர்களின் சிந்தனையையும் அறிவாற்றலையும் வியக்கத்தக்க வகையில் வளர்த்தார்.
+6. தென்றல் காற்றில் அசைந்தாடும் தென்னை மரங்களின் நிழலில் குழந்தைகள் மகிழ்ச்சியாகப் பாடிப் பறந்து விளையாடினர்.
+7. மனிதர்களின் உணர்வுகளையும் எண்ணங்களையும் வெளிப்படுத்துவதில் தமிழ்மொழியின் சொல்வளமும் இலக்கியச் செறிவும் தனித்துவமானவை.
+8. நாற்புறமும் பசுமை சூழ்ந்த வயல்வெளியில் நாரைகள் நிதானமாக நடந்து நெற்பயிர்களுக்கு இடையே உணவு தேடின.
+9. வாழ்க்கையில் வெற்றிபெற அறிவு மட்டும் போதாது; விடாமுயற்சி, பொறுமை, தன்னம்பிக்கை ஆகிய பண்புகளும் அவசியம்.
+10. அருண்மொழி இரண்டாயிரத்து இருபத்தேழாம் ஆண்டு ஜனவரி பதினைந்தாம் தேதி ஆயிரத்து இருநூற்று ஐம்பது ரூபாய்க்குப் புத்தகங்கள் வாங்கினார்.
