@@ -4,22 +4,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Rime Track 1 — IIT_9984.** Part 1 language: Maithili. Lead research: Part 3. The planned system is a 4-part pipeline:
+**Rime Track 1 — IIT_9984.** Part 1 language: Maithili. Lead research: Part 3. `IIT_9984` is an internal label; anything submitted uses the team code **`9984`** only and must never reveal the institute.
 
-1. **Part 1 (`src/rime/part1_data`)** — Vaani source preservation → 48 kHz resample → DeepFilterNet (gated by a 100-clip paired check; baseline branch bypasses) → 16 kHz resample → pyannote VAD on clean audio → IndicConformer encoder with RNNT decoder → KenLM rescoring → deterministic parsing (text cleanup only: strip Vaani annotation tags such as `[UNK]`/`[NOISE]`/`[MUSIC]`/`[LAUGHTER]`, strip inline brackets, normalize whitespace and Unicode NFC, canonicalize punctuation and digits) → language-aware selection (Hindi/unknown-language rejection + keep/drop/repair). DFN/VAD/ASR/LM/parsing/selection failures must not silently fall back to original audio; dev reservations propagate through parent `source_id` + `source_sha256` ancestry so neither DFN derivatives nor their VAD children can leak into training. Currently only source preparation (P1-01) and blank review-pack export + v2 unknown-speaker dev reselection (P1-02) are implemented; everything else is an empty scaffold.
-2. **Part 2 (`src/rime/part2_voice`)** — Indic Parler TTS → Seed-VC voice conversion; frozen pre-P3 voice checkpoint.
-3. **Part 3 (`src/rime/part3_reader`)** — learned mixed-language reader (lead research part).
-4. **Part 4 (`src/rime/part4_evaluator`)** — separate evaluator.
+The mid-term was **submitted on 12 November 2026**. The report, [submission/midterm/9984_midterm/report.pdf](submission/midterm/9984_midterm/report.pdf), is the source of truth for what was built and measured. [AGENTS.md § State after the mid-term](AGENTS.md#state-after-the-mid-term) summarises it. Most of the reported work ran on the team server, and its code is **not yet in this repository**. Bring it in with tests before citing its numbers again.
 
-The pipeline runs behind `src/rime/pipeline/` and shares utilities from `src/rime/common/`.
+The 4-part system:
+
+1. **Part 1 (`src/rime/part1_data`)**
+   - **As built:** Vaani source preservation → resample → pyannote VAD → IndicConformer encoder with RNN-T decoder → deterministic text cleanup (strip Vaani annotation tags such as `[UNK]`/`[NOISE]`/`[MUSIC]`/`[LAUGHTER]` and inline brackets, normalise whitespace and Unicode NFC, canonicalise punctuation and digits) → gates (RESPIN Maithili-minus-Hindi ΔL ≥ 0.4, 2.5–15 s, 6–20 chars/s, clipping ≤ 0.1%) → second recogniser (Maithili w2v-BERT 2.0) → tiers (H+, H, A, B).
+   - **Result:** the Balanced manifest, 27,571 pairs and 44.26 h. Precision is 0.50 against the baseline's 0.28.
+   - **Rejected on measurement:** DeepFilterNet (it deleted real speech), which the spec gated on the 100-clip paired check, and a Vaani-trained KenLM filter (it leaked and favoured Hindi). Do not reintroduce either without a new controlled measurement and user approval.
+   - **Next:** a signal-to-noise gate.
+   - **Rules that stay:** failures never fall back silently to original audio, and dev reservations propagate through parent `source_id` + `source_sha256` ancestry.
+   - **In this repo:** source preparation (P1-01) and the blank review pack plus v2 unknown-speaker dev reselection (P1-02).
+2. **Part 2 (`src/rime/part2_voice`)**
+   - **Baseline:** public Indic Parler-TTS → Seed-VC V2.
+   - **Current:** Parler fine-tuned on the Balanced manifest → Seed-VC. It is **worse** than the baseline, because Maithili-only adaptation makes the model forget Hindi, Tamil and English.
+   - **Planned:** **OmniVoice alone, without Seed-VC**, fine-tuned only with a Hindi/Tamil/English rehearsal mix.
+   - **Dev set:** the 160-item `part2_dev_open_v1`. Its builders are in this repo (`dev_set*.py`, `configs/part2_voice/`).
+   - **Rule that stays:** the frozen pre-P3 voice checkpoint.
+3. **Part 3 (`src/rime/part3_reader`)** — the lead research part.
+   - **Current:** a three-pass reader (rules → MixLID / ITRANS / IndicXlit). It is rated above the prescribed `sarvam-m` baseline, but it is **not yet learned**.
+   - **Next:** fine-tune MixLID and IndicXlit on the synthetic labelled corpus (H3b).
+4. **Part 4 (`src/rime/part4_evaluator`)**
+   - **Evaluator:** public UTMOS22 + Whisper CER + WavLM.
+   - **Result:** adapting the UTMOS head did not improve ranking (H4a not supported).
+   - **Next:** a frozen CER normalisation ablation (H4b), then acoustic minimal-pair evidence (H4c).
+
+The pipeline and the mid-term packager are in `src/rime/pipeline/`. Shared utilities are in `src/rime/common/`.
 
 ## Mandatory reading before changing code
 
-1. [AGENTS.md](AGENTS.md) — baseline-protection, test, and pipeline rules. Follow it strictly.
-2. [docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) — official architecture, task IDs, interfaces, acceptance gates. **Do not change the architecture** or swap models/routes without an explicit user instruction.
-3. [docs/references/discord_clarifications.md](docs/references/discord_clarifications.md) — organiser clarifications; only update from user-supplied messages.
-4. [docs/Structure_and_Integration.md](docs/Structure_and_Integration.md) — component ownership and new-work placement.
-5. [docs/Part_1_Improved_Dataset_Implementation_Plan.md](docs/Part_1_Improved_Dataset_Implementation_Plan.md) — maps remaining Part 1 work to tasks, files, owners, tests, gates.
+1. [AGENTS.md](AGENTS.md) — baseline-protection, test, pipeline and submission rules, plus the post-mid-term state. Follow it strictly.
+2. [The submitted mid-term report](submission/midterm/9984_midterm/report.pdf) — current systems, results, failure analysis, revised plan (Table 3) and our choices (Table 4).
+3. [docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) — official architecture, task IDs, interfaces, acceptance gates. **Do not change the architecture** or swap models/routes without an explicit user instruction.
+4. [docs/references/discord_clarifications.md](docs/references/discord_clarifications.md) — organiser clarifications; only update from user-supplied messages.
+5. [docs/Structure_and_Integration.md](docs/Structure_and_Integration.md) — component ownership and new-work placement.
+6. [docs/Part_1_Improved_Dataset_Implementation_Plan.md](docs/Part_1_Improved_Dataset_Implementation_Plan.md) — maps Part 1 work to tasks, files, owners, tests, gates.
 
 Before coding: identify the task ID, inputs, output artifacts, dependencies, downstream consumer, and completion gate. Do not fill empty scaffolds speculatively — they are intentional.
 
@@ -30,7 +51,9 @@ Before coding: identify the task ID, inputs, output artifacts, dependencies, dow
 - **Preserve pipeline contracts**: stable IDs, manifest columns, language codes, audio rates, hashes, and the P1 matched data-only control vs pre-P3 voice checkpoint distinction. Add a tested adapter instead of silently changing a consumer's input. Never join shuffled review rows by position.
 - **Distinguish missing work, processing failure, and deliberate rejection.** Denoising failures cannot silently fall back to original audio.
 - **Keep `inputs/` vs `answers/` split intact under `contributed/part_*/`.** Final scoring answers and hidden source metadata are not inference features.
-- **Do not train/tune on contributed held-out material.** Do not touch `contributed/part_*/answers/`.
+- **Do not train/tune on contributed held-out material.** The contributed test sets were frozen at the mid-term. Do not edit them, and never modify files that reviewers changed. Report a failing check instead.
+- **`submission/midterm/` is the frozen record of what was uploaded.** Never edit it or rebuild into it. Verify it by rebuilding to a scratch folder and diffing. New submission work goes in `submission/endterm/`. A submitted package holds only the files the guidelines name, with everything else in `extra_files/`.
+- **Submission ZIPs are git-ignored** (`submission/**/*.zip`, over 100 MB). **Never write a submission password** into any file, commit, README or log.
 - The prescribed baseline branch always bypasses denoising and retains original audio.
 - Do not start SSH sessions, GPU training, downloads, installs or external submissions without user authorization. The user runs SSH steps manually.
 
@@ -38,7 +61,7 @@ Before coding: identify the task ID, inputs, output artifacts, dependencies, dow
 
 Every new behavior, component, script, config contract or bug fix must include meaningful tests (happy path, failure, handoff; ID/hash/provenance/coverage for data work; load+inference+save/reload for model changes in scope). Do not weaken assertions, drop difficult items, or regenerate frozen expected hashes to hide a failure. Do not edit frozen baseline tests.
 
-Unit checks (repository safety, contracts, Part 1 extraction, resume, review-pack, dev reselect):
+Unit checks (repository safety, reference/link contracts, Part 1 extraction, resume, review-pack, dev reselect, Part 2 dev sets, contributed test sets, mid-term packager and results sheet):
 
 ```bash
 python -B -m unittest discover -s tests/unit -p 'test_*.py'
@@ -89,20 +112,28 @@ Default config: `configs/part1_data/source_and_dev.json`. Default run dir: `runs
 
 The v2 selector handles `NA` placeholders without re-extracting audio. Future training exporters must read the new ledger named and hashed in v2 `selection.json`; the old `dev_reserved.csv` alone is insufficient.
 
+## Mid-term packager
+
+`scripts/release/build_midterm_package.py` stages and checks a package from `contributed/part_*` and `submission/midterm/source/` (report.tex, report.pdf, results.csv). It writes `<team>_midterm/` and `extra_files/`, and with `--zip <dir>` writes `<team>_Rime.zip`. With `--password-env VAR`, the ZIP is protected with the password held in that environment variable. The default `--out` is under `runs/`. To check the frozen record, see [submission/midterm/README.md](submission/midterm/README.md). The raw Part 4 delivery is not in Git: unzip the team's `part_4_test_set.zip` to a scratch folder and pass it with `--part4-source`.
+
+The report is LaTeX compiled on Overleaf by the user; there is no TeX toolchain locally. Bump `\reportversion` on every edit, because the packager rejects a PDF compiled from an older version. The end-term report must use double-column conference format (mid-term guidelines §1.1).
+
 ## Repository layout (big picture)
 
-- `src/rime/{common,part1_data,part1_tts,part2_voice,part3_reader,part4_evaluator,pipeline}/` — component packages; most still only have `__init__.py`.
-- `configs/<component>/` — pinned JSON configs (only `part1_data/source_and_dev.json` is live).
-- `scripts/{data,training,inference,evaluation,release}/` — thin CLI entry points; `data/` is live.
+- `src/rime/{common,part1_data,part1_tts,part2_voice,part3_reader,part4_evaluator,pipeline}/` — component packages. Live: `part1_data` (preparation, dev reselect), `part2_voice` (dev-set builders) and `pipeline/midterm_package.py`. `part3_reader` and `part4_evaluator` are still scaffolds here.
+- `configs/<component>/` — pinned JSON configs (`part1_data/source_and_dev.json`, `part2_voice/dev_set_v1.json`, `part2_voice/dev_set_open_v1.json`).
+- `scripts/{data,training,inference,evaluation,release}/` — thin CLI entry points; `data/` and `release/` are live.
 - `environments/<component>/` — component-specific dependency notes/locks (kept separate because components need incompatible stacks).
-- `tests/{unit,integration,fixtures}/` — repository/reference contracts plus Part 1 preparation/CLI tests.
-- `data/{raw,interim,processed,manifests}/`, `runs/`, `checkpoints/`, `evaluation/`, `contributed/` — runtime output locations; contents gitignored, `.gitkeep` markers tracked.
+- `tests/{unit,integration,fixtures}/` — repository/reference contracts, Part 1 preparation/CLI, Part 2 dev sets, contributed test sets, packager and results-sheet tests.
+- `contributed/part_1…4/` — our contributed test sets (inputs and answers), frozen at the mid-term. Parts 1–3 are tracked in Git; the Part 4 delivery is not (size). Its submitted form is in `submission/midterm/9984_midterm/test_set/part4/`.
+- `submission/` — `midterm/` (frozen submitted record + report/results sources) and `endterm/` (next submission).
+- `data/{raw,interim,processed,manifests}/`, `runs/`, `checkpoints/`, `evaluation/` — runtime output locations; contents gitignored, `.gitkeep` markers tracked.
 - `baselines/week1/` — frozen submission + reproduction snapshot; read-only. `recovered_from_ssh/` is the only writable path and only for byte-exact new transfers.
-- `docs/references/` — official PDFs, execution spec, Discord clarifications record.
+- `docs/references/` — official PDFs (PS, Q&A, mid-term guidelines), execution spec, mid-term checklist, Discord clarifications record.
 - `docs/` — SSH runbooks, implementation plans, recovery status, structure/integration doc.
-- `archived/` — historical plans/audits/packaging; not current implementation and not to be deleted to make active docs read cleaner.
+- `archived/` — historical plans/audits/drafts (including the earlier mid-term report drafts); not current implementation and not to be deleted to make active docs read cleaner.
 
 ## Commits
 
-- Inspect staged changes for protected baseline changes, secrets, unintended files and missing tests before committing.
+- Inspect staged changes for protected baseline changes, secrets, passwords, unintended files (no submission ZIPs) and missing tests before committing.
 - Report finished work with: files changed, task covered, tests run with results, integration impact, remaining limitations. Never claim a push, model run or evaluation succeeded without checking its result.

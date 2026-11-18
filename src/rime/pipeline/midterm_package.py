@@ -7,9 +7,11 @@ Rules implemented (docs/references/rime-midterm-submission-guidelines.pdf):
     results.csv           track,part,language,system,measure,value,n_items
     test_set.zip
       part1/inputs/sentences.csv        100 sentences, 5-20 words
-      part2/inputs/  part2/answers/     3 speakers, 10-30 s enrollment,
+      part2/inputs/sentences.csv, inputs/enrollment_clips/, answers/reference_recordings/<speaker>/
+                                        3 speakers, 10-30 s enrollment,
                                         10 references in each other language
-      part3/inputs/  part3/answers/     50 + 50 replies, readings, name WAVs
+      part3/inputs/replies_<lang>.csv, answers/accepted_readings_<lang>.jsonl, answers/name_recordings/
+                                        50 + 50 replies, readings, name WAVs
       part4/inputs/  part4/answers/clip_metadata.csv
                                         100-150 clips per language, <= 20 s
 
@@ -48,6 +50,16 @@ RESULTS_HEADER = ["track", "part", "language", "system", "measure", "value", "n_
 PART4_MANIFEST_COLUMNS = ["clip_id", "audio_path", "language", "text",
                           "reference_audio_path", "target_word", "contrast"]
 PART4_METADATA_COLUMNS = ["clip_id", "system_id", "text_id"]
+# Mid-term deliverable sources (report.tex, report.pdf, results.csv), relative to the repo.
+# The test sets themselves stay under contributed/part_*.
+MIDTERM_SOURCE = Path("submission") / "midterm" / "source"
+# Submitted folder names (the source folders under contributed/ keep their own names).
+P2_ENROLL_DIR = "enrollment_clips"          # part2/inputs/<this>/
+P2_REFERENCE_DIR = "reference_recordings"   # part2/answers/<this>/<speaker>/
+P3_SOURCE_NAMES = "names"                   # contributed/part_3/answers/<this>/
+P3_NAME_DIR = "name_recordings"             # part3/answers/<this>/
+PART2_SENTENCE_COLUMNS = ["speaker_id", "enrollment_language", "enrollment_audio_path",
+                          "language", "sentence_id", "text", "reference_audio_path"]
 
 
 @dataclass(frozen=True)
@@ -227,9 +239,10 @@ def stage(repo: Path, out: Path, team_code: str | None, part4_source: Path | Non
     extra.mkdir(parents=True)
     marker.write_text("{}", encoding="utf-8")
 
-    _copy(contributed / "results.csv", package / "results.csv")
-    if (contributed / "report.pdf").exists():
-        _copy(contributed / "report.pdf", package / "report.pdf")
+    source = repo / MIDTERM_SOURCE
+    _copy(source / "results.csv", package / "results.csv")
+    if (source / "report.pdf").exists():
+        _copy(source / "report.pdf", package / "report.pdf")
 
     for n in (1, 2, 3, 4):
         readme = contributed / f"part_{n}" / "README.md"
@@ -244,41 +257,52 @@ def stage(repo: Path, out: Path, team_code: str | None, part4_source: Path | Non
     # Part 2: audio keeps its names (minus a leading underscore); the sentence
     # text files become two machine-readable CSVs and move to extra_files.
     p2 = contributed / "part_2"
-    enroll_rows, sentence_rows = [], []
+    # Enrollment clips go to inputs/enrollment/; sentences.csv names each
+    # speaker's enrollment clip, so no separate enrollment table is needed.
+    sentence_rows = []
     for text_file in sorted((p2 / "inputs").glob("Speaker*.txt")):
         speaker = "Speaker_" + re.sub(r"\D", "", text_file.stem)
         parsed = parse_speaker_text(text_file)
         _copy(text_file, extra / "part2" / text_file.name)
-        lang, script = parsed["enrollment"]
-        for wav in sorted((p2 / "inputs" / speaker).glob("*.wav")):
-            name = wav.name.lstrip("_")
-            _copy(wav, test_set / "part2" / "inputs" / speaker / name)
-            enroll_rows.append([speaker, lang, f"{speaker}/{name}", script])
+        lang, _script = parsed["enrollment"]
+        enroll_lang_name = next(k for k, v in LANG_CODE.items() if v == lang)
+        wavs = sorted((p2 / "inputs" / speaker).glob("*.wav"))
+        enroll_rel = ""
+        for k, wav in enumerate(wavs):
+            suffix = "" if k == 0 else f"_{k + 1}"
+            enroll_rel = enroll_rel or f"{P2_ENROLL_DIR}/{speaker}_{enroll_lang_name}{suffix}.wav"
+            _copy(wav, test_set / "part2" / "inputs" / P2_ENROLL_DIR / f"{speaker}_{enroll_lang_name}{suffix}.wav")
         for ref_lang, sentences in parsed["references"].items():
             lang_name = next(k for k, v in LANG_CODE.items() if v == ref_lang)
             for i, sentence in enumerate(sentences, 1):
-                rel = f"{speaker}/{lang_name}_reference_{i}.wav"
-                sentence_rows.append([speaker, ref_lang, f"{speaker}_{ref_lang}_{i:02d}", sentence, rel])
+                rel = f"{P2_REFERENCE_DIR}/{speaker}/{lang_name}_reference_{i}.wav"
+                sentence_rows.append([speaker, lang, enroll_rel, ref_lang, f"{speaker}_{ref_lang}_{i:02d}", sentence, rel])
         # Every delivered recording is staged, so one without sentence text is
         # reported by validate_part2 instead of being dropped silently.
         for ref in sorted((p2 / "answers" / speaker).glob("*.wav")) if (p2 / "answers" / speaker).exists() else []:
-            _copy(ref, test_set / "part2" / "answers" / speaker / ref.name)
-    if enroll_rows:
-        _write_csv(test_set / "part2" / "inputs" / "enrollment.csv",
-                   ["speaker_id", "language", "enrollment_audio_path", "enrollment_text"], enroll_rows)
-        _write_csv(test_set / "part2" / "inputs" / "sentences.csv",
-                   ["speaker_id", "language", "sentence_id", "text", "reference_audio_path"], sentence_rows)
+            _copy(ref, test_set / "part2" / "answers" / P2_REFERENCE_DIR / speaker / ref.name)
+    if sentence_rows:
+        _write_csv(test_set / "part2" / "inputs" / "sentences.csv", PART2_SENTENCE_COLUMNS, sentence_rows)
 
     # Part 3
     p3 = contributed / "part_3"
     for name in ("replies_hi.csv", "replies_ta.csv"):
         if (p3 / "inputs" / name).exists():
             _copy(p3 / "inputs" / name, test_set / "part3" / "inputs" / name)
-    for name in ("readings_hi.jsonl", "readings_ta.jsonl"):
-        if (p3 / "answers" / name).exists():
-            _copy(p3 / "answers" / name, test_set / "part3" / "answers" / name)
-    for wav in sorted((p3 / "answers" / "names").glob("*.wav")) if (p3 / "answers" / "names").exists() else []:
-        _copy(wav, test_set / "part3" / "answers" / "names" / wav.name)
+    # Submitted names: readings_<lang>.jsonl -> accepted_readings_<lang>.jsonl and
+    # names/ -> name_recordings/. Only the path prefix inside each name entity is
+    # rewritten; every other byte of the readings files is kept.
+    for lang in ("hi", "ta"):
+        src = p3 / "answers" / f"readings_{lang}.jsonl"
+        if src.exists():
+            text = src.read_text(encoding="utf-8").replace(
+                f'"name_recording_path": "{P3_SOURCE_NAMES}/', f'"name_recording_path": "{P3_NAME_DIR}/')
+            dst = test_set / "part3" / "answers" / f"accepted_readings_{lang}.jsonl"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(text.encode("utf-8"))
+    names_src = p3 / "answers" / P3_SOURCE_NAMES
+    for wav in sorted(names_src.glob("*.wav")) if names_src.exists() else []:
+        _copy(wav, test_set / "part3" / "answers" / P3_NAME_DIR / wav.name)
     for f in sorted((p3 / "internal").rglob("*")) if (p3 / "internal").exists() else []:
         if f.is_file() and f.name not in STRAY_NAMES:
             _copy(f, extra / "part3" / "internal" / f.relative_to(p3 / "internal"))
@@ -372,14 +396,28 @@ def validate_part1(root: Path) -> list[Finding]:
 
 def validate_part2(root: Path) -> list[Finding]:
     f: list[Finding] = []
-    enroll_csv, sent_csv = root / "inputs" / "enrollment.csv", root / "inputs" / "sentences.csv"
-    if not enroll_csv.exists() or not sent_csv.exists():
-        return [Finding(FAIL, "part2/inputs", "enrollment.csv / sentences.csv missing")]
-    _, enroll = _read_csv(enroll_csv)
-    _, sentences = _read_csv(sent_csv)
+    sent_csv = root / "inputs" / "sentences.csv"
+    if not sent_csv.exists():
+        return [Finding(FAIL, "part2/inputs", "sentences.csv missing")]
+    header, sentences = _read_csv(sent_csv)
+    if header != PART2_SENTENCE_COLUMNS:
+        return [Finding(FAIL, "part2/inputs/sentences.csv", f"columns must be {','.join(PART2_SENTENCE_COLUMNS)}")]
+    by_speaker: dict[str, set] = {}
+    for s in sentences:
+        by_speaker.setdefault(s["speaker_id"], set()).add((s["enrollment_language"], s["enrollment_audio_path"]))
+    enroll = []
+    for speaker, pairs in sorted(by_speaker.items()):
+        if len(pairs) != 1:
+            f.append(Finding(FAIL, f"part2 {speaker}", f"rows disagree on the enrollment clip: {sorted(pairs)}"))
+        lang, path = sorted(pairs)[0]
+        enroll.append({"speaker_id": speaker, "language": lang, "enrollment_audio_path": path})
     if len(enroll) != 3 or sorted(r["language"] for r in enroll) != ["en", "hi", "ta"]:
-        f.append(Finding(FAIL, "part2/inputs/enrollment.csv",
+        f.append(Finding(FAIL, "part2/inputs/sentences.csv",
                          "needs three speakers with Hindi, Tamil and English enrollment respectively"))
+    listed_enroll = {r["enrollment_audio_path"] for r in enroll}
+    on_disk_enroll = {p.relative_to(root / "inputs").as_posix() for p in (root / "inputs").rglob("*.wav")}
+    for orphan in sorted(on_disk_enroll - listed_enroll):
+        f.append(Finding(FAIL, f"part2/inputs/{orphan}", "audio in inputs/ is not any speaker's enrollment clip"))
     for r in enroll:
         where = f"part2/inputs/{r['enrollment_audio_path']}"
         wav = root / "inputs" / r["enrollment_audio_path"]
@@ -420,7 +458,7 @@ def validate_part3(root: Path) -> list[Finding]:
     f: list[Finding] = []
     for lang, code in (("hi", "hi-en"), ("ta", "ta-en")):
         replies_path = root / "inputs" / f"replies_{lang}.csv"
-        readings_path = root / "answers" / f"readings_{lang}.jsonl"
+        readings_path = root / "answers" / f"accepted_readings_{lang}.jsonl"
         if not replies_path.exists() or not readings_path.exists():
             f.append(Finding(FAIL, f"part3 {code}", "replies or readings file missing"))
             continue
@@ -446,15 +484,18 @@ def validate_part3(root: Path) -> list[Finding]:
                     f.append(Finding(FAIL, where, "internal needs_recording flag must not ship"))
                 if e["type"] == "name":
                     wav = root / "answers" / e["name_recording_path"]
-                    if not wav.exists():
+                    if not e["name_recording_path"].startswith(P3_NAME_DIR + "/"):
+                        f.append(Finding(FAIL, where, f"name recording must be under {P3_NAME_DIR}/: "
+                                                      f"{e['name_recording_path']}"))
+                    elif not wav.exists():
                         f.append(Finding(FAIL, where, f"name recording missing: {e['name_recording_path']}"))
                 elif not e.get("accepted_readings"):
                     f.append(Finding(FAIL, where, "no accepted readings"))
                 elif any(re.search(r"[0-9\u0966-\u096F\u0BE6-\u0BEF]", r) for r in e["accepted_readings"]):
                     f.append(Finding(FAIL, where, "an accepted reading contains a digit"))
-    names = root / "answers" / "names"
+    names = root / "answers" / P3_NAME_DIR
     for wav in sorted(names.glob("*.wav")) if names.exists() else []:
-        _check_wav(wav, f"part3/answers/names/{wav.name}", f)
+        _check_wav(wav, f"part3/answers/{P3_NAME_DIR}/{wav.name}", f)
     if not f:
         f.append(Finding(OK, "part3", "50 + 50 replies, readings for every reply, every name has a recording"))
     return f
@@ -615,7 +656,7 @@ def check_report(tex: Path, pdf: Path, max_pages: int = 6) -> list[Finding]:
         f.append(Finding(FAIL, tex.name, "no \\reportversion defined"))
     where = "report.pdf"
     if not pdf.exists():
-        f.append(Finding(PENDING, where, f"compile {tex.name} (pdfLaTeX) and save the PDF as contributed/report.pdf"))
+        f.append(Finding(PENDING, where, f"compile {tex.name} (pdfLaTeX) and save the PDF as {MIDTERM_SOURCE.as_posix()}/report.pdf"))
         return f
     raw = pdf.read_bytes()
     built_from = pdf_info_value(pdf, "ReportVersion")
@@ -647,10 +688,147 @@ def validate(package: Path) -> list[Finding]:
     return findings
 
 
+ZIP_DATE = (2026, 11, 12, 0, 0, 0)
+TOP_LEVEL = ["report.pdf", "results.csv", "test_set.zip"]
+
+
+def zip_name(team_code: str, company: str = "Rime") -> str:
+    """Outer ZIP name per the organisers' Discord instruction (DC-34): <teamcode>_<companyname>.zip."""
+    return f"{team_code}_{company}.zip"
+
+
+def _zip_entry(z, arcname: str, data: bytes, compress: bool = True) -> None:
+    import zipfile
+
+    info = zipfile.ZipInfo(arcname, date_time=ZIP_DATE)
+    info.compress_type = zipfile.ZIP_DEFLATED if compress else zipfile.ZIP_STORED
+    info.external_attr = 0o644 << 16
+    z.writestr(info, data)
+
+
+def make_zip(package: Path, out_zip: Path) -> Path:
+    """Write the submission ZIP from a staged, validated package folder.
+
+    The outer ZIP holds exactly report.pdf, results.csv and test_set.zip;
+    test_set.zip holds part1/ to part4/ at its root, with an explicit entry for
+    every folder that has files (so all viewers show them) and no other folder.
+    Entries carry a fixed timestamp, so the same staged files give the same bytes.
+    Both ZIPs are reopened and compared with the staged files before returning.
+    """
+    import io
+    import zipfile
+
+    test_set = package / "test_set"
+    missing = [n for n in ("report.pdf", "results.csv") if not (package / n).is_file()]
+    if missing or not test_set.is_dir():
+        raise ValueError(f"package is incomplete: missing {missing or ['test_set/']}")
+    if sorted(p.name for p in package.iterdir()) != ["report.pdf", "results.csv", "test_set"]:
+        raise ValueError(f"unexpected items in {package}: {sorted(p.name for p in package.iterdir())}")
+    files = sorted(p for p in test_set.rglob("*") if p.is_file())
+    rels = [p.relative_to(test_set).as_posix() for p in files]
+    for rel in rels:
+        if any(part.startswith(".") or part in ("__MACOSX", "Thumbs.db", "desktop.ini") for part in rel.split("/")):
+            raise ValueError(f"hidden or system file in test_set: {rel}")
+    folders = sorted({"/".join(r.split("/")[:i]) + "/" for r in rels for i in range(1, r.count("/") + 1)})
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for folder in folders:
+            info = zipfile.ZipInfo(folder, date_time=ZIP_DATE)
+            info.external_attr = (0o40755 << 16) | 0x10
+            z.writestr(info, b"")
+        for p, rel in zip(files, rels):
+            _zip_entry(z, rel, p.read_bytes())
+    inner = buf.getvalue()
+
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_zip.with_name(out_zip.name + ".partial")
+    with zipfile.ZipFile(tmp, "w") as z:
+        _zip_entry(z, "report.pdf", (package / "report.pdf").read_bytes())
+        _zip_entry(z, "results.csv", (package / "results.csv").read_bytes())
+        _zip_entry(z, "test_set.zip", inner, compress=False)
+
+    with zipfile.ZipFile(tmp) as z:
+        ok = z.testzip() is None and z.namelist() == TOP_LEVEL
+        ok = ok and all(z.read(n) == (package / n).read_bytes() for n in ("report.pdf", "results.csv"))
+        with zipfile.ZipFile(io.BytesIO(z.read("test_set.zip"))) as t:
+            ok = ok and t.testzip() is None
+            ok = ok and [n for n in t.namelist() if not n.endswith("/")] == rels
+            ok = ok and all(t.read(r) == p.read_bytes() for p, r in zip(files, rels))
+    if not ok:
+        tmp.unlink()
+        raise RuntimeError("written ZIP does not match the staged package")
+    tmp.replace(out_zip)
+    return out_zip
+
+
+def _bsdtar() -> str | None:
+    """A tar that writes encrypted ZIPs (libarchive bsdtar; Windows ships one in System32)."""
+    import shutil as _sh
+    import subprocess
+
+    for cand in (r"C:\Windows\System32\tar.exe", _sh.which("bsdtar"), _sh.which("tar")):
+        if cand and Path(cand).exists():
+            try:
+                out = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=30).stdout
+            except OSError:
+                continue
+            if "libarchive" in out:
+                return cand
+    return None
+
+
+def protect_zip(plain_zip: Path, out_zip: Path, password: str) -> Path:
+    """Re-pack a ZIP written by make_zip with a password (ZipCrypto, stored entries).
+
+    ZipCrypto is used because Windows Explorer and the macOS Archive Utility open it
+    without extra software. Entry order is kept. The result is decrypted with the
+    password and compared byte for byte with the plain ZIP before it replaces out_zip;
+    a wrong password must fail to read it.
+    """
+    import subprocess
+    import tempfile
+    import zipfile
+
+    if not password:
+        raise ValueError("empty password")
+    tar = _bsdtar()
+    if tar is None:
+        raise RuntimeError("no libarchive tar found to write an encrypted ZIP")
+    with zipfile.ZipFile(plain_zip) as z:
+        names = z.namelist()
+        if names != TOP_LEVEL:
+            raise ValueError(f"unexpected entries in {plain_zip}: {names}")
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in names:
+                (Path(tmp) / n).write_bytes(z.read(n))
+            partial = out_zip.with_name(out_zip.name + ".partial")
+            partial.unlink(missing_ok=True)
+            out_zip.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run([tar, "--format", "zip", "--options", "zip:encryption=zipcrypt,zip:compression=store",
+                            "--passphrase", password, "-cf", str(partial.resolve()), *names],
+                           cwd=tmp, check=True, capture_output=True, timeout=600)
+        with zipfile.ZipFile(partial) as e:
+            ok = e.namelist() == names and all(i.flag_bits & 1 for i in e.infolist())
+            ok = ok and all(e.read(n, pwd=password.encode("utf-8")) == z.read(n) for n in names)
+            # ZipCrypto's one-byte password check lets about 1 in 256 wrong
+            # passwords through; the CRC check then rejects the garbage (BadZipFile).
+            try:
+                e.read(names[1], pwd=(password + "x").encode("utf-8"))
+                ok = False
+            except (RuntimeError, zipfile.BadZipFile):
+                pass
+    if not ok:
+        partial.unlink(missing_ok=True)
+        raise RuntimeError("encrypted ZIP does not match the plain ZIP")
+    partial.replace(out_zip)
+    return out_zip
+
+
 def build(repo: Path, out: Path, team_code: str | None, part4_source: Path | None = None) -> tuple[Path, list[Finding]]:
     out.mkdir(parents=True, exist_ok=True)
     package = stage(repo, out, team_code, part4_source)
-    findings = check_report(repo / "contributed" / "report.tex", package / "report.pdf")
+    findings = check_report(repo / MIDTERM_SOURCE / "report.tex", package / "report.pdf")
     findings += validate(package)
     if not team_code:
         findings.append(Finding(PENDING, "package", "registered team code not given; folder is named TEAMCODE_midterm"))

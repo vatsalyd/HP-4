@@ -1,7 +1,11 @@
-"""Stage and check the Track 1 mid-term submission (no ZIP is created).
+"""Stage and check the Track 1 mid-term submission, and optionally write its ZIP.
 
   python -B scripts/release/build_midterm_package.py --team-code 9984 --out <folder>
-         [--part4-source <folder with inputs/ and answers/>] [--final]
+         [--part4-source <folder with inputs/ and answers/>] [--final] [--zip <dir>]
+
+With --zip, and only when no check fails, <team_code>_Rime.zip is written into
+<dir>: exactly report.pdf, results.csv and test_set.zip (part1/ to part4/ at
+its root). The name follows the organisers' instruction recorded as DC-34.
 
 Writes two sibling folders under --out:
 
@@ -11,18 +15,21 @@ Writes two sibling folders under --out:
                          unused files delivered with the test sets, the Part 4
                          clip-ID map and BUILD_INFO.json
 
-report.pdf is not built here: compile contributed/report.tex with pdfLaTeX and
-save the result as contributed/report.pdf; this tool copies and checks it.
+report.pdf is not built here: compile submission/midterm/source/report.tex with
+pdfLaTeX and save the result as submission/midterm/source/report.pdf; this tool
+copies and checks it. The submitted mid-term record lives in submission/midterm/;
+do not point --out there unless you mean to replace that record.
 `--final` exits non-zero while anything is FAIL or PENDING.
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
-from rime.pipeline.midterm_package import FAIL, OK, PENDING, build  # noqa: E402
+from rime.pipeline.midterm_package import FAIL, OK, PENDING, build, make_zip, protect_zip, zip_name  # noqa: E402
 
 
 def main() -> int:
@@ -32,6 +39,12 @@ def main() -> int:
     ap.add_argument("--part4-source", type=Path, default=None,
                     help="Part 4 test set as delivered (default: contributed/part_4)")
     ap.add_argument("--final", action="store_true", help="fail unless every check passes and nothing is pending")
+    ap.add_argument("--zip", type=Path, default=None, metavar="DIR",
+                    help="also write <team_code>_Rime.zip into DIR, only if no check FAILs "
+                         "(organisers' naming, docs/references/discord_clarifications.md DC-34)")
+    ap.add_argument("--password-env", metavar="VAR", default=None,
+                    help="with --zip: protect the ZIP with the password held in environment variable VAR "
+                         "(kept out of the command line and shell history)")
     args = ap.parse_args()
 
     package, findings = build(REPO, args.out, args.team_code, args.part4_source)
@@ -43,7 +56,28 @@ def main() -> int:
     pending = sum(f.level == PENDING for f in findings)
     print(f"\n{package}\n{fails} failing, {pending} pending")
     if fails or (args.final and pending):
+        if args.zip:
+            print("no ZIP written: fix the findings above first")
         return 1
+    if args.zip:
+        if not args.team_code:
+            print("no ZIP written: --team-code is required")
+            return 1
+        out_zip = args.zip / zip_name(args.team_code)
+        if args.password_env:
+            password = os.environ.get(args.password_env, "")
+            if not password:
+                print(f"no ZIP written: environment variable {args.password_env} is empty or unset")
+                return 1
+            plain = make_zip(package, out_zip.with_name(out_zip.name + ".plain"))
+            try:
+                protect_zip(plain, out_zip, password)
+            finally:
+                plain.unlink(missing_ok=True)
+            print(f"ZIP (password-protected, ZipCrypto): {out_zip} ({out_zip.stat().st_size / 1e6:.1f} MB)")
+        else:
+            make_zip(package, out_zip)
+            print(f"ZIP: {out_zip} ({out_zip.stat().st_size / 1e6:.1f} MB)")
     return 0
 
 

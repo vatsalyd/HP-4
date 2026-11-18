@@ -2,7 +2,7 @@
 
 **Language:** Maithili · **Lead research part:** Part 3.
 
-Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) and [Discord clarifications](docs/references/discord_clarifications.md). The proposed Part 1 pipeline is original Vaani preservation → resample to 48 kHz → DeepFilterNet denoising (promoted only after the 100-clip calibration gate) → resample to 16 kHz → pyannote voice-activity detection on clean audio → IndicConformer encoder with RNNT decoder → KenLM rescoring → deterministic parsing (text cleanup: strip Vaani annotation tags, strip inline brackets, normalize whitespace and Unicode) → language-aware selection (Hindi/unknown-language rejection + keep/drop/repair). Downstream: Indic Parler TTS → Seed-VC voice conversion, with a learned mixed-language reader and a separate evaluator. The baseline branch always bypasses DFN/VAD and retains original audio.
+Start with [AGENTS.md](AGENTS.md) (its *State after the mid-term* section summarises the [submitted mid-term report](submission/midterm/9984_midterm/report.pdf)), the [execution and team task specification](docs/references/Track_1_Full_Execution_and_Team_Task_Spec.md) and [Discord clarifications](docs/references/discord_clarifications.md). The proposed Part 1 pipeline is original Vaani preservation → resample to 48 kHz → DeepFilterNet denoising (promoted only after the 100-clip calibration gate) → resample to 16 kHz → pyannote voice-activity detection on clean audio → IndicConformer encoder with RNNT decoder → KenLM rescoring → deterministic parsing (text cleanup: strip Vaani annotation tags, strip inline brackets, normalize whitespace and Unicode) → language-aware selection (Hindi/unknown-language rejection + keep/drop/repair). Downstream: Indic Parler TTS → Seed-VC voice conversion, with a learned mixed-language reader and a separate evaluator. The baseline branch always bypasses DFN/VAD and retains original audio.
 
 ## Repository map
 
@@ -18,7 +18,8 @@ Start with [AGENTS.md](AGENTS.md), the [execution and team task specification](d
 | `data/` | Empty raw/interim/processed/manifest locations; runtime contents excluded from Git |
 | `runs/`, `checkpoints/` | Empty runtime output locations; contents excluded from Git |
 | `evaluation/` | Empty development/internal-test/released-input/locked-output locations |
-| `contributed/` | Empty Part 1–4 input/answer locations; restricted answers are not for model inference |
+| `contributed/` | Our Part 1–4 contributed test sets (inputs and answers), frozen at the mid-term; answers are never inference features |
+| [submission/](submission/README.md) | `midterm/`: the frozen record of the submitted mid-term package and its report/results sources; `endterm/`: the next submission |
 | [archived/](archived/README.md) | Historical plans, audits and packaging tools; not the current implementation |
 | [docs/maintenance/](docs/maintenance/Repository_Cleanup_Report.md) | Cleanup report, original file inventory, move/deletion records and verification |
 

@@ -1,0 +1,59 @@
+{
+  "version": "part2_dev_open_v1",
+  "purpose": "Part 2 development set built from open, ungated Hugging Face datasets, for choosing between systems. Each speaker exists in one language only, so there are no same-speaker recordings in the target language; official ratios are approximated and must be labelled as such.",
+  "sentences_from": "configs/part2_voice/dev_set_v1.json",
+  "seed": 20261110,
+  "sample_rate": 24000,
+  "speakers_per_language": {"hi": 2, "ta": 3, "en": 3},
+  "enrollment_seconds": [15.0, 28.0],
+  "enrollment_gap_seconds": 0.25,
+  "held_out_clips_per_speaker": 5,
+  "reference_pool_per_language": 20,
+  "clip_seconds": [1.5, 15.0],
+  "min_rms": 0.005,
+  "fetch": {
+    "rows_per_candidate": 24,
+    "spare_candidates_per_gender": 1,
+    "pool_rows_per_speaker": 4,
+    "pool_overfetch": 1.5
+  },
+  "sources": {
+    "hi": [
+      {
+        "key": "indictts_hi", "repo": "SPRINGLab/IndicTTS-Hindi", "revision": "main", "files": "data/",
+        "licence": "IndicTTS (IIT Madras) corpus; see dataset card",
+        "text_column": "text",
+        "speaker": {"from": "path", "regex": "^train_(hindifull(?:female|male))_\\d+\\.wav$"},
+        "gender": {"from": "speaker_suffix"},
+        "note": "Only the 'hindifull*' voices are used: 'hindimale'/'hindifemale' may be the same people, so they are excluded rather than risk one person counted twice."
+      },
+      {
+        "key": "fleurs_hi", "repo": "google/fleurs", "revision": "main", "files": "parquet-data/hi_in/validation-",
+        "licence": "CC BY 4.0",
+        "text_column": "raw_transcription",
+        "speaker": {"from": "row"},
+        "gender": {"from": "none"},
+        "pool_only": true
+      }
+    ],
+    "ta": [
+      {
+        "key": "gtamil", "repo": "ylacombe/google-tamil", "revision": "main", "files": "",
+        "licence": "CC BY-SA 4.0 (OpenSLR SLR65)",
+        "text_column": "text",
+        "speaker": {"from": "column", "column": "speaker_id", "with_folder": true},
+        "gender": {"from": "file_prefix", "map": {"female/": "f", "male/": "m"}}
+      }
+    ],
+    "en": [
+      {
+        "key": "indictts_en", "repo": "SPRINGLab/IndicTTS-English", "revision": "main", "files": "data/",
+        "licence": "IndicTTS (IIT Madras) corpus; see dataset card",
+        "text_column": "text",
+        "speaker": {"from": "path", "regex": "^train_((?!hindi)[a-z]+?(?:female|male))_\\d+\\.wav$"},
+        "gender": {"from": "speaker_suffix"},
+        "note": "Indian-English voices of IndicTTS; hindi* voices excluded so no English speaker can be one of the Hindi speakers."
+      }
+    ]
+  }
+}

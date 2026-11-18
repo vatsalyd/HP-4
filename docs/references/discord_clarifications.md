@@ -406,6 +406,19 @@ Ankit advises that mid-term test-set quality is scored, with top marks requiring
 
 **Relationship to DC-18:** intended text stays fixed even when actual speech is wrong. The separate heard-word answer records that error. Eligibility depends on organiser listening judgments; do not invent them locally.
 
+<a id="dc-34"></a>
+### DC-34 — Mid-term ZIP name: `<teamcode>_<companyname>.zip`
+
+**Status:** confirmed organiser instruction, supplied by the user on 12 November 2026 (author, time and permalink not supplied).
+
+> "For zip file naming follow
+> <teamcode>_<companyname>.zip
+> For the files inside the zip follow the PS specific guidelines."
+
+- This **supersedes the outer ZIP name** in §2.1 of `rime-midterm-submission-guidelines.pdf` (`<team_code>_midterm.zip`). For our team and the Rime problem statement the name is `9984_Rime.zip`.
+- Everything **inside** the ZIP is unchanged: `report.pdf`, `results.csv`, `test_set.zip`, with the folder layout and file formats of the guidelines.
+- Our interpretation, not stated by the organisers: "companyname" is the problem-statement company, Rime; the exact capitalisation was not specified.
+
 <a id="track-2-context"></a>
 ## Track 2 context only — confirmed replies retained from the supplied extract
 

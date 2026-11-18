@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULTS = REPO_ROOT / "contributed" / "results.csv"
+RESULTS = REPO_ROOT / "submission" / "midterm" / "source" / "results.csv"
 
 HEADER = ["track", "part", "language", "system", "measure", "value", "n_items"]
 SYSTEMS = ("baseline", "current")

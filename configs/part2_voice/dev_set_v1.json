@@ -1,0 +1,59 @@
+{
+  "version": "part2_dev_v1",
+  "purpose": "Internal Part 2 development set: same items scored for the Part 2 baseline and every candidate system. Never the contributed test-set speakers; never used for training.",
+  "speakers": {
+    "dev_hi": {"enrollment_language": "hi", "reference_languages": ["ta", "en"]},
+    "dev_ta": {"enrollment_language": "ta", "reference_languages": ["hi", "en"]},
+    "dev_en": {"enrollment_language": "en", "reference_languages": ["hi", "ta"]}
+  },
+  "audio_spec": {
+    "channels": 1,
+    "min_sample_rate": 16000,
+    "min_bits_per_sample": 16,
+    "enrollment_seconds": [10.0, 30.0],
+    "reference_seconds": [1.0, 20.0]
+  },
+  "enrollment_scripts": {
+    "hi": "पिछले हफ़्ते मैं अपने गाँव गया था। वहाँ सुबह-सुबह खेतों की तरफ़ टहलना मुझे बहुत अच्छा लगा। दादाजी ने मुझे पुराने पेड़ों और कुएँ की कहानियाँ सुनाईं। शाम को हम सबने छत पर बैठकर खाना खाया और देर रात तक बातें करते रहे। शहर लौटते समय मन थोड़ा उदास था।",
+    "ta": "கடந்த வாரம் நான் என் சொந்த ஊருக்குச் சென்றிருந்தேன். அதிகாலையில் வயல்வெளியில் நடப்பது எனக்கு மிகவும் பிடித்திருந்தது. தாத்தா பழைய மரங்களைப் பற்றியும் கிணற்றைப் பற்றியும் பல கதைகள் சொன்னார். மாலையில் எல்லோரும் மொட்டைமாடியில் அமர்ந்து சாப்பிட்டோம், இரவு வெகுநேரம் வரை பேசிக்கொண்டிருந்தோம். நகரத்துக்குத் திரும்பும்போது மனம் கொஞ்சம் கனமாக இருந்தது.",
+    "en": "Last weekend I finally cleaned out the cupboard in my room. I found old notebooks from college, a few letters from my cousins, and a camera that still works. I spent the whole afternoon reading those notes and laughing at my own handwriting. In the evening I called my sister to tell her about it, and we talked for almost an hour."
+  },
+  "sentences": {
+    "hi": {
+      "hi_01": "आज सुबह से हल्की बारिश हो रही है, इसलिए हम घर पर ही रहेंगे।",
+      "hi_02": "बाज़ार जाते समय रास्ते में मेरी एक पुराने दोस्त से मुलाक़ात हुई।",
+      "hi_03": "माँ ने रात के खाने में दाल, चावल और आलू की सब्ज़ी बनाई।",
+      "hi_04": "क्या तुम कल शाम को मेरे साथ पार्क में टहलने चलोगे?",
+      "hi_05": "बच्चों की परीक्षा अगले हफ़्ते शुरू होगी, इसलिए वे देर तक पढ़ते हैं।",
+      "hi_06": "ट्रेन आधे घंटे देर से आई, फिर भी हम समय पर पहुँच गए।",
+      "hi_07": "दादी रोज़ सुबह आँगन में तुलसी के पौधे को पानी देती हैं।",
+      "hi_08": "इस दुकान की चाय पूरे मोहल्ले में सबसे अच्छी मानी जाती है।",
+      "hi_09": "मैंने नई किताब आधी पढ़ ली है, बाकी इस रविवार पूरी करूँगा।",
+      "hi_10": "गर्मी बहुत बढ़ गई है, घर से निकलते समय पानी की बोतल ज़रूर रखना।"
+    },
+    "ta": {
+      "ta_01": "இன்று காலை முதல் லேசான மழை பெய்துகொண்டிருக்கிறது, அதனால் நாங்கள் வீட்டிலேயே இருப்போம்.",
+      "ta_02": "சந்தைக்குப் போகும் வழியில் என் பழைய நண்பரைச் சந்தித்தேன்.",
+      "ta_03": "அம்மா இரவு உணவுக்குச் சாம்பார், சாதம் மற்றும் உருளைக்கிழங்கு பொரியல் செய்தார்.",
+      "ta_04": "நாளை மாலை என்னுடன் பூங்காவில் நடக்க வருவாயா?",
+      "ta_05": "குழந்தைகளுக்கு அடுத்த வாரம் தேர்வு தொடங்குவதால் அவர்கள் இரவு வரை படிக்கிறார்கள்.",
+      "ta_06": "ரயில் அரை மணி நேரம் தாமதமாக வந்தாலும் நாங்கள் சரியான நேரத்தில் சென்றோம்.",
+      "ta_07": "பாட்டி தினமும் காலையில் முற்றத்தில் உள்ள துளசிச் செடிக்குத் தண்ணீர் ஊற்றுவார்.",
+      "ta_08": "இந்தக் கடையின் தேநீர் எங்கள் தெருவிலேயே மிகவும் சுவையானது.",
+      "ta_09": "புதிய புத்தகத்தில் பாதியைப் படித்துவிட்டேன், மீதியை இந்த ஞாயிற்றுக்கிழமை முடிப்பேன்.",
+      "ta_10": "வெயில் அதிகமாகிவிட்டது, வெளியே போகும்போது தண்ணீர் பாட்டிலை மறக்காமல் எடுத்துச் செல்லுங்கள்."
+    },
+    "en": {
+      "en_01": "It has been raining lightly since morning, so we will stay at home today.",
+      "en_02": "On my way to the market, I ran into an old friend from school.",
+      "en_03": "My mother made lentils, rice and a potato curry for dinner.",
+      "en_04": "Will you come for a walk in the park with me tomorrow evening?",
+      "en_05": "The children have exams next week, so they study until late at night.",
+      "en_06": "The train arrived half an hour late, but we still reached on time.",
+      "en_07": "Every morning my grandmother waters the basil plant in the courtyard.",
+      "en_08": "The tea at this shop is said to be the best in the whole neighbourhood.",
+      "en_09": "I have read half of the new book and will finish it this Sunday.",
+      "en_10": "It is getting very hot, so please carry a water bottle when you go out."
+    }
+  }
+}

@@ -56,3 +56,6 @@ __pycache__/
 
 # Newly transferred originals stay local until their contents have been reviewed.
 /baselines/week1/recovered_from_ssh/
+
+# Submission ZIPs are over GitHub's 100 MB limit; rebuild them with scripts/release/build_midterm_package.py --zip
+submission/**/*.zip

@@ -21,7 +21,8 @@ sys.path.insert(0, str(REPO / "src"))
 
 from rime.pipeline.midterm_package import (  # noqa: E402
     FAIL, FORBIDDEN, OK, PENDING, build, check_report, parse_speaker_text, pdf_info_value, pdf_page_count,
-    stage, validate, validate_part2, validate_part4, validate_results, validate_tree, wav_info, write_plain_wav,
+    make_zip, stage, validate, validate_part2, validate_part4, validate_results, validate_tree, wav_info,
+    write_plain_wav, zip_name,
 )
 
 LANG_NAME = {"hi": "Hindi", "ta": "Tamil", "en": "English"}
@@ -70,7 +71,8 @@ def speaker_text(enroll: str, refs: dict[str, list[str]]) -> str:
 def make_repo(root: Path, part4: bool = True) -> Path:
     """A minimal `contributed/` tree that satisfies every rule."""
     c = root / "contributed"
-    write_csv(c / "results.csv", [
+    src = root / "submission" / "midterm" / "source"
+    write_csv(src / "results.csv", [
         ["track", "part", "language", "system", "measure", "value", "n_items"],
         ["1", "1", "mai", "baseline", "pipeline_precision", "0.28", "50"],
         ["1", "1", "mai", "current", "pipeline_precision", "0.50", "50"],
@@ -81,7 +83,7 @@ def make_repo(root: Path, part4: bool = True) -> Path:
         ["1", "4", "hi", "baseline", "word_identification", "0.8", "5"],
         ["1", "4", "hi", "current", "word_identification", "0.8", "5"],
     ])
-    (c / "report.tex").write_text("\\newcommand{\\reportversion}{v1}\nTeam 9984\n", encoding="utf-8")
+    (src / "report.tex").write_text("\\newcommand{\\reportversion}{v1}\nTeam 9984\n", encoding="utf-8")
     # Part 1
     write_csv(c / "part_1" / "inputs" / "sentences.csv",
               [["sentence_id", "text"]] + [[f"mai-{i:03d}", "हम गाम सँ आबि रहल छी।"] for i in range(1, 101)])
@@ -205,17 +207,47 @@ class StageAndValidate(unittest.TestCase):
 
     def test_part2_text_becomes_csv_and_audio_keeps_its_mapping(self):
         p2 = self.staged() / "test_set" / "part2"
-        self.assertTrue((p2 / "inputs/Speaker_1/Tamil_enrollment_audio.wav").exists(), "leading underscore removed")
-        enroll = read_dicts(p2 / "inputs/enrollment.csv")
-        self.assertEqual([(r["speaker_id"], r["language"]) for r in enroll],
-                         [("Speaker_1", "ta"), ("Speaker_2", "en"), ("Speaker_3", "hi")])
+        self.assertEqual(sorted(p.relative_to(p2 / "inputs").as_posix() for p in (p2 / "inputs").rglob("*") if p.is_file()),
+                         ["enrollment_clips/Speaker_1_Tamil.wav", "enrollment_clips/Speaker_2_English.wav",
+                          "enrollment_clips/Speaker_3_Hindi.wav", "sentences.csv"],
+                         "no enrollment.csv, clips in enrollment_clips/")
         sentences = read_dicts(p2 / "inputs/sentences.csv")
+        enroll = sorted({(s["speaker_id"], s["enrollment_language"], s["enrollment_audio_path"]) for s in sentences})
+        self.assertEqual(enroll, [("Speaker_1", "ta", "enrollment_clips/Speaker_1_Tamil.wav"),
+                                  ("Speaker_2", "en", "enrollment_clips/Speaker_2_English.wav"),
+                                  ("Speaker_3", "hi", "enrollment_clips/Speaker_3_Hindi.wav")])
+        self.assertEqual({p.name for p in (p2 / "answers").iterdir()}, {"reference_recordings"})
+        self.assertEqual({p.name for p in (p2 / "answers/reference_recordings").iterdir()},
+                         {"Speaker_1", "Speaker_2", "Speaker_3"})
+        for _, _, path in enroll:
+            self.assertEqual((p2 / "inputs" / path).read_bytes()[:4], b"RIFF")
         self.assertEqual(len(sentences), 60)
         self.assertEqual(len({s["sentence_id"] for s in sentences}), 60)
         for s in sentences:
             self.assertTrue((p2 / "answers" / s["reference_audio_path"]).exists(), s)
         third = next(s for s in sentences if s["sentence_id"] == "Speaker_1_hi_03")
-        self.assertEqual(third["reference_audio_path"], "Speaker_1/Hindi_reference_3.wav")
+        self.assertEqual(third["reference_audio_path"], "reference_recordings/Speaker_1/Hindi_reference_3.wav")
+
+    def test_part3_files_are_renamed_and_name_paths_follow(self):
+        p3 = self.staged() / "test_set" / "part3" / "answers"
+        self.assertEqual({p.name for p in p3.iterdir()},
+                         {"accepted_readings_hi.jsonl", "accepted_readings_ta.jsonl", "name_recordings"})
+        self.assertTrue((p3 / "name_recordings/rahul.wav").is_file())
+        for lang in ("hi", "ta"):
+            src = (self.repo / "contributed/part_3/answers" / f"readings_{lang}.jsonl").read_text(encoding="utf-8")
+            out = (p3 / f"accepted_readings_{lang}.jsonl").read_text(encoding="utf-8")
+            self.assertEqual(out, src.replace('"names/', '"name_recordings/'), "only the name path prefix changes")
+            for row in map(json.loads, filter(None, out.splitlines())):
+                for e in row["entities"]:
+                    if e["type"] == "name":
+                        self.assertTrue((p3 / e["name_recording_path"]).is_file(), e)
+
+    def test_part3_name_path_outside_name_recordings_fails(self):
+        package = self.staged()
+        path = package / "test_set/part3/answers/accepted_readings_hi.jsonl"
+        path.write_text(path.read_text(encoding="utf-8").replace('"name_recordings/', '"names/'), encoding="utf-8")
+        fails = [f for f in levels(validate(package), FAIL) if f.where.startswith("part3")]
+        self.assertTrue(fails and all("must be under name_recordings/" in f.message for f in fails), fails)
 
     def test_part4_is_rewritten_without_the_source_system_in_inputs(self):
         p4 = self.staged() / "test_set" / "part4"
@@ -293,7 +325,7 @@ class StageAndValidate(unittest.TestCase):
     def test_a_compiled_report_is_copied_into_the_package(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = make_repo(Path(tmp) / "repo", part4=False)
-            fake_pdf(repo / "contributed/report.pdf", 7, {"MainContentPages": "6", "ReportVersion": "v1"})
+            fake_pdf(repo / "submission/midterm/source/report.pdf", 7, {"MainContentPages": "6", "ReportVersion": "v1"})
             package, findings = build(repo, self.out, "9984")
             self.assertTrue((package / "report.pdf").is_file())
             self.assertEqual({p.name for p in package.iterdir()}, {"report.pdf", "results.csv", "test_set"})
@@ -326,6 +358,22 @@ class RuleViolations(unittest.TestCase):
         fails = levels(validate_part2(self.package(
             lambda c: write_wav(c / "part_2/inputs/Speaker_1/_Tamil_enrollment_audio.wav", 5.0)) / "test_set/part2"), FAIL)
         self.assertTrue(any("outside 10-30 s" in f.message for f in fails))
+
+    def test_part2_stray_input_audio_and_conflicting_enrollment_fail(self):
+        p2 = self.package(lambda c: None) / "test_set/part2"
+        write_wav(p2 / "inputs/enrollment_clips/stray.wav", 12.0)
+        sent = p2 / "inputs/sentences.csv"
+        text = sent.read_text(encoding="utf-8").splitlines()
+        text[1] = text[1].replace("enrollment_clips/Speaker_1_Tamil.wav", "enrollment_clips/Speaker_1_other.wav")
+        sent.write_text("\n".join(text) + "\n", encoding="utf-8")
+        msgs = [(f.where, f.message) for f in levels(validate_part2(p2), FAIL)]
+        self.assertIn(("part2/inputs/enrollment_clips/stray.wav", "audio in inputs/ is not any speaker's enrollment clip"), msgs)
+        self.assertTrue(any(w == "part2 Speaker_1" and "disagree on the enrollment clip" in m for w, m in msgs), msgs)
+
+    def test_part2_wrong_sentence_columns_fail(self):
+        p2 = self.package(lambda c: None) / "test_set/part2"
+        (p2 / "inputs/sentences.csv").write_text("speaker_id,language,text\nSpeaker_1,hi,x\n", encoding="utf-8")
+        self.assertEqual([f.where for f in levels(validate_part2(p2), FAIL)], ["part2/inputs/sentences.csv"])
 
     def test_wrong_audio_format_fails(self):
         def mutate(c):
@@ -499,6 +547,89 @@ class ReportChecks(unittest.TestCase):
         self.assertIsNone(pdf_info_value(self.pdf, "ReportVersion"))
 
 
+class SubmissionZip(unittest.TestCase):
+    """make_zip: the outer ZIP layout, the inner test_set.zip and refusal cases."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo_tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.repo_tmp.cleanup)
+        cls.repo = make_repo(Path(cls.repo_tmp.name) / "repo")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / "out").mkdir()
+        self.package = stage(self.repo, self.root / "out", "9984")
+        (self.package / "report.pdf").write_bytes(b"%PDF-1.5 test")
+
+    def test_name_follows_the_organiser_instruction(self):
+        self.assertEqual(zip_name("9984"), "9984_Rime.zip")
+
+    def test_outer_and_inner_layout_and_bytes(self):
+        import io
+        import zipfile
+
+        out = make_zip(self.package, self.root / "sub" / "9984_Rime.zip")
+        self.assertFalse(out.with_name(out.name + ".partial").exists())
+        with zipfile.ZipFile(out) as z:
+            self.assertEqual(z.namelist(), ["report.pdf", "results.csv", "test_set.zip"])
+            self.assertEqual(z.read("report.pdf"), b"%PDF-1.5 test")
+            inner = zipfile.ZipFile(io.BytesIO(z.read("test_set.zip")))
+        names = inner.namelist()
+        self.assertEqual({n.split("/")[0] for n in names}, {"part1", "part2", "part3", "part4"})
+        self.assertNotIn("part1/answers/", names, "the guidelines give Part 1 inputs/ only")
+        for folder in ("part1/inputs/", "part2/inputs/enrollment_clips/", "part2/answers/reference_recordings/",
+                       "part3/answers/name_recordings/",
+                       "part4/answers/"):
+            self.assertIn(folder, names)
+        files = sorted(p for p in (self.package / "test_set").rglob("*") if p.is_file())
+        self.assertEqual(len([n for n in names if not n.endswith("/")]), len(files))
+        for p in files:
+            self.assertEqual(inner.read(p.relative_to(self.package / "test_set").as_posix()), p.read_bytes())
+
+    def test_password_protection_round_trips_and_rejects_wrong_password(self):
+        import zipfile
+
+        from rime.pipeline.midterm_package import _bsdtar, protect_zip
+
+        if _bsdtar() is None:
+            self.skipTest("no libarchive tar on this machine; encryption path not verified here")
+        plain = make_zip(self.package, self.root / "p" / "plain.zip")
+        out = protect_zip(plain, self.root / "sub" / "9984_Rime.zip", "s3cret pw")
+        with zipfile.ZipFile(out) as e, zipfile.ZipFile(plain) as p:
+            self.assertEqual(e.namelist(), ["report.pdf", "results.csv", "test_set.zip"])
+            self.assertTrue(all(i.flag_bits & 1 for i in e.infolist()), "every entry is encrypted")
+            for n in p.namelist():
+                self.assertEqual(e.read(n, pwd=b"s3cret pw"), p.read(n))
+            for wrong in (b"wrong", b"s3cret pwx", b"x", b"S3cret pw"):
+                with self.assertRaises((RuntimeError, zipfile.BadZipFile), msg=wrong):
+                    e.read("results.csv", pwd=wrong)
+        self.assertFalse(out.with_name(out.name + ".partial").exists())
+        with self.assertRaises(ValueError):
+            protect_zip(plain, self.root / "x.zip", "")
+
+    def test_same_files_give_identical_zip_bytes(self):
+        a = make_zip(self.package, self.root / "a" / "x.zip").read_bytes()
+        b = make_zip(self.package, self.root / "b" / "x.zip").read_bytes()
+        self.assertEqual(a, b)
+
+    def test_refuses_missing_report_extra_item_or_hidden_file(self):
+        (self.package / "report.pdf").unlink()
+        with self.assertRaisesRegex(ValueError, "report.pdf"):
+            make_zip(self.package, self.root / "z.zip")
+        (self.package / "report.pdf").write_bytes(b"%PDF")
+        (self.package / "notes.txt").write_text("x", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unexpected items"):
+            make_zip(self.package, self.root / "z.zip")
+        (self.package / "notes.txt").unlink()
+        (self.package / "test_set/part3/.DS_Store").write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "hidden or system file"):
+            make_zip(self.package, self.root / "z.zip")
+        self.assertFalse((self.root / "z.zip").exists())
+
+
 class Parsing(unittest.TestCase):
     def test_speaker_text_parses_enrollment_and_numbered_references(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -551,11 +682,14 @@ class RealContributedTree(unittest.TestCase):
         self.assertTrue((ts / "part1/inputs/sentences.csv").exists())
         self.assertEqual(len(list((ts / "part2/answers").rglob("*.wav"))), 60)
         self.assertEqual(len(list((ts / "part2/inputs").rglob("*.wav"))), 3)
-        self.assertEqual(len(list((ts / "part3/answers/names").glob("*.wav"))), 17)
+        self.assertEqual(len(list((ts / "part2/answers/reference_recordings").rglob("*.wav"))), 60)
+        self.assertEqual(len(list((ts / "part3/answers/name_recordings").glob("*.wav"))), 17)
+        self.assertEqual({p.name for p in (ts / "part3/answers").iterdir()},
+                         {"accepted_readings_hi.jsonl", "accepted_readings_ta.jsonl", "name_recordings"})
         self.assertEqual({p.name for p in (ts / "part3/inputs").iterdir()}, {"replies_hi.csv", "replies_ta.csv"})
 
     def test_report_source_passes_the_text_checks(self):
-        findings = check_report(REPO / "contributed" / "report.tex", Path(self.tmp.name) / "absent.pdf")
+        findings = check_report(REPO / "submission" / "midterm" / "source" / "report.tex", Path(self.tmp.name) / "absent.pdf")
         self.assertEqual(levels(findings, FAIL), [])
         self.assertEqual([f.where for f in levels(findings, PENDING)], ["report.pdf"])
 

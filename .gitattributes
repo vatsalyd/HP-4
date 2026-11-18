@@ -5,7 +5,7 @@
 *.txt text eol=lf
 *.ipynb text eol=lf
 *.tex text eol=lf
-contributed/results.csv text eol=lf
+submission/midterm/source/results.csv text eol=lf
 *.pdf binary
 *.jpeg binary
 
