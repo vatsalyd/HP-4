@@ -1,0 +1,12 @@
+Comment:
+The most self-critical report here, and it loses nothing by being so.
+
+Strength:
+• Flagged your own shortfalls before we could
+• Dropped two methods when they did not work
+• Part 4 set is built for the job
+
+To improve:
+• Part 3 needs a learned component, not just rules
+• Add an audio quality gate to Part 1
+• More name recordings, 17 is thin
