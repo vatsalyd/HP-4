@@ -1,0 +1,31 @@
+{
+  "schema_version": "rime-p1-batch-v1",
+  "denoising_config": "configs/part1_data/denoising.json",
+  "selection": {
+    "kind": "baseline_manifest",
+    "manifest_sha256": "271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36"
+  },
+  "run_dir": "runs/part1_data/batch_baseline10k_v1",
+  "output_dir": "data/processed/part1_batch_baseline10k_v1",
+  "dfn": {
+    "enabled": true,
+    "decision": "User-directed on 2026-11-07: DeepFilterNet3 stays, before VAD. The calibration preview on 66 native-labelled clips (rule still a draft) showed RNNT CER +2.50 points versus the resample-only control, so the paired gate has not passed."
+  },
+  "vad": {
+    "package": "pyannote.audio==3.3.2",
+    "model_repo": "pyannote/segmentation-3.0",
+    "revision": "e66f3d3b9eb0873085418a7b813d3b369bf160bb",
+    "model_dir": ".cache/models/pyannote/segmentation-3.0",
+    "device": "cuda",
+    "min_duration_on": 0.136,
+    "min_duration_off": 0.067,
+    "pad_seconds": 0.1
+  },
+  "asr": {
+    "decoder": "rnnt"
+  },
+  "parsing": {
+    "digits": "ascii"
+  },
+  "checkpoint_every": 100
+}

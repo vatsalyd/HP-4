@@ -1,0 +1,23 @@
+{
+  "version": "rime-p1-reproduce-v1",
+  "note": "Frozen hashes of Part 1's final manifests and of every file the deterministic stages read. Paths are relative to --root (the team server checkout). pipeline_manifest is our system's end-term manifest (quality-gated, 22,555 pairs, 37.05 h); baseline_pipeline_manifest is the PS seven-step baseline (10,031 pairs, 18.44 h).",
+  "frozen": {
+    "source_inventory": {"path": "data/manifests/part1_maithili_v1/source_inventory.csv", "sha256": "3fffaa0cbf54125b6a943f818e2f1847382313c949e11a99836fedeef723f1ac"},
+    "run1_candidates": {"path": "runs/part1_data/run1_pool_v1/merged/candidates_all.csv", "sha256": "4d4e085e624cea523bb3ee1fa2ae52e6690a79f5d6817cf5ba22e0b368aafbfe"},
+    "w2v_shard0": {"path": "runs/part1_data/run2_final/w2v_shard0of4.csv", "sha256": "969a5187b16f454aa47cb88ce10cfe10daa0c2872280c589c522a22cf5e0b860"},
+    "w2v_shard1": {"path": "runs/part1_data/run2_final/w2v_shard1of4.csv", "sha256": "b1d08dca68ed565d53acceeb0489f77a19b551de52a72784cbeca9022de5c8fe"},
+    "w2v_shard2": {"path": "runs/part1_data/run2_final/w2v_shard2of4.csv", "sha256": "41e9f37b5ba0bdb78031e0e2521d12e42605d7cb4be87d5a74c4c6a245b82e8c"},
+    "w2v_shard3": {"path": "runs/part1_data/run2_final/w2v_shard3of4.csv", "sha256": "fa95ee60bbda9f89f0271ee2c729cc55c6939c22006e9ac1325e51df2e5aca8d"},
+    "denoising_config": {"path": "configs/part1_data/denoising.json", "sha256": "5458d4a90c7d26e16e18927ffdf13a512ed003c6f046e32f7c110f007acb2aa2"},
+    "manifest_final": {"path": "runs/part1_data/run2_final/selection/manifest_final.csv", "sha256": "d64f7f3329bec7fb73ba1f2e7244b95483f4562f0dc75ef15e3b2af3b0b36b7a"},
+    "manifest_precision": {"path": "runs/part1_data/run2_final/selection/manifest_precision.csv", "sha256": "300733811e469318f6e25dcd4acc9a042f3298fd8da7c5d15a33a88df2bceb68"},
+    "clip_table": {"path": "runs/part1_data/run2_final/selection/clip_table.csv", "sha256": "3b63fa5aae8f75e8d6c6faa1faa21a1f90d01fb2e9ad47db47f63d57bf219bdb"},
+    "quality_policy": {"path": "configs/part1_data/quality_gate_policy.v1.json", "sha256": "35ee9edae93c51946b64c2dd8a75ee2629511a48041ae6bb4ef53301f5c3488f"},
+    "base_features": {"path": "runs/part1_data/quality_gated/base_all.csv", "sha256": "7757eb439c658c9e06ec5fe718801fd051184b86530b18cd5f72b35c0048b52a"},
+    "squim_features": {"path": "runs/part1_data/quality_gated/squim_all.csv", "sha256": "18d32be550718a09c28d70a2e2ed5d61bf7e4ed9f6940f778396021639f72dbf"},
+    "gate_decisions": {"path": "runs/part1_data/quality_gated/gate.csv", "sha256": "cd42c3015bae41c009d70aee93e04d98e468c6b59a85a3b5201de4f1a4cca152"},
+    "quality_ledger": {"path": "runs/part1_data/quality_gated/quality_ledger.csv", "sha256": "2dca85c754c869a51967ed964a8012c392bc87c785b17ebb64699b30f56d9811"},
+    "pipeline_manifest": {"path": "runs/part1_data/quality_gated/manifest_quality_gated.csv", "sha256": "582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57"},
+    "baseline_pipeline_manifest": {"path": "artifacts/part1_maithili_full/baseline_pipeline_manifest.csv", "sha256": "271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36"}
+  }
+}

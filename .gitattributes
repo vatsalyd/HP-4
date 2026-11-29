@@ -6,6 +6,8 @@
 *.ipynb text eol=lf
 *.tex text eol=lf
 submission/midterm/source/results.csv text eol=lf
+# Part 1 configs are hash-checked by scripts/data/reproduce_part1.py; keep their bytes identical on every OS.
+configs/part1_data/*.json text eol=lf
 *.pdf binary
 *.jpeg binary
 

@@ -1,0 +1,11 @@
+# Part 1 VAD environment (server venv 'p1-vad', Python 3.11.17): Run 1 'vad' stage only.
+# The original venv no longer exists on the server. These pins are the versions every Run 1 chunk recorded in
+# runs/part1_data/run1_pool_v1/chunk_*/vad.json (identity.detector.runtime.packages); other packages resolve freely.
+# Model: pyannote/segmentation-3.0 at revision e66f3d3b9eb0873085418a7b813d3b369bf160bb (files hash-checked by batch.py).
+--extra-index-url https://download.pytorch.org/whl/cu121
+numpy==1.26.4
+soundfile==0.14.0
+pyannote.audio==3.3.2
+torch==2.5.1+cu121
+torchaudio==2.5.1+cu121
+lightning==2.6.6
