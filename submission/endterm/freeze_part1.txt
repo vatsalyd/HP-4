@@ -1,0 +1,63 @@
+Team 9984 - Rime Track 1 - freeze.txt, Part 1 section (Maithili)
+Written 2026-11-29 for the freeze of 30 November 2026, 11:59 PM IST.
+
+== Code commit
+Part 1 pipeline code, master script and both manifests: 9b5a498d71b7e89b81eef3837ad339d4abdebf58
+Part 1 voice generation code and this file: the commit that adds this file (same branch, next commit).
+
+== Both complete Part 1 manifests (SHA-256)
+pipeline_manifest.csv           582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57  22,555 pairs, 37.05 h
+baseline_pipeline_manifest.csv  271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36  10,031 pairs, 18.44 h
+Files: submission/endterm/part1/. Rebuild and check: bash scripts/run_part1.sh verify
+
+== Pipeline command (our manifest)
+bash scripts/run_part1.sh full <tag>
+Settings frozen in the scripts and configs it calls: RESPIN Maithili-minus-Hindi score >= 0.4, 2.5-15 s speech,
+6-20 characters/s, clipped fraction <= 0.001, agreement threshold 0.05 (tiers H+/H/A/B), quality gate policy
+configs/part1_data/quality_gate_policy.v1.json (35ee9edae93c51946b64c2dd8a75ee2629511a48041ae6bb4ef53301f5c3488f).
+Models: pyannote/segmentation-3.0 e66f3d3b9eb0873085418a7b813d3b369bf160bb;
+ai4bharat/indic-conformer-600m-multilingual 2a77d305038dfc502fd9464e7d028b90381976cb (RNN-T);
+dhasmana/Maithili-w2v-bert-2.0 dcb67361b18521ce227d57033f86706c568f8c71 (RESPIN Maithili LM, alpha 0.3, beta 2.0, beam 64);
+torchaudio SQUIM_OBJECTIVE.
+
+== Part 1 voice: base model (shared by our system and the baseline)
+k2-fsa/OmniVoice revision c5fdb5ccb189668d56333f77ba2629f4cd7535f4, code commit 08be0b4ccbac3e13e374e86fbfead4b4cac343e2
+  model.safetensors                 730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa
+  audio_tokenizer/model.safetensors fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
+  Qwen3-0.6B model.safetensors      f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b
+
+== Part 1 voice: our system
+OmniVoice LoRA fine-tuned on pipeline_manifest.csv (22,055 train / 500 validation pairs), step 4,000, merged into
+the base weights (standalone model, no PEFT needed).
+  model.safetensors  c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
+Recipe: LoRA r 16, alpha 32, dropout 0.05, targets q/k/v/o/gate/up/down projections; learning rate 1e-4;
+5,000 steps (checkpoint 4,000 chosen on validation loss); batch tokens 2,048 x gradient accumulation 4; seed 42;
+codebook weights 8,8,6,6,4,4,2,2; bf16.
+
+== Part 1 voice: voice-gain baseline (same recipe, baseline data)
+OmniVoice LoRA fine-tuned on baseline_pipeline_manifest.csv (9,936 train / 95 validation pairs = all 10,031),
+same recipe and seed as our system, step 4,000 (identical step count).
+  adapter_model.safetensors  fc2771eb810fbb3b7a5d76b3be55a79f41cf712a4179710dfca35cfc01d7adcf
+  model.safetensors          5c8f4531acedd64ec05ac00e9a1d6ebf8964ff30a0ba8a8e024614f1c2a62ed4
+
+== Generation (30 held-out sentences, both voices)
+Code: scripts/inference/omnivoice_anchor_probe.py  6d69ff128bd414ab82775e14f21433f5929b62bf7d4dbc5d1a19feac86db0e75
+      scripts/evaluation/build_probe_items.py      7a3dfdc89e82884fbfb6e7f69bb635d508861d8fbcfad44bb61a926530162ab5
+      configs/part2_voice/native_tempo_mai.json    10f145b22f01e939e4734f83152f63aadb36f65bb4323e779c14b2a1213647cc
+Setting: arm "raw" (unmodified tempo: length from the enrollment prompt). OmniVoice defaults: 32 steps,
+guidance 2.0, t_shift 0.1, layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess;
+fp16, batch 1, one output per sentence, PCM_16 WAV.
+Seed: per item, int(sha256("20261123|<item_id>")) mod 2^31, set for python, numpy, torch and CUDA before each
+generation (build_probe_items.py --seed 20261123).
+Command, once per voice (<model> = our merged model or the baseline checkpoint):
+  python -B scripts/evaluation/build_probe_items.py --sentences <held-out sentences csv> --lang mai --seed 20261123 --out <items dir>
+  python -B scripts/inference/omnivoice_anchor_probe.py --config configs/part2_voice/native_tempo_mai.json \
+      --dt-dir <items dir> --enr-dir <enrollment dir> --model <model> --out <out dir>
+  Outputs used: <out dir>/raw/
+
+== OPEN DECISION (flagged for the final choice before the freeze)
+Tempo for the Part 1 voice: this file names the unmodified tempo (arm "raw"), as the team remembers using for
+Part 1; Part 2 uses adaptive tempo (native_shrink). Adaptive tempo's acceptance checks were scored only for Hindi,
+Tamil and English; Maithili has no ASR or language-ID scorer, so they were not scored for Maithili.
+If adaptive tempo is chosen for Part 1, change the setting above to arm "native_shrink" and the outputs to
+<out dir>/native_shrink/.
