@@ -8,7 +8,7 @@ freeze_time_ist: 2026-12-02 23:00 IST
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: 696ed96a4e86cb01bab725c081e27aa284b414f2
+code_commit: ced6a1b8c307aa2151d5af3243cd34f56f89061c
 code_commit_clean: yes; later commits change only submission/endterm/freeze.txt and submission/endterm/freeze_part1.txt
 environment_locks:
   - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
@@ -32,7 +32,7 @@ verify_config: configs/part1_data/reproduce_part1.json  sha256:d57dbf185cb4655f0
 ---------------------------------------------------------------------
 official_seed: {OFFICIAL_SEED}  (released by the organisers with the inputs; used for item selection and bootstrap resampling)
 selection_and_bootstrap_code: scripts/evaluation/select_part1_eval.py  sha256:ead298203bd2be79ba0990dc4ae3b2bdcfb1a2335b15724b438cb75523956320 ; src/rime/common/protocol.py  sha256:d70d0d791ba2aeecefaa8b52d6d2c80346417ed91458c85fa6d9802bbb88b458
-selection_command: python -B scripts/evaluation/select_part1_eval.py pairs --seed {OFFICIAL_SEED} --out outputs/selection && python -B scripts/evaluation/select_part1_eval.py voice --seed {OFFICIAL_SEED} --sentences inputs/part1/sentences.csv --speakers inputs/part2/speakers.csv --exclude-team 9984 --out outputs/selection ; <PENDING_PART_2_3_4_SELECTION>
+selection_command: python -B scripts/evaluation/select_part1_eval.py pairs --seed {OFFICIAL_SEED} --out outputs/selection && python -B scripts/evaluation/select_part1_eval.py voice --seed {OFFICIAL_SEED} --sentences inputs/part1/sentences.csv --speakers inputs/part2/speakers.csv --exclude-team 9984 --out outputs/selection && python -B scripts/evaluation/select_part2_eval.py --items inputs/part2/items.csv --teams inputs/track1_teams.txt --seed {OFFICIAL_SEED} --out outputs/selection ; Parts 3 and 4 selection: PENDING (no selection code in the code commit)
 
 ---------------------------------------------------------------------
 4. SYSTEMS AND BASELINES
