@@ -1,0 +1,17 @@
+{
+  "task": "P3-03/P3-05 (H3b): token labeller training data and Labeller_v4",
+  "approved": "Labeller_v4 replaces fine-tuned MixLID as the H3b token tagger (user approval 2026-12-02); off-the-shelf MixLID is the comparison arm",
+  "code": "src/rime/part3_reader/labeller (faithful port of the HP4 workspace, see TRAINING_GUIDE.md)",
+  "labels": ["Abbrev", "Amount", "Date", "E", "Email", "H", "ID", "Name", "Num", "T", "Time"],
+  "encoder": "google/muril-base-cased",
+  "teacher": {"model": "qwen3:14b", "ollama_digest_original": "bdbd181c33f2", "think": false,
+              "record": "data/messy_v5_manifest.json holds the digest of the server actually used"},
+  "data": {"records_per_lang": 10000, "languages": ["hi", "ta"], "sectors": ["Banking", "Healthcare", "Travel", "Government"],
+           "ambig_rounds": 2, "esense_per_word": 40, "seed": 42,
+           "held_out_guard": "contributed/part_3/inputs/replies_{hi,ta}.csv rows are dropped from generated replies"},
+  "train": {"epochs": 5, "batch_size": 16, "lr_encoder": 3e-5, "lr_head": 1e-3, "val_frac": 0.05, "casing_aug": 0.5,
+            "seed": 42, "precision": "fp16 autocast"},
+  "original_result": {"rows": 35200, "best_val_token_acc": 0.9982,
+                      "note": "server run before the port; 5% split of its own synthetic data, optimistic; not re-measured in this repo"},
+  "work_dir": "runs/part3_reader/labeller_v4"
+}
