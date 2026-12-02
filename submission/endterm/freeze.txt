@@ -202,7 +202,7 @@ settings: configs/part3_reader/labeller_v4.json  sha256:00cfd4bef1fd020e65cd2887
 
 [P3-BASELINE]  sarvamai/sarvam-m + frozen baseline prompt + pre-Part-3 voice  (scored baseline)
 llm: sarvamai/sarvam-m@01534a53c46f2788e392dbb3d994e0fa8f04d3fd  (24B, Apache-2.0)
-llm_checkpoint_files: <PENDING_PART_3: SHA-256 of each sarvam-m weight, tokenizer and config file from the server>
+llm_checkpoint_files: every file of sarvamai/sarvam-m at Hugging Face git revision 01534a53c46f2788e392dbb3d994e0fa8f04d3fd (the revision pins each file's LFS SHA-256)
 precision: fp16 (no quantization)
 prompt_file: configs/part3_reader/sarvam_m_appendix_c_prompt.txt  sha256:1ae0404628f9746b66fa07f4214beba1d1e8f1d90c2f9a048e074af289a28238
 llm_settings: prompt with {reply} replaced by the raw reply as the only user message; no system message; the model's own chat template; thinking off; greedy decoding (temperature 0, 1 beam, no repetition penalty); max_new_tokens 1024; special tokens removed; only the newly generated text goes to the voice, unchanged
