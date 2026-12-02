@@ -8,7 +8,7 @@ freeze_time_ist: 2026-12-02 23:00 IST
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: f02627e37d351c414f6f9fca9e0ff15cf7daa6c6
+code_commit: 696ed96a4e86cb01bab725c081e27aa284b414f2
 code_commit_clean: yes; later commits change only submission/endterm/freeze.txt and submission/endterm/freeze_part1.txt
 environment_locks:
   - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
@@ -190,7 +190,11 @@ reader_checkpoints:
   - Labeller_v4/encoder/model.safetensors  sha256:2fda43a8884c96282aef3f8622b0f003b91af1b526ea2dbd20ca8025a63cb5d4  source:trained:labeller_v4_run_200  base:google/muril-base-cased@afd9f36c7923d54e97903922ff1b260d091d202f
   - Labeller_v4/head.pt                    sha256:014cf83a899b84ceddc862ccc3e935cc82b1e1ff1a5ba7e2c05774fb93706381  source:trained:labeller_v4_run_200
   - Labeller_v4/config.json                sha256:436f575bc601acbd7c8921b1062fae6abc3835a077a041df158efb820f2996e8  source:trained:labeller_v4_run_200
-  - transliterator (Hindi words)           <PENDING_PART_3: fine-tuned IndicXlit checkpoint and reranker are not in the code commit>
+  - indicxlit_ct2_finetune/ct2_ft_v1/model.bin                  sha256:ae8c1c3a29c9a754f7177e163b2a967d050bb75f241bc39c6372e60f8e48461c  source:trained:indicxlit_ct2_ft_v1
+  - indicxlit_ct2_finetune/ct2_ft_v1/config.json                sha256:3e732fbc16f7155d1354f96e746092f95f290d6b0a0cac56e9e4a1dd7ddb13d2  source:trained:indicxlit_ct2_ft_v1
+  - indicxlit_ct2_finetune/ct2_ft_v1/source_vocabulary.json     sha256:354e407d6708ddfb75c9797020e5301a9f7f4b0ec6281f470e92584bd13493d5  source:trained:indicxlit_ct2_ft_v1
+  - indicxlit_ct2_finetune/ct2_ft_v1/target_vocabulary.json     sha256:873a08419f7177c78eb6c742b22bc8fd3d0047a8bb51d3e197e796a5e088cabf  source:trained:indicxlit_ct2_ft_v1
+  - reranker/hi_bigram_mix30.pkl                                 sha256:fd0b3e684ffdd5505cda77fcd580b81bc92f3ff856b7b939cd4c01852c206f09  source:trained:hi_bigram_mix30
 voice_checkpoint: omnivoice_lora_merged (same files as [P2-SYSTEM]); omnivoice_lora_merged/model.safetensors  sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
 command: <PENDING_PART_3: no reader inference entry point (reply -> normalised text -> voice) in the code commit>
 seed: <PENDING_PART_3: set with the inference entry point>
@@ -211,9 +215,9 @@ llm: qwen3:14b (Ollama 0.34.2, Q4_K_M, 14B parameters, Apache-2.0)
 llm_checkpoint_files: ollama model digest sha256:bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8
 prompt_file: src/rime/part3_reader/labeller/generate_messy_diverse_v4_fast.py  sha256:4a135eca1cfdff663453f1f631291f6ab6194a4164ffcbddb6c3ade728d2eb5d ; src/rime/part3_reader/labeller/generate_ambig_data.py  sha256:e9447c118932f87e34697db2b5429cd6884d4b3f2697634837957c9e0847d470 ; src/rime/part3_reader/labeller/gen_esense.py  sha256:108eeb9ed38d66392227288c531e57045b0f3256d4b0deda2866e6e371fe664b
 settings: think off; replies: temperature uniform 0.70-0.82 (retries 0.55-0.72), top_p 0.95, num_predict 260 (hi) / 110 (ta), per-request seed from random.Random(42 + language offset); ambiguous words: temperature 0.7, num_predict 8192, no seed; English-sense words: temperature 0.9, num_predict 120, seeds 3-13 and 103-113
-command: GPUS=0,1 PARALLEL=4 N_PER_LANG=200 PARTS=2 AMBIG_ROUNDS=2 ESENSE_PER_WORD=40 EPOCHS=5 TRAIN=1 TRAIN_GPU=1 bash scripts/training/part3_labeller_cluster.sh
+command: GPUS=0,1 PARALLEL=4 N_PER_LANG=200 PARTS=2 AMBIG_ROUNDS=2 ESENSE_PER_WORD=40 EPOCHS=5 TRAIN=1 TRAIN_GPU=1 bash scripts/training/part3_labeller_cluster.sh && python -B scripts/data/gold_labels_finetuned_v4.py --work runs/part3_reader/labeller_v4 --n 200 --seed 42 --out-dir gold_v4_xlit
 code: scripts/training/part3_labeller_cluster.sh  sha256:8da6779b7b375019997054941a810cd8501ed91fd38ab56e1e3ac5bfeec5877d ; src/rime/part3_reader/labeller/make_labeller_v4.sh  sha256:eb81d80c11c4ba911f252dae9b4bffac1b4d389f5e36fdbebc1b084d451392d7
-data: data/messy_hi_v5.jsonl  sha256:0ae9db5703ccee5032d8eca5141826d5310086173a3ccfcc9ae0679055497537 ; data/messy_ta_v5.jsonl  sha256:0af0c25ee54f0e20b366a384f9f29b1e8a9572cbbbae3c23931c36e29f8436c4 ; ambig_final.jsonl  sha256:c29a24639c7b109719f554926edbc9dbfd4a3b99cf536ff805e2e933134989a7 ; esense_raw.jsonl  sha256:251e71fec06d4fecbb7b55a074bcb1f62e6e833eb0480f3ce5ef267e7df1c512 ; mappings_v9_hi_ta.jsonl  sha256:fe58ed19404e3a7165fa733d018a4e8f62fd2990d0e93a6705bf6378b19816d8
+data: data/messy_hi_v5.jsonl  sha256:0ae9db5703ccee5032d8eca5141826d5310086173a3ccfcc9ae0679055497537 ; data/messy_ta_v5.jsonl  sha256:0af0c25ee54f0e20b366a384f9f29b1e8a9572cbbbae3c23931c36e29f8436c4 ; ambig_final.jsonl  sha256:c29a24639c7b109719f554926edbc9dbfd4a3b99cf536ff805e2e933134989a7 ; esense_raw.jsonl  sha256:251e71fec06d4fecbb7b55a074bcb1f62e6e833eb0480f3ce5ef267e7df1c512 ; mappings_v9_hi_ta.jsonl  sha256:fe58ed19404e3a7165fa733d018a4e8f62fd2990d0e93a6705bf6378b19816d8 ; gold_v4_xlit/pairs_finetuned_v4_hi.jsonl  sha256:707a57f21efa91140ddaabd5c7e81a38068538f01f68a6a8679af6e830bb5d25 ; gold_v4_xlit/pairs_finetuned_v4_ta.jsonl  sha256:c88708fe1cb8436afbded573f54a36a13c6e7cd1640e3a0f0d127f82b974b579
 
 [P4-SYSTEM]  our evaluator  (system)
 checkpoints:

@@ -8,7 +8,7 @@ freeze_time_ist: 2026-12-02 22:00 IST
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: f02627e37d351c414f6f9fca9e0ff15cf7daa6c6
+code_commit: 696ed96a4e86cb01bab725c081e27aa284b414f2
 code_commit_clean: yes; later commits change only submission/endterm/freeze.txt and submission/endterm/freeze_part1.txt
 environment_locks:
   - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
