@@ -8,7 +8,7 @@ freeze_time_ist: 2026-12-02 23:00 IST
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: ced6a1b8c307aa2151d5af3243cd34f56f89061c
+code_commit: 21acb7e8aaa3f936b6178dc6d8c8b563a0f832cd
 code_commit_clean: yes; later commits change only submission/endterm/freeze.txt and submission/endterm/freeze_part1.txt
 environment_locks:
   - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
@@ -203,11 +203,11 @@ settings: configs/part3_reader/labeller_v4.json  sha256:00cfd4bef1fd020e65cd2887
 [P3-BASELINE]  sarvamai/sarvam-m + frozen baseline prompt + pre-Part-3 voice  (scored baseline)
 llm: sarvamai/sarvam-m@01534a53c46f2788e392dbb3d994e0fa8f04d3fd  (24B, Apache-2.0)
 llm_checkpoint_files: <PENDING_PART_3: SHA-256 of each sarvam-m weight, tokenizer and config file from the server>
-precision: <PENDING_PART_3: 4-bit or higher; state the precision used>
+precision: fp16 (no quantization)
 prompt_file: configs/part3_reader/sarvam_m_appendix_c_prompt.txt  sha256:1ae0404628f9746b66fa07f4214beba1d1e8f1d90c2f9a048e074af289a28238
 llm_settings: prompt with {reply} replaced by the raw reply as the only user message; no system message; the model's own chat template; thinking off; greedy decoding (temperature 0, 1 beam, no repetition penalty); max_new_tokens 1024; special tokens removed; only the newly generated text goes to the voice, unchanged
 voice_pre_p3_checkpoint: omnivoice_lora_merged, identical to voice_checkpoint of [P3-SYSTEM] (the reader changes no voice weights); omnivoice_lora_merged/model.safetensors  sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
-command: <PENDING_PART_3: no sarvam-m baseline runner in the code commit>
+command: python -B scripts/inference/part3_sarvam_baseline/rewrite_dataset_sarvam_v100_pairs_timing.py --data-dir inputs/part3 --model models/sarvam-m --max-new-tokens 1024  (models/sarvam-m = snapshot of sarvamai/sarvam-m@01534a53c46f2788e392dbb3d994e0fa8f04d3fd)
 seed: none for the LLM (greedy); voice <PENDING_PART_3: set with the baseline runner>
 
 [P3-TRAINING-DATA-LLMS]  every LLM that generated Part 3 training data
