@@ -141,7 +141,11 @@ class Part1FreezeDocumentTests(unittest.TestCase):
         paths = [
             ROOT / "submission/endterm/freeze_part1.txt",
             ROOT / "submission/endterm/freeze.txt",
+            ROOT / "submission/endterm/freeze_template.txt",
             ROOT / "submission/endterm/README.md",
+            ROOT / "environments/voice/requirements-omnivoice.lock",
+            ROOT / "environments/data/requirements-p1-asr.txt",
+            ROOT / "environments/data/requirements-p1-vad.txt",
             ROOT / "configs/part1_data/part1_voice_raw.json",
             ROOT / "configs/part1_data/reproduce_part1.json",
             ROOT / "configs/part1_data/quality_gate_policy.v1.json",
@@ -170,37 +174,54 @@ class Part1FreezeDocumentTests(unittest.TestCase):
         freeze_p1 = ROOT / "submission/endterm/freeze_part1.txt"
         if not freeze.exists():
             return
+        repo_checks = {
+            "submission/endterm/part1/pipeline_manifest.csv": "582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57",
+            "submission/endterm/part1/baseline_pipeline_manifest.csv": "271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36",
+            "environments/data/requirements-p1-asr.txt": hashlib.sha256((ROOT / "environments/data/requirements-p1-asr.txt").read_bytes()).hexdigest(),
+            "environments/data/requirements-p1-vad.txt": hashlib.sha256((ROOT / "environments/data/requirements-p1-vad.txt").read_bytes()).hexdigest(),
+            "environments/voice/requirements-omnivoice.lock": hashlib.sha256((ROOT / "environments/voice/requirements-omnivoice.lock").read_bytes()).hexdigest(),
+            "src/rime/common/protocol.py": hashlib.sha256((ROOT / "src/rime/common/protocol.py").read_bytes()).hexdigest(),
+            "configs/part1_data/quality_gate_policy.v1.json": hashlib.sha256((ROOT / "configs/part1_data/quality_gate_policy.v1.json").read_bytes()).hexdigest(),
+            "configs/part1_data/denoising.json": hashlib.sha256((ROOT / "configs/part1_data/denoising.json").read_bytes()).hexdigest(),
+            "configs/part1_data/reproduce_part1.json": hashlib.sha256((ROOT / "configs/part1_data/reproduce_part1.json").read_bytes()).hexdigest(),
+            "configs/part1_data/part1_voice_raw.json": hashlib.sha256((ROOT / "configs/part1_data/part1_voice_raw.json").read_bytes()).hexdigest(),
+            "configs/omnivoice/cfg_lora_gpu0.json": hashlib.sha256((ROOT / "configs/omnivoice/cfg_lora_gpu0.json").read_bytes()).hexdigest(),
+            "configs/omnivoice/data_config_37h.json": hashlib.sha256((ROOT / "configs/omnivoice/data_config_37h.json").read_bytes()).hexdigest(),
+            "scripts/run_part1.sh": hashlib.sha256((ROOT / "scripts/run_part1.sh").read_bytes()).hexdigest(),
+            "scripts/data/prepare_omnivoice_37h_jsonl.py": hashlib.sha256((ROOT / "scripts/data/prepare_omnivoice_37h_jsonl.py").read_bytes()).hexdigest(),
+            "scripts/training/export_standalone_models.sh": hashlib.sha256((ROOT / "scripts/training/export_standalone_models.sh").read_bytes()).hexdigest(),
+            "scripts/inference/omnivoice_anchor_probe.py": hashlib.sha256((ROOT / "scripts/inference/omnivoice_anchor_probe.py").read_bytes()).hexdigest(),
+            "scripts/evaluation/build_probe_items.py": hashlib.sha256((ROOT / "scripts/evaluation/build_probe_items.py").read_bytes()).hexdigest(),
+            "scripts/evaluation/select_part1_eval.py": hashlib.sha256((ROOT / "scripts/evaluation/select_part1_eval.py").read_bytes()).hexdigest(),
+            "configs/part2_voice/native_tempo_mai.json": hashlib.sha256((ROOT / "configs/part2_voice/native_tempo_mai.json").read_bytes()).hexdigest(),
+        }
+        code_commits = []
         for doc in (freeze, freeze_p1):
-            text = doc.read_text(encoding="utf-8")
+            raw = doc.read_bytes()
+            self.assertNotIn(b"\r", raw, f"CR byte found in {doc.name}")
+            text = raw.decode("utf-8")
             # Verified split counts must be present, never the stale 22,055 / 500 error
             self.assertIn("22,355 train / 200 validation", text)
             self.assertIn("9,936 train / 95 validation", text)
             self.assertNotIn("22,055", text)
+            self.assertNotIn("/home/", text)
+            self.assertNotIn("/Users/", text)
+            self.assertIn("{OFFICIAL_SEED}", text)
             self.assertIn("lora_modules_to_save", text)
             self.assertIn("omnivoice.cli.merge_lora", text)
-            self.assertIn("configs/part1_data/part1_voice_raw.json", text)
-            self.assertIn("scripts/evaluation/select_part1_eval.py", text)
+            self.assertIn("[P1-PRECISION-BASELINE]", text)
+            self.assertIn("[P1-PIPELINE]", text)
+            self.assertIn("[P1-VOICE-SYSTEM]", text)
+            self.assertIn("[P1-VOICE-GAIN-BASELINE]", text)
 
-            # Verify every repo file SHA-256 cited alongside a known repo path
-            repo_checks = {
-                "submission/endterm/part1/pipeline_manifest.csv": "582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57",
-                "submission/endterm/part1/baseline_pipeline_manifest.csv": "271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36",
-                "configs/part1_data/quality_gate_policy.v1.json": hashlib.sha256((ROOT / "configs/part1_data/quality_gate_policy.v1.json").read_bytes()).hexdigest(),
-                "configs/part1_data/part1_voice_raw.json": hashlib.sha256((ROOT / "configs/part1_data/part1_voice_raw.json").read_bytes()).hexdigest(),
-                "configs/omnivoice/cfg_lora_gpu0.json": hashlib.sha256((ROOT / "configs/omnivoice/cfg_lora_gpu0.json").read_bytes()).hexdigest(),
-                "scripts/inference/omnivoice_anchor_probe.py": hashlib.sha256((ROOT / "scripts/inference/omnivoice_anchor_probe.py").read_bytes()).hexdigest(),
-                "scripts/evaluation/build_probe_items.py": hashlib.sha256((ROOT / "scripts/evaluation/build_probe_items.py").read_bytes()).hexdigest(),
-                "scripts/evaluation/select_part1_eval.py": hashlib.sha256((ROOT / "scripts/evaluation/select_part1_eval.py").read_bytes()).hexdigest(),
-                "configs/part2_voice/native_tempo_mai.json": hashlib.sha256((ROOT / "configs/part2_voice/native_tempo_mai.json").read_bytes()).hexdigest(),
-            }
             for rel, actual_sha in repo_checks.items():
-                self.assertIn(rel, text)
+                self.assertIn(rel, text, f"Missing {rel} in {doc.name}")
                 self.assertIn(actual_sha, text, f"Hash mismatch or missing for {rel} in {doc.name}")
 
-            # Verify frozen code commit exists and zero code/config/manifest files differ from it to HEAD
-            m = re.search(r"Frozen Part 1 code/config/manifest commit:\s*([0-9a-f]{40})", text)
+            m = re.search(r"(?:code_commit:|Frozen Part 1 code/config/manifest commit:)\s*([0-9a-f]{40})", text)
             self.assertIsNotNone(m, f"Missing 40-char frozen code commit in {doc.name}")
             code_sha = m.group(1)
+            code_commits.append(code_sha)
             subprocess.run(["git", "cat-file", "-e", f"{code_sha}^{{commit}}"], cwd=ROOT, check=True)
             diff = subprocess.run(["git", "diff", "--name-only", f"{code_sha}..HEAD"],
                                   cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
@@ -210,6 +231,31 @@ class Part1FreezeDocumentTests(unittest.TestCase):
                 "submission/endterm/README.md",
             }
             self.assertTrue(set(diff) <= allowed_doc_only, f"Non-doc files changed after frozen commit {code_sha}: {diff}")
+        self.assertEqual(code_commits[0], code_commits[1])
+
+        # Verify freeze.txt follows all freeze_template.txt sections cleanly without unreplaced Part 1/global placeholders
+        f_text = freeze.read_text(encoding="utf-8")
+        for header in (
+            "1. CODE",
+            "2. PART 1 MANIFESTS",
+            "3. SEEDS AND SELECTION",
+            "4. SYSTEMS AND BASELINES",
+            "5. FIXED SCORING TOOLS",
+        ):
+            self.assertIn(header, f_text)
+        p1_only = f_text.split("[P2-SYSTEM]", 1)[0]
+        allowed_angles = {
+            "<PENDING_PART_2>", "<PENDING_PART_3>", "<PENDING_PART_4>", "<PENDING_PART_2_3_4_SELECTION>",
+            "<environments/part2_voice/requirements.lock>", "<environments/part3_reader/requirements.lock>",
+            "<environments/part4_evaluator/requirements.lock>",
+            "<tag>", "<out_dir>", "<selection_dir>", "<pooled_mai_sentences.csv>", "<pooled_speakers.csv>",
+            "<speaker_enrollment_lang>", "<enrollment_ref_text.json>", "<items_dir>", "<enrollment_dir>",
+            "<omni_base_dir>", "<step4000_ckpt_dir>", "<merged_our_dir>", "<merged_base_dir>",
+            "<speaker_id>", "<sentence_id>",
+        }
+        found_angles = set(re.findall(r"<[^>\n]+>", p1_only))
+        unexpected = found_angles - allowed_angles
+        self.assertEqual(unexpected, set(), f"Unexpected template placeholders before [P2-SYSTEM]: {unexpected}")
 
 
 if __name__ == "__main__":
