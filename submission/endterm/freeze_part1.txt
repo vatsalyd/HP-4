@@ -8,7 +8,7 @@ freeze_time_ist: 2026-12-02 22:00 IST
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: 13a4646759f381b1ef8c898419122bf1889fa62f
+code_commit: 94514b893185b4233065363e749b5cd2c650d97b
 code_commit_clean: yes (doc-only commit immediately on top adds submission/endterm/freeze.txt, submission/endterm/freeze_part1.txt, submission/endterm/README.md; zero changes to code, configs, env locks, tests or manifests)
 environment_locks:
   - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
@@ -106,7 +106,7 @@ settings: configs/part1_data/part1_voice_raw.json sha256:b5b093390c5a1c694118aea
 
 [P1-VOICE-GAIN-BASELINE]  same TTS recipe trained on baseline_pipeline_manifest.csv  (reported baseline)
 starting_checkpoint: k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4  sha256:730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
-trained_on: submission/endterm/part1/baseline_pipeline_manifest.csv  split: 9,936 train / 95 validation = 10,031 total (18.2615 h / 0.1758 h tokenized)  steps:4000  (system steps:4000; matched; identical LoRA recipe incl. lora_modules_to_save, identical hyperparameters & seed 42; data_config_baseline.json sha256:ac6ee03017d70773010b8dfe44ae13c084c9336b2debbf74371aa55cf70a3a8a, initial_config sha256:453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d)
+trained_on: submission/endterm/part1/baseline_pipeline_manifest.csv  split: 9,936 train / 95 validation = 10,031 total (18.2615 h / 0.1758 h tokenized)  steps:4000  (system steps:4000; matched; identical LoRA recipe incl. lora_modules_to_save, identical hyperparameters & seed 42; configs as loaded by the run: data_config_baseline.json sha256:ac6ee03017d70773010b8dfe44ae13c084c9336b2debbf74371aa55cf70a3a8a, initial_config sha256:453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d; repo copies with only the absolute host prefix removed: configs/omnivoice/cfg_lora_baseline.json sha256:ce59f30b29aa59fa9899c2027b9869a74f92dbfe365f123b8478f8ce37c9d9c0 , configs/omnivoice/data_config_baseline.json sha256:817c3836d254537685fe73cd1d9116ebcdcc94b1a746028c60913bb1ba0cf9ad ; tokenized from baseline_train.jsonl sha256:18cae20d9c3e9ab4a805aa78579b6d34cf3a466bc6fc46c8e16f6c401a540f4d , baseline_dev.jsonl sha256:468b6c7365d666eccedeeb95bc0bf0b1566f597858f2672ad9878d8ac0423a6f)
 checkpoints:
   - ckpt4000/adapter_model.safetensors           sha256:fc2771eb810fbb3b7a5d76b3be55a79f41cf712a4179710dfca35cfc01d7adcf  source:trained:ft_baseline10k_lora_step4000
   - ckpt4000/adapter_config.json                 sha256:fcaaa517c171458831a278a660c6aa0b286cf77e019c4977e41df45a320698fc  source:trained:ft_baseline10k_lora_step4000
@@ -114,7 +114,7 @@ checkpoints:
   - ckpt4000/train_config.json                   sha256:453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d  source:trained:ft_baseline10k_lora_step4000
   - merged/model.safetensors                     sha256:950a528f1ea4dfe40f3884e990207760817adfbf5016f882e2dd998695889788  source:trained:ft_baseline10k_lora_merged_step4000
   - merged/audio_tokenizer/model.safetensors     sha256:fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  source:trained:ft_baseline10k_lora_merged_step4000
-training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config cfg_lora_baseline.json --data_config data_config_baseline.json --output_dir <out_dir> && python -m omnivoice.cli.merge_lora --base_model <omni_base_dir> --lora_adapter <step4000_ckpt_dir> --output_dir <merged_base_dir>
+training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config configs/omnivoice/cfg_lora_baseline.json --data_config configs/omnivoice/data_config_baseline.json --output_dir <out_dir> && python -m omnivoice.cli.merge_lora --base_model <omni_base_dir> --lora_adapter <step4000_ckpt_dir> --output_dir <merged_base_dir>
 command: python -B scripts/evaluation/build_probe_items.py --refs <enrollment_ref_text.json> --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir> && python -B scripts/inference/omnivoice_anchor_probe.py --config configs/part1_data/part1_voice_raw.json --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <merged_base_dir> --out <out_dir>
 seed: 20261123
 
