@@ -12,6 +12,8 @@ configs/omnivoice/*.json text eol=lf
 # Part 2 and Part 4 configs are named by hash in submission/endterm/freeze.txt.
 configs/part2_voice/*.json text eol=lf
 configs/part4_evaluator/*.json text eol=lf
+# The frozen Part 3 baseline prompt is named by hash in submission/endterm/freeze.txt.
+configs/part3_reader/*.txt text eol=lf
 # The Part 1 voice generation scripts are named by hash in submission/endterm/freeze*.txt; keep their exact bytes.
 scripts/inference/omnivoice_anchor_probe_p1.py -text
 scripts/evaluation/build_probe_items_p1.py -text
