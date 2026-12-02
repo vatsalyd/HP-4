@@ -1,126 +1,135 @@
-Team 9984 - Rime Track 1 - freeze.txt (Part 1: Maithili)
-Compiled 2026-12-02 for the End-Term Freeze / Part 1 submission.
+FREEZE — Team 9984 — Rime, Track 1 (Part 1: Maithili Extract)
+team_code: 9984
+track: 1
+part1_language: Maithili (mai)
+lead_part: 3
+freeze_time_ist: 2026-12-02 22:00 IST
 
-== Frozen code commit
-Frozen Part 1 code/config/manifest commit: 63ddcee72781dca201edc516d993a8c8e8bdbe94
-Milestone commits in ancestry on this branch:
-  9b5a498d71b7e89b81eef3837ad339d4abdebf58  Part 1 pipeline code, master script and both manifests
-  3266f4c44e5448ab2f2d18d12c46abd5891fe621  Part 1 voice generation code and initial freeze_part1.txt
-Note: submission/endterm/freeze.txt, submission/endterm/freeze_part1.txt and submission/endterm/README.md are
-committed immediately on top of 63ddcee72781dca201edc516d993a8c8e8bdbe94 on branch part1-freeze (zero changes
-to code, configs, scripts, tests, or manifests after 63ddcee72781dca201edc516d993a8c8e8bdbe94).
+---------------------------------------------------------------------
+1. CODE
+---------------------------------------------------------------------
+code_commit: 13a4646759f381b1ef8c898419122bf1889fa62f
+code_commit_clean: yes (doc-only commit immediately on top adds submission/endterm/freeze.txt, submission/endterm/freeze_part1.txt, submission/endterm/README.md; zero changes to code, configs, env locks, tests or manifests)
+environment_locks:
+  - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
+  - environments/data/requirements-p1-vad.txt  sha256:8761779950d770db405e2bc166e81c0dc9a5e94faefd931d83bdbfb172bc6317
+  - environments/voice/requirements-omnivoice.lock  sha256:05a0abe6f9e20b016f8b6286b4715f5c247913d91435824cca652d2e27396f30
+python: 3.11.17   torch: 2.5.1+cu121 (P1 pipeline) / 2.8.0+cu126 (P1 voice)   cuda: 12.1 / 12.6   gpu: Tesla V100-PCIE-32GB (P1 pipeline & 37h P1 voice) / NVIDIA GeForce RTX 3060 (P1 baseline 10k voice)
 
-== Both complete Part 1 manifests (SHA-256)
-submission/endterm/part1/pipeline_manifest.csv           582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57  22,555 pairs, 37.05 h (37.0492 h; tiers H+ 623 / H 3,840 / A 3,716 / B 14,376; unique sorted segment_id)
-submission/endterm/part1/baseline_pipeline_manifest.csv  271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36  10,031 pairs, 18.44 h (18.4372 h; unique sorted pair_id)
-Verify manifests and frozen intermediates:
-  bash scripts/run_part1.sh verify
-Verification config: configs/part1_data/reproduce_part1.json  d57dbf185cb4655f08a8664b0f53147fb862346da33c4e89f8e4c5958c7e89cc
+---------------------------------------------------------------------
+2. PART 1 MANIFESTS (complete, unchanged, sorted by key; both go in code.zip)
+---------------------------------------------------------------------
+submission/endterm/part1/pipeline_manifest.csv           sha256:582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57  rows:22555  hours:37.05  (37.0492 h; tiers H+ 623 / H 3,840 / A 3,716 / B 14,376; unique sorted segment_id; exact data P1-VOICE-SYSTEM trained on)
+submission/endterm/part1/baseline_pipeline_manifest.csv  sha256:271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36  rows:10031  hours:18.44  (18.4372 h; unique sorted pair_id)
+verify_command: bash scripts/run_part1.sh verify
+verify_config: configs/part1_data/reproduce_part1.json  sha256:d57dbf185cb4655f08a8664b0f53147fb862346da33c4e89f8e4c5958c7e89cc
 
-== Part 1 data pipeline (our system) and precision baseline
-Source data pool: ARTPARK-IISc/Vaani at revision 9e6ed4f94f7060e633cbc500480623ae7521522c, config audio/Maithili.
-Our pipeline command (scripts/run_part1.sh  46d32c08fdcd1edfc1d83af6e30afa50cc12e8106ee3ddbfca1070081a409055):
-  bash scripts/run_part1.sh full <tag>
-Precision-baseline pipeline command (no trained weights; deterministic Clarified PS 7-step baseline):
-  bash scripts/run_part1.sh baseline <new_dir>
-  (invokes baselines/week1/reproduction/notebooks/rime_cli.py build-baseline --output <new_dir>)
-Frozen pipeline settings: RESPIN Maithili-minus-Hindi score >= 0.4, 2.5-15 s speech, 6-20 characters/s,
-clipped fraction <= 0.001, agreement threshold 0.05 (tiers H+/H/A/B), quality gate policy
-configs/part1_data/quality_gate_policy.v1.json (35ee9edae93c51946b64c2dd8a75ee2629511a48041ae6bb4ef53301f5c3488f);
-base pipeline config configs/part1_data/denoising.json (5458d4a90c7d26e16e18927ffdf13a512ed003c6f046e32f7c110f007acb2aa2).
-DeepFilterNet and Vaani-trained KenLM are excluded.
+---------------------------------------------------------------------
+3. SEEDS AND SELECTION (Part 1)
+---------------------------------------------------------------------
+official_seed: {OFFICIAL_SEED}  (released by the organisers with the inputs; used only for Appendix A selection)
+selection_and_bootstrap_code: scripts/evaluation/select_part1_eval.py  sha256:ead298203bd2be79ba0990dc4ae3b2bdcfb1a2335b15724b438cb75523956320 ; src/rime/common/protocol.py  sha256:d70d0d791ba2aeecefaa8b52d6d2c80346417ed91458c85fa6d9802bbb88b458
+selection_command: python -B scripts/evaluation/select_part1_eval.py pairs --seed {OFFICIAL_SEED} --out <selection_dir> && python -B scripts/evaluation/select_part1_eval.py voice --seed {OFFICIAL_SEED} --sentences <pooled_mai_sentences.csv> --speakers <pooled_speakers.csv> --exclude-team 9984 --out <selection_dir>
 
-Part 1 pipeline model revisions and weight SHA-256 hashes:
-  pyannote/segmentation-3.0 rev e66f3d3b9eb0873085418a7b813d3b369bf160bb:
-    pytorch_model.bin                 da85c29829d4002daedd676e012936488234d9255e65e86dfab9bec6b1729298
-  ai4bharat/indic-conformer-600m-multilingual rev 2a77d305038dfc502fd9464e7d028b90381976cb (RNN-T):
-    assets/encoder.onnx               566309af834aeea4df55600df42c804cde8a0746dada9592b5f0097ef387122f
-    assets/rnnt_decoder.onnx          e16e1c9db75c3b42dad4b8b791ff257f1866f1d01947c133c230ffded1f6115a
-    assets/joint_enc.onnx             123a28f8442b30241a871f2a34f71f6273653df153ffe40e6cfdecd14aad34b0
-    assets/joint_pred.onnx            54ce89785b9241475662646c2f1ca10e1e627e79661bcb2b80ede8a733495788
-    assets/joint_pre_net.onnx         74f0bc758ef6a467392522726ff7ca1f74e931d962b33a9e92f7bcd7e260d501
-    assets/joint_post_net_mai.onnx    f2b450c2c189e993896ceccd9c21eeb8b59bd7578372be02434bff93fe60ee7d
-  dhasmana/Maithili-w2v-bert-2.0 rev dcb67361b18521ce227d57033f86706c568f8c71 (alpha 0.3, beta 2.0, beam 64):
-    model.safetensors                 06d29eb4c4dd527e286fbdc747561670d7e26f2d2f05f7dd71fb7f73b651d679
-  RESPIN/Language_Model_Maithili rev 178cd5024b58890d762d4f226474cbd5e20709f8:
-    mai.bin                           bd12313e3722a808732d46026dbd25e042af1a152fcf89abcb132d693427c74e
-  RESPIN/Language_Model_Hindi rev 1dde11bdd9fc313378c491c2789e62f585cb31f8:
-    hin.bin                           c1fa024d03a938bac3289c92617c59383f310916876f5370853967479803c65e
-  torchaudio.pipelines.SQUIM_OBJECTIVE:
-    squim_objective_dns2020.pth       2c54586fea83fb5eb5394d710038ee89f55cab7011a5bf730bebed4c8777e828
+---------------------------------------------------------------------
+4. PART 1 SYSTEMS AND BASELINES
+---------------------------------------------------------------------
 
-== Part 1 voice: base model (shared by our system and the baseline)
-k2-fsa/OmniVoice revision c5fdb5ccb189668d56333f77ba2629f4cd7535f4, code commit 08be0b4ccbac3e13e374e86fbfead4b4cac343e2:
-  model.safetensors                   730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa
-  audio_tokenizer/model.safetensors   fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
-  Qwen3-0.6B model.safetensors        f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b
+[P1-PRECISION-BASELINE]  baseline pipeline -> baseline_pipeline_manifest.csv  (scored baseline)
+definition: PS Part 1 seven-step baseline manifest, unchanged
+pool: ARTPARK-IISc/Vaani@9e6ed4f94f7060e633cbc500480623ae7521522c  audio/Maithili/
+checkpoints: none (deterministic rules/cleanup/VAD-free Vaani baseline; no ASR or acoustic scorer weights)
+command: bash scripts/run_part1.sh baseline <out_dir>
+seed: none (deterministic)
+output: submission/endterm/part1/baseline_pipeline_manifest.csv  sha256:271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36
 
-== Part 1 voice: our system (37h pipeline_manifest.csv LoRA, step 4,000)
-Split & tokenization: scripts/data/prepare_omnivoice_37h_jsonl.py (cf2bf25dd4a730cd8fb3817dc43999c2842c083fd372162bf49d5dc65e0c065c)
-on submission/endterm/part1/pipeline_manifest.csv -> 22,355 train / 200 validation pairs = 22,555 total
-(deterministic SHA-256 sort of "dev_selection|" + segment_id; 37.9151 h train / 0.3582 h validation tokenized).
-Config files:
-  configs/omnivoice/cfg_lora_gpu0.json    f2d7008177dcdb8c75eceffa53533195641f02920f7fd1e1943f1b531e89ba55
-  configs/omnivoice/data_config_37h.json  dd9e6197fd38f09f7381fff1d8dbadbe9215c44ac02aa214409424f294518062
-Recipe: LoRA r 16, alpha 32, dropout 0.05, bias none, targets q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj,
-lora_modules_to_save audio_embeddings/audio_heads; learning rate 1e-4 cosine, warmup_ratio 0.01, weight_decay 0.01,
-max_grad_norm 1.0, 5,000 steps (checkpoint 4,000 selected; eval loss 4.1497), batch_tokens 2,048 x gradient_accumulation 4,
-max_sample_tokens 2,000, min_sample_tokens 25, max_batch_size 64, language_ratio 0.8, drop_cond_ratio 0.1,
-prompt_ratio_range [0.0, 0.3], mask_ratio_range [0.0, 1.0], codebook weights 8,8,6,6,4,4,2,2, bf16, sdpa, seed 42.
-Training command:
-  CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train \
-      --train_config configs/omnivoice/cfg_lora_gpu0.json --data_config configs/omnivoice/data_config_37h.json --output_dir <out_dir>
-Step 4,000 checkpoint:
-  adapter_model.safetensors           71d76d34647ef2267b72ef9c1b4ff685b85026174e18b526ce1b008116f3c5e6
-  model.safetensors                   92e37c12a6ec3f1bd3347d1665bfc07f4152419c108252b81cc5d561cc74c8a9
-Merge command (deterministic standalone HF format, scripts/training/export_standalone_models.sh  67afa490fe8d29f3427bbcc29c498eceebb1658ea66eba3011907e3e60c4e858):
-  python -m omnivoice.cli.merge_lora --base_model <OmniVoice dir> --lora_adapter <our checkpoint-4000> --output_dir <our merged dir>
-Merged standalone model:
-  model.safetensors                   c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
-  audio_tokenizer/model.safetensors   fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
+[P1-PIPELINE]  our pipeline -> pipeline_manifest.csv  (system)
+pool: ARTPARK-IISc/Vaani@9e6ed4f94f7060e633cbc500480623ae7521522c  audio/Maithili/
+checkpoints:
+  - vad/pytorch_model.bin                    sha256:da85c29829d4002daedd676e012936488234d9255e65e86dfab9bec6b1729298  source:pyannote/segmentation-3.0@e66f3d3b9eb0873085418a7b813d3b369bf160bb
+  - vad/config.yaml                          sha256:fa65a47a751602f04cc570135007d76859b69e8f9f1bfdf5878a5145980d4263  source:pyannote/segmentation-3.0@e66f3d3b9eb0873085418a7b813d3b369bf160bb
+  - asr/assets/encoder.onnx                  sha256:566309af834aeea4df55600df42c804cde8a0746dada9592b5f0097ef387122f  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/rnnt_decoder.onnx             sha256:e16e1c9db75c3b42dad4b8b791ff257f1866f1d01947c133c230ffded1f6115a  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/joint_enc.onnx                sha256:123a28f8442b30241a871f2a34f71f6273653df153ffe40e6cfdecd14aad34b0  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/joint_pred.onnx               sha256:54ce89785b9241475662646c2f1ca10e1e627e79661bcb2b80ede8a733495788  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/joint_pre_net.onnx            sha256:74f0bc758ef6a467392522726ff7ca1f74e931d962b33a9e92f7bcd7e260d501  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/joint_post_net_mai.onnx       sha256:f2b450c2c18993896ceccd9c21eeb8b59bd7578372be02434bff93fe60ee7d  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/vocab.json                    sha256:eda380b3ba4507cb0850b6d0666298babe07eaf3f299b2d08f91db4b491a59bf  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/assets/language_masks.json           sha256:de02a9384ef897b7f97cd416d7f27238e0cb9bf252c56e4a34db562eccf75a63  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/config.json                          sha256:e73ac7c3bb85d735b4de38dc275c5f99cfa13824d89a9bb7767824ffb441f4c9  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr/model_onnx.py                        sha256:700f1897493f68fc522ce73dd7f91aa39b28fc20285d3d635e92de241b3910ae  source:ai4bharat/indic-conformer-600m-multilingual@2a77d305038dfc502fd9464e7d028b90381976cb
+  - asr2/model.safetensors                   sha256:06d29eb4c4dd527e286fbdc747561670d7e26f2d2f05f7dd71fb7f73b651d679  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - asr2/config.json                         sha256:a4da6e246094116f501012cd02ca772d2027482bcd64929cbc3097a5be652b73  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - asr2/preprocessor_config.json            sha256:35dc9c7c24235e112d9a8ecb98435d130e00f08de5388cdac1c670db4e6c0ff3  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - asr2/vocab.json                          sha256:c332c5b4df943001049f880b55694070a459f2fb60813d9b9d122d72b87dad01  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - asr2/tokenizer_config.json               sha256:23a6c57ba54ebe9c28c9feb990973b7f71d8855e7b2814a88225f831813821f1  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - asr2/special_tokens_map.json             sha256:f17f705b191ddb9aef0b42e40869d325d79b2a1e229e0d51d72698b5d3e4fc90  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - asr2/added_tokens.json                   sha256:9f13084b734cf4ea2b7aa6d915d0efab46069003d0b8acf440ffd93cf42ded45  source:dhasmana/Maithili-w2v-bert-2.0@dcb67361b18521ce227d57033f86706c568f8c71
+  - lid_mai/kenlm_models/mt.bin (mai.bin)    sha256:bd12313e3722a808732d46026dbd25e042af1a152fcf89abcb132d693427c74e  source:RESPIN/Language_Model_Maithili@178cd5024b58890d762d4f226474cbd5e20709f8
+  - lid_hin/kenlm_models/hi.bin (hin.bin)    sha256:c1fa024d03a938bac3289c92617c59383f310916876f5370853967479803c65e  source:RESPIN/Language_Model_Hindi@1dde11bdd9fc313378c491c2789e62f585cb31f8
+  - gate/squim_objective_dns2020.pth         sha256:2c54586fea83fb5eb5394d710038ee89f55cab7011a5bf730bebed4c8777e828  source:torchaudio.pipelines.SQUIM_OBJECTIVE
+command: bash scripts/run_part1.sh full <tag>
+settings: scripts/run_part1.sh sha256:46d32c08fdcd1edfc1d83af6e30afa50cc12e8106ee3ddbfca1070081a409055 ; configs/part1_data/quality_gate_policy.v1.json sha256:35ee9edae93c51946b64c2dd8a75ee2629511a48041ae6bb4ef53301f5c3488f ; configs/part1_data/denoising.json sha256:5458d4a90c7d26e16e18927ffdf13a512ed003c6f046e32f7c110f007acb2aa2 (RESPIN mai-hin >= 0.4, 2.5-15 s, 6-20 chars/s, clip <= 0.001, agreement <= 0.05 tiers H+/H/A/B, w2v LM alpha 0.3 / beta 2.0 / beam 64; DeepFilterNet and Vaani KenLM excluded)
+seed: none (deterministic pipeline)
+output: submission/endterm/part1/pipeline_manifest.csv  sha256:582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57
 
-== Part 1 voice: voice-gain baseline (18.44h baseline_pipeline_manifest.csv LoRA, step 4,000)
-Split & tokenization: baseline_pipeline_manifest.csv -> 9,936 train / 95 validation pairs = 10,031 total
-(18.2615 h train / 0.1758 h validation tokenized; identical LoRA recipe including lora_modules_to_save,
-identical hyperparameters and seed 42, matched step count 4,000).
-Step 4,000 checkpoint:
-  adapter_model.safetensors           fc2771eb810fbb3b7a5d76b3be55a79f41cf712a4179710dfca35cfc01d7adcf
-  model.safetensors                   5c8f4531acedd64ec05ac00e9a1d6ebf8964ff30a0ba8a8e024614f1c2a62ed4
-Merge command (required before inference so OmniVoice.from_pretrained loads config.json and audio_tokenizer/):
-  python -m omnivoice.cli.merge_lora --base_model <OmniVoice dir> --lora_adapter <baseline checkpoint-4000> --output_dir <baseline merged dir>
-Merged standalone model (verified bitwise deterministic):
-  model.safetensors                   950a528f1ea4dfe40f3884e990207760817adfbf5016f882e2dd998695889788
-  audio_tokenizer/model.safetensors   fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
+[P1-VOICE-SYSTEM]  final system reading the 30 held-out Maithili sentences in the pooled speaker's voice  (system)
+checkpoints:
+  - base/model.safetensors                       sha256:730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/config.json                             sha256:5e359117e13b420c5e0c925d4aba650d624767131f1d1746928f8b850d5dc372  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/tokenizer.json                          sha256:408f669b7e2b045fdf54201d815bd364e6667dbd845115da81239c40bc6dcfd1  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/tokenizer_config.json                   sha256:49f78845596a82bf15c83673794bdf9f76f812b11f60ab6a2239d9be65b00676  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/chat_template.jinja                     sha256:a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/audio_tokenizer/model.safetensors       sha256:fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/audio_tokenizer/config.json             sha256:eefb20806f7104e77c9a5277c9df0f9bb8826b08eb1d4e8ab2b9829b6ef9fac1  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - base/audio_tokenizer/preprocessor_config.json sha256:ae61eea88558608ee2fa86d2aec9fce8d99a5ff75d09cb7651ccce21ae1d9084 source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+  - llm_init/model.safetensors                   sha256:f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b  source:Qwen/Qwen3-0.6B@c1899de289a04d12100db370d81485cdf75e47ca
+  - llm_init/config.json                         sha256:660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd  source:Qwen/Qwen3-0.6B@c1899de289a04d12100db370d81485cdf75e47ca
+  - llm_init/tokenizer.json                      sha256:aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4  source:Qwen/Qwen3-0.6B@c1899de289a04d12100db370d81485cdf75e47ca
+  - ckpt4000/adapter_model.safetensors           sha256:71d76d34647ef2267b72ef9c1b4ff685b85026174e18b526ce1b008116f3c5e6  source:trained:omnivoice_lora_37h_step4000
+  - ckpt4000/adapter_config.json                 sha256:153281ef15abcfbe1c324f9bb78042ab4b9695fd0df6392b681aa40bc29a306b  source:trained:omnivoice_lora_37h_step4000
+  - ckpt4000/model.safetensors                   sha256:92e37c12a6ec3f1bd3347d1665bfc07f4152419c108252b81cc5d561cc74c8a9  source:trained:omnivoice_lora_37h_step4000
+  - ckpt4000/train_config.json                   sha256:18587e734805fc3bd2b171c50b3f040c62ddc1205f0d74d92b900d4e3e9e2913  source:trained:omnivoice_lora_37h_step4000
+  - merged/model.safetensors                     sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff  source:trained:2_omnivoice_lora_merged
+  - merged/config.json                           sha256:9ca6c2b54509140ff27d49f4e5025c6311280c2e14d78bd41ae760f5a78cad2a  source:trained:2_omnivoice_lora_merged
+  - merged/tokenizer.json                        sha256:408f669b7e2b045fdf54201d815bd364e6667dbd845115da81239c40bc6dcfd1  source:trained:2_omnivoice_lora_merged
+  - merged/tokenizer_config.json                 sha256:0a36b8b56a6090efc92bb08e00b570ac2d2eaa4a8747a28beac1d98f876c7c49  source:trained:2_omnivoice_lora_merged
+  - merged/chat_template.jinja                   sha256:a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8  source:trained:2_omnivoice_lora_merged
+  - merged/audio_tokenizer/model.safetensors     sha256:fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  source:trained:2_omnivoice_lora_merged
+  - merged/audio_tokenizer/config.json           sha256:eefb20806f7104e77c9a5277c9df0f9bb8826b08eb1d4e8ab2b9829b6ef9fac1  source:trained:2_omnivoice_lora_merged
+  - merged/audio_tokenizer/preprocessor_config.json sha256:ae61eea88558608ee2fa86d2aec9fce8d99a5ff75d09cb7651ccce21ae1d9084 source:trained:2_omnivoice_lora_merged
+trained_on: submission/endterm/part1/pipeline_manifest.csv  split: 22,355 train / 200 validation = 22,555 total (37.9151 h / 0.3582 h tokenized via scripts/data/prepare_omnivoice_37h_jsonl.py sha256:cf2bf25dd4a730cd8fb3817dc43999c2842c083fd372162bf49d5dc65e0c065c; steps:4000; eval loss 4.1497)
+training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config configs/omnivoice/cfg_lora_gpu0.json --data_config configs/omnivoice/data_config_37h.json --output_dir <out_dir> && python -m omnivoice.cli.merge_lora --base_model <omni_base_dir> --lora_adapter <step4000_ckpt_dir> --output_dir <merged_our_dir>
+command: python -B scripts/evaluation/build_probe_items.py --refs <enrollment_ref_text.json> --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir> && python -B scripts/inference/omnivoice_anchor_probe.py --config configs/part1_data/part1_voice_raw.json --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <merged_our_dir> --out <out_dir>
+seed: 20261123  (per-item int(sha256("20261123|<speaker_id>/mai_<sentence_id>")) mod 2^31 set for python.random, numpy.random, torch and torch.cuda before each item)
+settings: configs/part1_data/part1_voice_raw.json sha256:b5b093390c5a1c694118aeacc1ae25d78e0c76db01ec834bab8f2afe958f9e4c ; scripts/evaluation/build_probe_items.py sha256:7a3dfdc89e82884fbfb6e7f69bb635d508861d8fbcfad44bb61a926530162ab5 ; scripts/inference/omnivoice_anchor_probe.py sha256:6d69ff128bd414ab82775e14f21433f5929b62bf7d4dbc5d1a19feac86db0e75 ; arm "raw" (unmodified tempo; native_shrink excluded for Part 1 Maithili; configs/part2_voice/native_tempo_mai.json sha256:10f145b22f01e939e4734f83152f63aadb36f65bb4323e779c14b2a1213647cc unused on 30 items); enrollment transcript via openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1 (task=transcribe, language=<speaker_enrollment_lang>, do_sample=False, num_beams=1, max_new_tokens=440, fp16); OmniVoice inference: fp16, batch 1, steps 32, guidance 2.0, t_shift 0.1, layer_penalty 5.0, position_temperature 5.0, greedy tokens, denoise, postprocess, PCM_16 WAV in <out_dir>/raw/ (30 files); training recipe: configs/omnivoice/cfg_lora_gpu0.json sha256:f2d7008177dcdb8c75eceffa53533195641f02920f7fd1e1943f1b531e89ba55 , configs/omnivoice/data_config_37h.json sha256:dd9e6197fd38f09f7381fff1d8dbadbe9215c44ac02aa214409424f294518062 , scripts/training/export_standalone_models.sh sha256:67afa490fe8d29f3427bbcc29c498eceebb1658ea66eba3011907e3e60c4e858 (LoRA r 16, alpha 32, dropout 0.05, bias none, targets q/k/v/o/gate/up/down_proj, lora_modules_to_save audio_embeddings/audio_heads, lr 1e-4 cosine, warmup_ratio 0.01, weight_decay 0.01, max_grad_norm 1.0, batch_tokens 2048 x grad_accum 4, bf16, sdpa, seed 42); omnivoice code commit 08be0b4ccbac3e13e374e86fbfead4b4cac343e2
 
-== Appendix A selection and Part 1 generation (400 sampled pairs + 30 held-out sentences, both voices)
-Selection & generation scripts and configs:
-  scripts/evaluation/select_part1_eval.py     ead298203bd2be79ba0990dc4ae3b2bdcfb1a2335b15724b438cb75523956320
-  scripts/evaluation/build_probe_items.py      7a3dfdc89e82884fbfb6e7f69bb635d508861d8fbcfad44bb61a926530162ab5
-  scripts/inference/omnivoice_anchor_probe.py  6d69ff128bd414ab82775e14f21433f5929b62bf7d4dbc5d1a19feac86db0e75
-  configs/part1_data/part1_voice_raw.json      b5b093390c5a1c694118aeacc1ae25d78e0c76db01ec834bab8f2afe958f9e4c
-  configs/part2_voice/native_tempo_mai.json    10f145b22f01e939e4734f83152f63aadb36f65bb4323e779c14b2a1213647cc  (kept for dev 160-item set; do not use on 30 items)
+[P1-VOICE-GAIN-BASELINE]  same TTS recipe trained on baseline_pipeline_manifest.csv  (reported baseline)
+starting_checkpoint: k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4  sha256:730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
+trained_on: submission/endterm/part1/baseline_pipeline_manifest.csv  split: 9,936 train / 95 validation = 10,031 total (18.2615 h / 0.1758 h tokenized)  steps:4000  (system steps:4000; matched; identical LoRA recipe incl. lora_modules_to_save, identical hyperparameters & seed 42; data_config_baseline.json sha256:ac6ee03017d70773010b8dfe44ae13c084c9336b2debbf74371aa55cf70a3a8a, initial_config sha256:453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d)
+checkpoints:
+  - ckpt4000/adapter_model.safetensors           sha256:fc2771eb810fbb3b7a5d76b3be55a79f41cf712a4179710dfca35cfc01d7adcf  source:trained:ft_baseline10k_lora_step4000
+  - ckpt4000/adapter_config.json                 sha256:fcaaa517c171458831a278a660c6aa0b286cf77e019c4977e41df45a320698fc  source:trained:ft_baseline10k_lora_step4000
+  - ckpt4000/model.safetensors                   sha256:5c8f4531acedd64ec05ac00e9a1d6ebf8964ff30a0ba8a8e024614f1c2a62ed4  source:trained:ft_baseline10k_lora_step4000
+  - ckpt4000/train_config.json                   sha256:453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d  source:trained:ft_baseline10k_lora_step4000
+  - merged/model.safetensors                     sha256:950a528f1ea4dfe40f3884e990207760817adfbf5016f882e2dd998695889788  source:trained:ft_baseline10k_lora_merged_step4000
+  - merged/audio_tokenizer/model.safetensors     sha256:fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  source:trained:ft_baseline10k_lora_merged_step4000
+training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config cfg_lora_baseline.json --data_config data_config_baseline.json --output_dir <out_dir> && python -m omnivoice.cli.merge_lora --base_model <omni_base_dir> --lora_adapter <step4000_ckpt_dir> --output_dir <merged_base_dir>
+command: python -B scripts/evaluation/build_probe_items.py --refs <enrollment_ref_text.json> --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir> && python -B scripts/inference/omnivoice_anchor_probe.py --config configs/part1_data/part1_voice_raw.json --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <merged_base_dir> --out <out_dir>
+seed: 20261123
 
-1) Select 200 pairs from each frozen manifest using organizer-released <eval_seed> (Appendix A):
-  python -B scripts/evaluation/select_part1_eval.py pairs --seed <eval_seed> --out <selection_dir>
-
-2) Select 30 held-out Maithili sentences and 1 pooled non-Maithili-team speaker (Appendix A):
-  python -B scripts/evaluation/select_part1_eval.py voice --seed <eval_seed> \
-      --sentences <pooled_mai_sentences.csv> --speakers <pooled_speakers.csv> --exclude-team 9984 --out <selection_dir>
-
-3) Transcribe the selected speaker enrollment clip into <enrollment_ref_text.json> using Whisper-large-v3:
-  Model: openai/whisper-large-v3 rev 06f233fe06e710322aca913c1bc4249a0d71fce1, task=transcribe,
-  language=<speaker enrollment language hi|ta|en>, do_sample=False, num_beams=1, max_new_tokens=440, fp16.
-
-4) Build the 30-item manifest and synthesize once per voice (<model> = our merged model or baseline merged model):
-  python -B scripts/evaluation/build_probe_items.py --refs <enrollment_ref_text.json> \
-      --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir>
-  python -B scripts/inference/omnivoice_anchor_probe.py --config configs/part1_data/part1_voice_raw.json \
-      --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <model> --out <out_dir>
-  Outputs used: <out_dir>/raw/ (30 PCM_16 WAV clips).
-
-Generation settings: arm "raw" (unmodified tempo from the enrollment prompt; native_shrink is NOT used for Part 1
-Maithili after listening checks observed dropped short words). OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1,
-layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess; fp16, batch 1, one output per
-sentence, PCM_16 WAV.
-Seed: per item, int(sha256("20261123|<speaker_id>/mai_<sentence_id>")) mod 2^31, set for python.random, numpy.random,
-torch and torch.cuda before each generation (build_probe_items.py --seed 20261123).
+---------------------------------------------------------------------
+5. FIXED SCORING / ENROLLMENT ASR MODEL (used for Part 1 enrollment transcription)
+---------------------------------------------------------------------
+cer: openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1
+  - model.safetensors          sha256:a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95
+  - config.json                sha256:ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b
+  - generation_config.json     sha256:fbdfa70135de9b1d31553393f14e80aaeb1936ea36576b2ba864055943c09d23
+  - preprocessor_config.json   sha256:7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711
+  - tokenizer.json             sha256:6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca
+  - tokenizer_config.json      sha256:844b642c73a91359722f47b35705f7174686df33d252695d8572cf9ac03a6389
+  - vocab.json                 sha256:e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387
+  - merges.txt                 sha256:2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6
+  - normalizer.json            sha256:bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd
+  - special_tokens_map.json    sha256:1c70773c078cb2ca96e0fcff113102f1d3e2b1504272c3bb63b035d4a6700d87
+  - added_tokens.json          sha256:3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0
