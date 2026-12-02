@@ -29,7 +29,7 @@ team_code: 9984
 track: 1
 part1_language: Maithili (mai)
 lead_part: 3
-freeze_time_ist: <YYYY-MM-DD HH:MM IST>
+freeze_time_ist: 2026-12-02 23:00 IST
 
 ---------------------------------------------------------------------
 1. CODE
@@ -112,8 +112,14 @@ checkpoints:
   - omnivoice_lora_merged/audio_tokenizer/model.safetensors  sha256:fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
   - omnivoice_lora_merged/audio_tokenizer/config.json  sha256:eefb20806f7104e77c9a5277c9df0f9bb8826b08eb1d4e8ab2b9829b6ef9fac1  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
   - omnivoice_lora_merged/audio_tokenizer/preprocessor_config.json  sha256:ae61eea88558608ee2fa86d2aec9fce8d99a5ff75d09cb7651ccce21ae1d9084  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
-  - <enrollment ASR: ARTPARK-IISc/SraVaani-1.0 files, one line each>  sha256:<64-hex>  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
-## SraVaani file hashes: run on the server: cd <hf snapshot of SraVaani-1.0@a7254684> && sha256sum $(find . -type f | sort)
+  - SraVaani-1.0/config.json  sha256:c794c314a7f82ee5b156f47ed35ccbbaed03fd8378ce1718b038300bd0eb325a  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/configuration_sravaani.py  sha256:d3ff324a779d9b5b916e9f4367b783ca2fab0ca3f82ef932eb956324b3e285fd  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/model-asr.fp16.ts  sha256:789a21b6df8b0bb2ea2cc1c120edbfd4b898d3a26e6c6673cca45d14b64a47f2  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/modeling_sravaani.py  sha256:1c9335a761ce890b43bd7b116a82caad703abcccd147fca812f1c9b7a936ccc8  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/model_meta.json  sha256:b3e7134ae4cb324f555f3a97d171fc0c0b25a7e102f8757a599f6025a3e94105  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/preproc.pt  sha256:8119ff424215f42c11eaf4e745c12bbe3076d5a037593ab523c1f15ef32f5b2f  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/processing_sravaani.py  sha256:2d6a08ca5a5bf97242e0abefa4f42a17d3cc492311600cce81df08b42970bfad  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
+  - SraVaani-1.0/tokenizer.model  sha256:0af4086ec53482ac0cef0375369cf4ce7bafaf8b0a7203e97d126d0599ab90a6  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
 enrollment_adaptation: none (no per-speaker training). Voice prompt = leading pieces of the enrollment (cut at its quietest 20 ms frames, pieces <= 10 s) up to 10 s (hi, ta, mai) or 18 s (en), with the SraVaani-1.0 transcript of those pieces plus a final sentence mark
 command: python -B scripts/inference/part2_generate.py --inputs inputs/part2/inputs.csv --enr-root inputs/part2 --model models/omnivoice_lora_merged --seed {OFFICIAL_SEED} --out outputs/part2
 ## inputs.csv columns: item_id, enrollment_path (relative to --enr-root), target_language (hi|ta|en|mai), text. Built from the released pooled inputs.
@@ -126,13 +132,36 @@ code: scripts/inference/part2_generate.py sha256:8b6771065227b232cbe84d2af5fb724
 
 definition: public Indic Parler-TTS (unadapted, fixed female description) renders each sentence, then Seed-VC v1 converts it to the enrollment voice (approved Week-1 baseline)
 checkpoints:
-  - <ai4bharat/indic-parler-tts-pretrained files, one line each>  sha256:<64-hex>  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
-  - <google/flan-t5-large tokenizer files>  sha256:<64-hex>  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
-  - <Plachta/Seed-VC DiT_seed_v2_uvit_whisper_small_wavenet_bigvgan_pruned.pth and config_dit_mel_seed_uvit_whisper_small_wavenet.yml>  sha256:<64-hex>  source:Plachta/Seed-VC@257283f9f41585055e8f858fba4fd044e5caed6e
-  - <openai/whisper-small files>  sha256:<64-hex>  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
-  - <nvidia/bigvgan_v2_22khz_80band_256x files>  sha256:<64-hex>  source:nvidia/bigvgan_v2_22khz_80band_256x@633ff708ed5b74903e86ff1298cf4a98e921c513
-  - <funasr/campplus campplus_cn_common.bin>  sha256:<64-hex>  source:funasr/campplus@e4b6ede7ce16997aff4ae69fbca1f0175e2afede
-## File hashes: on the server, sha256sum every file of each pinned snapshot (cd <snapshot> && sha256sum $(find . -type f | sort)).
+  - indic-parler-tts-pretrained/config.json  sha256:7e016de0088fa43bea9642f8df666f00670116ed2935d3055d27f6ba32b2a96d  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/generation_config.json  sha256:3bb518e78ea5f32fbbcfc7f0aaed388e7aefede474d2bf4b8cf4502fd6b27a92  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/model.safetensors  sha256:19869c69b20b7fd90b35da4ec77fc6b1c54e4a56fc4ebf872d38b0621eae7a49  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/preprocessor_config.json  sha256:c7d295758ce5777d6d88fef1996e94adc8ef3e2237ddfc5ecc24d1407aaddd7d  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/special_tokens_map.json  sha256:4859e5dbde90e059988a0a2136d8df3f2773d4d2fc4c4543690028f0b2166e7f  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/tokenizer_config.json  sha256:47baa70cba964a32daa581a4af50b4f2c77edaa18bec2257660133ab204ca36f  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/tokenizer.json  sha256:8b5f3a5080f95e5333930b57181cd2a9bf387632bd7b277af5d4fea59acb58de  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - indic-parler-tts-pretrained/tokenizer.model  sha256:bc8fa773221597d09cfadb23a2b1bd717488a0481505469ea56d42cb044de9b5  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
+  - flan-t5-large/config.json  sha256:bfa5beeb5a4630a97f043f071b9b5d858c842604cff5db874680f33b56090c8c  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
+  - flan-t5-large/generation_config.json  sha256:f5a1c7e2be8092018d8835128987edf0111637dd98e90599cc80310fef75d95a  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
+  - flan-t5-large/special_tokens_map.json  sha256:5c87151ef0f72a99d1f766a4c418bd2a1f90aaa30a8e22fe5eca9641daebb64f  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
+  - flan-t5-large/spiece.model  sha256:d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
+  - flan-t5-large/tokenizer_config.json  sha256:5d19985330a9123285cc583fc60616d083aa9df7435812b5d8bb3e749f435d56  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
+  - flan-t5-large/tokenizer.json  sha256:fe2ebbbbde2985be723e0ce18217853e4020c5e9d35bd07be2c27ab9d3ead57a  source:google/flan-t5-large@0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a
+  - Seed-VC/config_dit_mel_seed_uvit_whisper_small_wavenet.yml  sha256:27a91ac41bdb41d0b6951c63642d791b4a70d60b9fc5550eb645f9ddcb3c94da  source:Plachta/Seed-VC@257283f9f41585055e8f858fba4fd044e5caed6e
+  - Seed-VC/DiT_seed_v2_uvit_whisper_small_wavenet_bigvgan_pruned.pth  sha256:8ec8841b20bb46df9f7e8e570a6946a4b87b940133c7f0e778487ff33841f720  source:Plachta/Seed-VC@257283f9f41585055e8f858fba4fd044e5caed6e
+  - whisper-small/added_tokens.json  sha256:9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/config.json  sha256:e6a2b489da1b5aed65a8eb8d1e7466fa867ad5643a8bc138ba708bd56b2875c4  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/generation_config.json  sha256:71565b8ef50d0bf7a1193ed4bbed195b94e70c18894d81bba2f1233dcec3ab53  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/merges.txt  sha256:2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/model.safetensors  sha256:1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/normalizer.json  sha256:bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/preprocessor_config.json  sha256:9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/special_tokens_map.json  sha256:e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/tokenizer_config.json  sha256:2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/tokenizer.json  sha256:27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - whisper-small/vocab.json  sha256:8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9  source:openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d
+  - bigvgan_v2_22khz_80band_256x/bigvgan_generator.pt  sha256:e95ba25972d3de0628d99cd156e9315a9c018899bf739988959ebe3544080ced  source:nvidia/bigvgan_v2_22khz_80band_256x@633ff708ed5b74903e86ff1298cf4a98e921c513
+  - bigvgan_v2_22khz_80band_256x/config.json  sha256:88a1f47acf747db0b21e97a389d838566147f7a5464583ff5c8d819d870f03ee  source:nvidia/bigvgan_v2_22khz_80band_256x@633ff708ed5b74903e86ff1298cf4a98e921c513
+  - campplus/campplus_cn_common.bin  sha256:3388cf5fd3493c9ac9c69851d8e7a8badcfb4f3dc631020c4961371646d5ada8  source:funasr/campplus@e4b6ede7ce16997aff4ae69fbca1f0175e2afede
 code: github.com/Plachtaa/seed-vc@51383efd921027683c89e5348211d93ff12ac2a8 (isolated checkout, not inside baselines/); runner scripts/inference/part2_baseline_generate.py sha256:1f179db01197860214bdb685d63da24a9c6fd173bbf30a66f7c94699a513103c
 command: python -B scripts/inference/part2_baseline_generate.py tts --inputs inputs/part2/inputs.csv --out outputs/part2_baseline --model models/indic-parler-tts-pretrained --description-tokenizer models/flan-t5-large --seed 42 && python -B scripts/inference/part2_baseline_generate.py convert --inputs inputs/part2/inputs.csv --enr-root inputs/part2 --out outputs/part2_baseline --seedvc-code vendor/seed-vc --seedvc-weights models/seed-vc --whisper models/whisper-small --vocoder models/bigvgan --campplus models/campplus --seed 42
 seed: per item (42 + first 32 bits of sha256(item_id)) mod 2**32 (Week-1 policy), set before both stages

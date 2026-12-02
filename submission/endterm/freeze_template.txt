@@ -34,14 +34,14 @@ freeze_time_ist: <YYYY-MM-DD HH:MM IST>
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: <40-hex git commit that code.zip is built from>
+code_commit: 489daf5e998d48a73be9419dfadf0371bb190f98  (Part 4 evaluator commit; team lead to confirm the final all-parts commit)
 code_commit_clean: <yes = no uncommitted changes at freeze>
 environment_locks:
 ## One line per component environment (they use incompatible stacks).
   - <environments/part1_data/requirements.lock>  sha256:<64-hex>
   - <environments/part2_voice/requirements.lock>  sha256:<64-hex>
   - <environments/part3_reader/requirements.lock>  sha256:<64-hex>
-  - <environments/part4_evaluator/requirements.lock>  sha256:<64-hex>
+  - environments/evaluator/requirements.txt  sha256:fabc5d0c2f0db5ef3cdaa132d93574d78627eea0eb823751e3735597e97733b1
 python: <3.x.y>   torch: <x.y.z+cuXXX>   cuda: <xx.x>   gpu: <type>
 
 ---------------------------------------------------------------------
@@ -143,21 +143,45 @@ prompt_file: <path>  sha256:<64-hex>
 settings: <temperature, top_p, max_new_tokens, seed, ...>
 
 [P4-SYSTEM]  our evaluator  (system)
-checkpoints: <one line per file, incl. any trained head, calibration, thresholds>
-command: <exact command; writes clip_id, criterion, score, predicted_word>
-seed: <n>
+checkpoints:
+  - naturalness: utmos22_strong_step7459_v1.pt  sha256:38aa51ab79e2a4e09a1449758a4b37e9cbb2e8235a49662a732d33a9ba1e9bff  source:tarepan/SpeechMOS@ed25eacbfa42b99156c36ebec67a733b5dbb9b79 (release v1.0.0 asset)
+  - speaker_similarity: microsoft/wavlm-base-plus-sv@feb593a6c23c1cc3d9510425c29b0a14d2b07b1e
+      pytorch_model.bin  sha256:e906bce2fa42fb497a1d1a9ecf81548adb7e03b12a5644e32d2f42f0d6500fad
+      config.json  sha256:c6ac8c0ce55b18d4612677931036fe5ce78093e87361c552a173f00a0bb07514
+      preprocessor_config.json  sha256:99272fe8ccfab114b68b478681ea47ee3a1ce62bb788cb92dd6e4f69fb1f1da2
+  - pronunciation + minimal-pair word: openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1
+      model.safetensors  sha256:a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95
+      config.json  sha256:ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b
+      generation_config.json  sha256:fbdfa70135de9b1d31553393f14e80aaeb1936ea36576b2ba864055943c09d23
+      preprocessor_config.json  sha256:7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711
+      tokenizer.json  sha256:6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca
+      tokenizer_config.json  sha256:844b642c73a91359722f47b35705f7174686df33d252695d8572cf9ac03a6389
+      vocab.json  sha256:e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387
+      merges.txt  sha256:2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6
+      added_tokens.json  sha256:3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0
+      special_tokens_map.json  sha256:1c70773c078cb2ca96e0fcff113102f1d3e2b1504272c3bb63b035d4a6700d87
+      normalizer.json  sha256:bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd
+  - trained head / calibration / thresholds: none (no trained component; scores are fixed transforms)
+code_files:
+  - scripts/evaluation/score_part4.py  sha256:9dfac06ef60a40207b62207d525b926b19be57f4dc31547a8850c6abf4b99945
+  - src/rime/part4_evaluator/contracts.py  sha256:4a8c3fb460241a1a2e14298604a746f7da858ffe20912fe756a578a6ff2455c8
+  - configs/part4_evaluator/public_baseline.json  sha256:c35d422a6e8e57ba6d1e5d84eaab0c7c67f4f1c823ea745e24704fa97698bfc4
+  - environments/evaluator/requirements.txt  sha256:fabc5d0c2f0db5ef3cdaa132d93574d78627eea0eb823751e3735597e97733b1
+transforms: naturalness clip((UTMOS-1)/4,0,1); speaker_similarity clip((cosine+1)/2,0,1); pronunciation 1-min(CER,1)
+command: python -B scripts/evaluation/score_part4.py --manifest <inputs>/manifest.csv --output <out>/score.csv --speechmos <models>/SpeechMOS --utmos-weights <models>/utmos22_strong_step7459_v1.pt --model-cache <models>/hf-cache --device cuda
+seed: none: deterministic (no sampling; two runs on the same manifest were byte-identical)
 
 [P4-BASELINE]  existing public evaluator per criterion  (scored baseline)
-naturalness: <repo@rev, file>  sha256:<64-hex>
-pronunciation: <repo@rev, file>  sha256:<64-hex>
-speaker_similarity: <repo@rev, file>  sha256:<64-hex>
-command: <exact command>
-seed: <n or "none: deterministic">
+naturalness: tarepan/SpeechMOS@ed25eacbfa42b99156c36ebec67a733b5dbb9b79, utmos22_strong_step7459_v1.pt  sha256:38aa51ab79e2a4e09a1449758a4b37e9cbb2e8235a49662a732d33a9ba1e9bff
+pronunciation: openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1, model.safetensors  sha256:a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95
+speaker_similarity: microsoft/wavlm-base-plus-sv@feb593a6c23c1cc3d9510425c29b0a14d2b07b1e, pytorch_model.bin  sha256:e906bce2fa42fb497a1d1a9ecf81548adb7e03b12a5644e32d2f42f0d6500fad
+command: same as P4-SYSTEM
+seed: none: deterministic
 
 ---------------------------------------------------------------------
 5. FIXED SCORING TOOLS (Track 1 automatic measures)
 ---------------------------------------------------------------------
-cer: openai/whisper-large-v3@<40-hex>  files sha256:<64-hex>  (language forced to the sentence's language;
-     NFC, lowercase, punctuation removed, whitespace collapsed)
-speaker_similarity: microsoft/wavlm-base-plus-sv@<40-hex>  files sha256:<64-hex>
-scoring_command: <exact command>
+cer: openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1  files sha256: see P4-SYSTEM list above
+     (language forced to the sentence's language; NFC, casefold, Unicode punctuation removed)
+speaker_similarity: microsoft/wavlm-base-plus-sv@feb593a6c23c1cc3d9510425c29b0a14d2b07b1e  files sha256: see P4-SYSTEM list above
+scoring_command: same as P4-SYSTEM
