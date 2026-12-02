@@ -1,0 +1,118 @@
+{
+ "_note": "Name check (2 Dec; development only, Part 3 style dev sentences, not test material): the names Priya/प्रिया and Anjali/अंजलि written in Latin and in Devanagari inside Hindi sentences, plus English sentences, in 2 Hindi dev voices. Short SraVaani prompt (dt_v6). Arms: LoRA + floor + pad + tail and LoRA + pad + tail. Native-tempo probe v6 (30 Nov; development only, not a PS measure). Test-set listening found (a) extra speech at the start of every output of the 29.3 s-enrollment speaker (OmniVoice warns that >20 s references degrade cloning) and (b) final words cut because the generation length ran out (speech still loud in the last 100 ms). v6 uses a SHORT voice prompt: the leading SraVaani pieces up to 10 s with their own transcript (enrollment_transcripts.py --max-piece-s 10 --prompt-max-s 10), and tests an end margin tail_s 0.3 s. The decision is made on these 160 DEV items against the v5 SraVaani run (full-length prompt), not on the test set. Values fixed before any v6 output. v5 with SraVaani enrollment transcripts (30 Nov; PS-lead decision: SraVaani-1.0 for the enrollment text). Same items, seeds, model and arms raw + native_floor_pad as v5; only enrollment_ref_text.json differs (scripts/inference/enrollment_transcripts.py instead of Whisper large-v3). Compare with the v5 run. Native-tempo probe v5 (30 Nov; development only, not a PS measure). v3 native_shrink dropped short isolated words when it shortened a sentence (Maithili listening check 29 Nov: 'ज्ञ', 'त्र', a final word; hi/ta: 'और', a merged word at 0.76x). v5 adds a length floor: every word gets at least 0.25 s (or its native-rate time) plus 0.15 s per inner break mark (, ; : । ? !), still shorten-only within 0.75x..1.0x; and tests pad_duration 0.2 (end silence) for Whisper loops. Values fixed BEFORE any v5 output is seen; v3 rules unchanged. A GO only nominates an arm for listening.",
+ "items": {
+  "source": "devtest_v2/devtest_manifest.csv",
+  "languages": [
+   "hi",
+   "en"
+  ],
+  "n_expected": 12,
+  "seed_column": "seed"
+ },
+ "model": {
+  "repo_id": "k2-fsa/OmniVoice",
+  "revision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+  "code_commit": "08be0b4ccbac3e13e374e86fbfead4b4cac343e2",
+  "dtype": "float16",
+  "generation": "OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1, layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess"
+ },
+ "native_tempo": {
+  "rate": {
+   "hi": 5.48,
+   "ta": 6.22,
+   "en": 3.56
+  },
+  "speech_seconds_per_token": {
+   "hi": 0.03578,
+   "ta": 0.03158,
+   "en": 0.0338
+  }
+ },
+ "arms": [
+  {
+   "name": "native_floor_pad_tail",
+   "switch_step": 0,
+   "duration_from": "native",
+   "clamp": [
+    0.75,
+    1.0
+   ],
+   "floor": {
+    "min_word_s": 0.25,
+    "pause_s": 0.15
+   },
+   "pad_duration": 0.2,
+   "tail_s": 0.3
+  },
+  {
+   "name": "raw_pad_tail",
+   "switch_step": 0,
+   "duration_from": "enroll",
+   "pad_duration": 0.2,
+   "tail_s": 0.3
+  }
+ ],
+ "base_arm": "raw",
+ "raw_must_match": "devtest_v2/out/A (audio_sha256 of every item)",
+ "scoring": {
+  "whisper": [
+   "openai/whisper-large-v3",
+   "06f233fe06e710322aca913c1bc4249a0d71fce1"
+  ],
+  "wavlm": [
+   "microsoft/wavlm-base-plus-sv",
+   "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e"
+  ],
+  "lid": [
+   "facebook/mms-lid-126",
+   "53da6e311f3ce48f324fe335924216187e3109a4"
+  ],
+  "lid_labels": {
+   "hi": "hin",
+   "ta": "tam",
+   "en": "eng"
+  },
+  "utmos": [
+   "SpeechMOS",
+   "ed25eacbfa42b99156c36ebec67a733b5dbb9b79",
+   "utmos22_strong_step7459_v1.pt"
+  ],
+  "cer": "rime.common.ps_scoring.cer (PS normalization: NFC, lowercase, punctuation removed, whitespace collapsed)",
+  "similarity": "cosine(output, enrollment clip), PS definition",
+  "lid_source": "MMS-LID probability of the speaker's enrollment language on the output (accent-leakage proxy; lower is better)",
+  "tempo": "rime.common.tempo.syllables / output duration"
+ },
+ "bootstrap_seed": 20261123,
+ "rules": {
+  "tempo_arms": [
+   "native_floor_pad",
+   "native_floor_pad_tail"
+  ],
+  "tempo": [
+   {
+    "measure": "speaker_similarity",
+    "bound": "ci_lo",
+    "op": ">=",
+    "value": -0.015
+   },
+   {
+    "measure": "cer",
+    "bound": "ci_hi",
+    "op": "<=",
+    "value": 0.005
+   },
+   {
+    "measure": "utmos",
+    "bound": "ci_lo",
+    "op": ">=",
+    "value": -0.05
+   },
+   {
+    "measure": "lid_source",
+    "bound": "ci_hi",
+    "op": "<=",
+    "value": 0.01
+   }
+  ]
+ }
+}

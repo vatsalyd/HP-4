@@ -1,0 +1,40 @@
+{
+  "_note": "Arm A: a new LoRA on the merged 37 h LoRA model, trained on Indian English (Vaani, english_pool_v1, quality-gated) plus a Maithili rehearsal subset so Maithili is not forgotten. Recipe = the team's 37 h LoRA run (omnivoice_lora_train_v100.json); overrides for one RTX 3060: batch_tokens 2048 with 4x accumulation (same 8192 tokens per step; 4096 x 2 ran out of memory), bf16 instead of V100 fp16. Maithili tokens = the existing Balanced-manifest token set kept to the quality-gated ids (manifest sha 582b22a2). Fixed before training.",
+  "arm": "A",
+  "arm_dir": "~/arms/A",
+  "init_model": "~/models_standalone/2_omnivoice_lora_merged",
+  "base_train_config": "configs/part2_voice/omnivoice_lora_train_v100.json",
+  "seed": 20261128,
+  "train_overrides": {
+    "steps": 3000,
+    "batch_tokens": 2048,
+    "gradient_accumulation_steps": 4,
+    "mixed_precision": "bf16",
+    "eval_steps": 250,
+    "save_steps": 250,
+    "num_workers": 2
+  },
+  "data": {
+    "en": {
+      "language_id": "en",
+      "repeat": 1,
+      "pool_dir": "~/p1_english/pool_v1",
+      "dev_clips": 150
+    },
+    "mai": {
+      "language_id": "mai",
+      "repeat": 1,
+      "train": {
+        "data_lst": "~/HP-4/omnivoice_ft/data/tokens/train/data.lst",
+        "keep_manifest": "~/omnivoice_rates/manifest_quality_gated.csv",
+        "keep_id_col": "audio_sha256",
+        "keep_id_prefix": "mai_",
+        "text_fallback": true,
+        "max_items": 8000
+      },
+      "dev": {
+        "data_lst": "~/HP-4/omnivoice_ft/data/tokens/dev/data.lst"
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_note": "Indian English training pool for Part 2 (OmniVoice rehearsal / accent data). Source: Vaani audio/English (CC-BY-4.0), pinned revision. Pipeline mirrors the Part 1 Maithili pipeline (LID -> VAD -> two recognisers -> filters and tiers -> audio quality gate) with English components; see src/rime/part1_data/english_pool.py. Values fixed before the run; the 6-20 letters/s speed band and the quality-gate thresholds are reused from the Maithili pipeline, not recalibrated on English.",
+  "source": {
+    "repo": "ARTPARK-IISc/Vaani",
+    "revision": "9e6ed4f94f7060e633cbc500480623ae7521522c",
+    "prefix": "audio/English",
+    "n_shards": 150,
+    "shard_pattern": "train-{i:05d}-of-00150.parquet"
+  },
+  "lid": {
+    "model": ["facebook/mms-lid-126", "53da6e311f3ce48f324fe335924216187e3109a4"],
+    "label": "eng",
+    "min_p_eng": 0.5
+  },
+  "audio": {"sample_rate": 16000, "max_seconds": 30},
+  "vad": {
+    "model_repo": "pyannote/segmentation-3.0",
+    "revision": "e66f3d3b9eb0873085418a7b813d3b369bf160bb",
+    "min_duration_on": 0.136,
+    "min_duration_off": 0.067,
+    "pad_seconds": 0.1
+  },
+  "asr": {
+    "whisper": ["openai/whisper-large-v3", "06f233fe06e710322aca913c1bc4249a0d71fce1"],
+    "sravaani": ["ARTPARK-IISc/SraVaani-1.0", "a7254684e699e464fb70d10ad301e28fa0330cad"],
+    "batch_size": 4,
+    "max_new_tokens": 128
+  },
+  "select": {
+    "min_p_eng": 0.5,
+    "min_sec": 2.5,
+    "max_sec": 15,
+    "abs_min_sec": 1.5,
+    "min_cps": 6,
+    "max_cps": 20,
+    "max_clip_frac": 0.001,
+    "near": 0.05,
+    "min_latin_human": 0.9,
+    "manifest_tiers": ["H+", "H", "A", "B"]
+  },
+  "quality_gate_policy": "configs/part1_data/quality_gate_policy.v1.json"
+}

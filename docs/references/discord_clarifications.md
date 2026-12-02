@@ -509,3 +509,13 @@ The previously asked Part 4 answer-release, reference-language and mixed-speech 
 ## Adding future messages
 
 Record the question, original organiser answer, author, displayed date/time/timezone if known and permalink/screenshot if supplied. Distinguish **confirmed**, **suggested**, **superseded**, **historical administration** and **unanswered**. Preserve context when one answer changes an earlier instruction. Link separate PDFs for rule lookup; do not copy their contents here as supposed Discord messages.
+
+<a id="dc-35"></a>
+### DC-35 — End-term dates moved: code freeze 2 Dec, final submission 6 Dec
+
+**Status:** organiser (OC) message, supplied by the user on 29 November 2026 (author shown as "OC"; time and permalink not supplied).
+
+> "We will keep the code freeze on 2nd dec and final submission on 6th dec."
+
+- This **supersedes two dates** in §3 of the End-Term Submission Guidelines: the Freeze (`freeze.txt`) moves from 30 Nov to **2 Dec 2026**, and the end-term submission moves from 4 Dec to **6 Dec 2026**.
+- Not stated by the message: whether the inputs release (1 Dec), outputs lock (2 Dec) and answers release (3 Dec) also move, and the time of day (the guidelines use 11:59 PM IST). Do not assume; confirm with the organisers before planning around them.

@@ -1,0 +1,16 @@
+{
+  "train": [
+    {
+      "manifest_path": [
+        "/home/techmeet/HP-4/data/omnivoice_37h/tokens/train/data.lst"
+      ]
+    }
+  ],
+  "dev": [
+    {
+      "manifest_path": [
+        "/home/techmeet/HP-4/data/omnivoice_37h/tokens/dev/data.lst"
+      ]
+    }
+  ]
+}

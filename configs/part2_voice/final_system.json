@@ -1,0 +1,20 @@
+{
+ "_note": "Part 2 system for the end-term freeze (2 Dec 2026). One output per input; settings routed by target language, chosen on dev items (native_tempo_v6/v7, Maithili dev listening) and confirmed by listening. Model = arm C (configs/part2_voice/arms.json). Voice prompt = leading pieces of the enrollment (cut at quiet points, pieces <= 10 s) up to prompt_max_s, with the SraVaani-1.0 transcript of those pieces plus a final sentence mark (scripts/inference/enrollment_transcripts.py). Similarity is still scored against the full enrollment.",
+ "model_sha256": "c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff",
+ "omnivoice": {"code_commit": "08be0b4ccbac3e13e374e86fbfead4b4cac343e2", "base_revision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+               "dtype": "float16", "generation": "OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1, denoise, postprocess"},
+ "max_piece_s": 10,
+ "seed_rule": "int(sha256('{seed}|{item_id}').hexdigest(), 16) % 2**31",
+ "native_tempo": {
+  "rate": {"hi": 5.48, "ta": 6.22, "en": 3.56, "mai": 4.51},
+  "speech_seconds_per_token": {"hi": 0.03578, "ta": 0.03158, "en": 0.0338, "mai": 0.03578}
+ },
+ "languages": {
+  "hi": {"prompt_max_s": 10, "arm": {"name": "floor_pad_tail", "switch_step": 0, "duration_from": "native", "clamp": [0.75, 1.0],
+          "floor": {"min_word_s": 0.25, "pause_s": 0.15}, "pad_duration": 0.2, "tail_s": 0.3}},
+  "ta": {"prompt_max_s": 10, "arm": {"name": "floor_pad_tail", "switch_step": 0, "duration_from": "native", "clamp": [0.75, 1.0],
+          "floor": {"min_word_s": 0.25, "pause_s": 0.15}, "pad_duration": 0.2, "tail_s": 0.3}},
+  "en": {"prompt_max_s": 18, "arm": {"name": "pad_tail", "switch_step": 0, "duration_from": "enroll", "pad_duration": 0.2, "tail_s": 0.3}},
+  "mai": {"prompt_max_s": 10, "arm": {"name": "pad_tail", "switch_step": 0, "duration_from": "enroll", "pad_duration": 0.2, "tail_s": 0.3}}
+ }
+}

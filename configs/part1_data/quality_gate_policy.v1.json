@@ -1,0 +1,47 @@
+{
+  "version": "rime-p1-quality-gate-v1",
+  "status": "FROZEN",
+  "evidence": "Calibrated on 100 native-reviewer calibration clips (evaluation/dev/calib100_scores/cal_audio_clean/feature_report.csv) with >=90% clean retention and AUROC validation.",
+  "rules": [
+    {
+      "feature": "clipped_run_fraction",
+      "op": ">",
+      "value": 0.001,
+      "why": "Tier 1: Hardware safety rail - digital clipping limit (>0.1% full-scale runs)"
+    },
+    {
+      "feature": "bandwidth_hz",
+      "op": "<",
+      "value": 3400.0,
+      "why": "Tier 1: Codec safety rail - reject narrowband/telephone upsampled audio (<3.4 kHz)"
+    },
+    {
+      "feature": "mains_hum_db",
+      "op": ">",
+      "value": 14.4,
+      "why": "Tier 1: Line flaw safety rail - reject electrical hum (calibration cut 14.37 dB)"
+    },
+    {
+      "feature": "squim_stoi",
+      "op": "<",
+      "value": 0.891,
+      "why": "Tier 2: Perceptual intelligibility - SQUIM STOI (AUROC 0.892, calibration 90%-retention cut 0.8907)"
+    },
+    {
+      "feature": "squim_pesq",
+      "op": "<",
+      "value": 1.42,
+      "why": "Tier 2: Perceptual speech quality - SQUIM PESQ (AUROC 0.796, calibration cut 1.4243)"
+    },
+    {
+      "feature": "asr_disagreement_cer",
+      "op": ">",
+      "value": 0.292,
+      "why": "Tier 3: Human-text agreement check - rejects H/H+ clips where human transcript disagrees with consensus ASR (AUROC 0.906, calibration cut 0.2917; inactive on Tier A/B by construction)"
+    }
+  ],
+  "excluded_exploratory_rules": {
+    "loudness_range_lu": "Removed per user instructions: no prespecified direction, high variance, and conflates lively speech/short clips with noise.",
+    "align_low_conf_ratio": "Removed per user instructions: untested in pilot and undefined/missing on non-aligned clips."
+  }
+}
