@@ -1,0 +1,45 @@
+{
+  "schema_version": "rime-p1-denoise-calibration-v1",
+  "dev_dir": "evaluation/dev/part1_maithili_200_v2",
+  "manifest_dir": "data/manifests/part1_maithili_v1",
+  "reservation_ledger": "dev_reserved_part1_maithili_200_v2.csv",
+  "output_dir": "data/processed/part1_denoised_calib_v1",
+  "run_dir": "runs/part1_data/denoise_calib_v1",
+  "listening_dir": "evaluation/dev/part1_denoising_calibration_v1",
+  "seed": 20261031,
+  "denoiser": {
+    "name": "DeepFilterNet3",
+    "package": "deepfilternet==0.5.6",
+    "release_url": "https://github.com/Rikorose/DeepFilterNet/raw/v0.5.6/models/DeepFilterNet3.zip",
+    "release_zip_sha256": "49c52edc8947ae1f9bf50d81530beaf3a2c3245aeaf34b6f31ff535cd22284d2",
+    "licence": "MIT OR Apache-2.0 (upstream repository)",
+    "model_dir": ".cache/models/deepfilternet/DeepFilterNet3",
+    "sample_rate": 48000,
+    "post_filter": false,
+    "atten_lim_db": null
+  },
+  "vad": {
+    "package": "silero-vad==5.1.2",
+    "sample_rate": 16000,
+    "threshold": 0.5,
+    "min_speech_duration_ms": 250,
+    "min_silence_duration_ms": 100,
+    "speech_pad_ms": 200
+  },
+  "asr": {
+    "repo": "ai4bharat/indic-conformer-600m-multilingual",
+    "revision": "2a77d305038dfc502fd9464e7d028b90381976cb",
+    "hf_home": ".cache/huggingface",
+    "language": "mai",
+    "decoders": ["ctc", "rnnt"],
+    "sample_rate": 16000,
+    "providers": ["CUDAExecutionProvider", "CPUExecutionProvider"]
+  },
+  "kenlm": {
+    "bin_dir": "vendor/kenlm/build/bin",
+    "commit": "4cb443e60b7bf2c0ddf3c745378f76cb59e254e5",
+    "order": 3,
+    "heldout_fraction": 0.05,
+    "keep_quantile": 0.9
+  }
+}

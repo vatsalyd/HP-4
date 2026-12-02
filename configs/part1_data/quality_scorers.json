@@ -1,0 +1,63 @@
+{
+  "schema_version": "rime-p1-quality-scorers-v1",
+  "note": "Null revisions must be replaced by full commit hashes before a frozen run; allow_unpinned is for the calibration pilot only and the resolved identity is recorded in the receipt. Tokens are read from the named environment variable, never stored here.",
+  "scorers": {
+    "signal_extended": {},
+    "dnsmos_p835": {
+      "model_path": "checkpoints/dnsmos_p835/sig_bak_ovr.onnx",
+      "sha256": "269fbebdb513aa23cddfbb593542ecc540284a91849ac50516870e1ac78f6edd",
+      "source": "github.com/microsoft/DNS-Challenge DNSMOS/DNSMOS/sig_bak_ovr.onnx (CC BY 4.0)"
+    },
+    "dnsmos_p808": {
+      "model_path": "checkpoints/dnsmos_p835/model_v8.onnx",
+      "sha256": null,
+      "source": "github.com/microsoft/DNS-Challenge DNSMOS/DNSMOS/model_v8.onnx (CC BY 4.0)"
+    },
+    "nisqa": {
+      "source": "torchmetrics NISQA v2 weights (downloaded by torchmetrics on first use)"
+    },
+    "squim": {
+      "source": "torchaudio.pipelines.SQUIM_OBJECTIVE"
+    },
+    "utmos": {
+      "source_dir": "/home/techmeet/p1_quality/SpeechMOS",
+      "weights_path": "/home/techmeet/p1_quality/utmos22_strong_step7459_v1.pt",
+      "weights_sha256": null,
+      "source": "Same pin as Part 4: tarepan/SpeechMOS v1.2.0 + release v1.0.0 weights"
+    },
+    "brouhaha": {
+      "repo": "pyannote/brouhaha",
+      "revision": null,
+      "hf_token_env": "HF_TOKEN"
+    },
+    "aesthetics": {
+      "checkpoint_path": null,
+      "source": "facebook/audiobox-aesthetics (check licence before use)"
+    },
+    "audio_tags": {
+      "repo": "MIT/ast-finetuned-audioset-10-10-0.4593",
+      "revision": null
+    },
+    "overlap": {
+      "repo": "/home/techmeet/HP-4/.cache/models/pyannote/segmentation-3.0/pytorch_model.bin",
+      "revision": null,
+      "hf_token_env": "HF_TOKEN"
+    },
+    "diarization": {
+      "repo": "pyannote/speaker-diarization-3.1",
+      "revision": null,
+      "hf_token_env": "HF_TOKEN",
+      "segmentation_path": "/home/techmeet/HP-4/.cache/models/pyannote/segmentation-3.0/pytorch_model.bin"
+    },
+    "speaker_consistency": {
+      "repo": "microsoft/wavlm-base-plus-sv",
+      "revision": null,
+      "note": "Part 4 pins revision feb593a6; use its full hash"
+    },
+    "ctc_reliability": {
+      "repo": "dhasmana/Maithili-w2v-bert-2.0",
+      "revision": null,
+      "note": "midterm report pins dcb67361; use its full hash"
+    }
+  }
+}
