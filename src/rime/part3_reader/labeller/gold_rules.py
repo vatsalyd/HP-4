@@ -44,12 +44,18 @@ OVERRIDES = {
     "pr":   "पर",     # vowel-less chat spelling
     "kr":   "कर",     # vowel-less chat spelling (also CT2's own pick; kept as a guard)
     "toh":  "तो",     # CT2 gives तोह when the corpus is thin
+    "waha": "वहाँ",   # CT2 gives वह; in chat 'waha' is the place word (server gold_rules 2026-12-02)
+    "aajao": "आ जाओ",  # CT2 glues it to आजाओ (server gold_rules 2026-12-02)
+    "aajaao": "आ जाओ",
+    "kal":  "कल",     # the context stage flipped "kal se" to काल (Wikipedia bias) (server gold_rules 2026-12-02)
 }
 
 
 # Stage-1 DEFAULT readings (not overrides): the word stays in the candidate list, so the context stage can
 # still move away from it. 'kam' is typed for कम ("less") far more often than for काम, which people spell 'kaam'.
-DEFAULTS = {"kam": "कम"}
+DEFAULTS = {"kam": "कम",
+            "bata": "बता",    # "tell"; counts cannot separate it from बेटा (server gold_rules 2026-12-02)
+            "patta": "पत्ता"}  # beam-1 पट्टा vs पत्ता too close for the ratio rule (server gold_rules 2026-12-02)
 
 # Gender/number-agreement words: the right form depends on the FOLLOWING noun (की तरफ, पहले वाला point),
 # never on the word before them, so the context stage may use only the next word for these.

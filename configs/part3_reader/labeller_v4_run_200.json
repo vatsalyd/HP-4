@@ -2,27 +2,97 @@
   "run": "Labeller_v4, 200 Hinglish + 200 Tanglish replies, full step-3/8 settings",
   "date": "2026-12-02",
   "status": "development run after the 2026-11-30 freeze; not part of the frozen system; validation accuracy is on its own synthetic split, not an H3b result",
-  "hardware": {"gpu": "2 x Tesla V100-PCIE-32GB (cluster)", "generation": "Ollama 0.34.2, one server per GPU, OLLAMA_NUM_PARALLEL=4",
-               "training": "1 GPU, fp16 autocast, torch 2.5.1+cu121, transformers 4.56.0, pytorch-crf 0.7.2"},
-  "teacher": {"model": "qwen3:14b", "ollama_digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
-              "quantization": "Q4_K_M"},
-  "encoder": {"model": "google/muril-base-cased", "revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
-              "note": "pytorch_model.bin converted once to safetensors (torch.load weights_only=True) because transformers 4.56 refuses torch.load on torch < 2.6"},
-  "settings": {"N_PER_LANG": 200, "PARTS": 2, "seed": 42, "AMBIG_ROUNDS": 2, "ESENSE_PER_WORD": 40, "EPOCHS": 5,
-               "batch_size": 16, "lr_encoder": 3e-5, "lr_head": 1e-3, "val_frac": 0.05,
-               "step3_8_execution": "one process per word on both GPUs; ambiguous round 1 ids tagged r000, round 2 r001; English-sense words 20 with seeds 3..13, then topped up to 40 with seeds 103..113"},
-  "counts": {"messy_hi": 200, "messy_ta": 200, "per_sector": 50, "failed_shards": 0, "duplicate_ids": 0,
-             "contributed_replies_blocked": 100, "contributed_matches_dropped": 0,
-             "ambig_raw": 270, "ambig_final": 386, "esense_raw": 440, "esense_rows_kept": 378,
-             "esense_kept_per_word": {"me": 12, "to": 19, "do": 28, "hi": 40, "par": 39, "mat": 40, "tab": 40, "jab": 40, "din": 40, "lag": 40, "ban": 40},
-             "train_fixed": 586, "mappings_v6_hi": 976, "mappings_v9_hi_ta": 2310, "gold_pairs": {"hi": 200, "ta": 200}},
-  "auto_fixes": {"review_v5_hi": {"H>E": 51}, "review_v5_ta": {"ENT": 7},
-                 "relabel_E_to_H": {"me": 45, "to": 13, "din": 11, "jab": 7, "mat": 6, "par": 4, "do": 1, "tab": 1},
-                 "relabel_H_to_E": {"ban": 2, "do": 1}},
-  "results": {"labeller_v2_best_val_token_acc": 0.9734, "labeller_v4_best_val_token_acc": 0.9930,
-              "labeller_v4_val_rows": 115, "labeller_v4_train_wall_s": 90,
-              "gold_pairs_xlit": "off (fine-tuned IndicXlit CT2 not on the cluster; Hindi H words stay Roman)",
-              "known_probe_error": "'kal tak mil jayega': mil labelled E"},
+  "hardware": {
+    "gpu": "2 x Tesla V100-PCIE-32GB (cluster)",
+    "generation": "Ollama 0.34.2, one server per GPU, OLLAMA_NUM_PARALLEL=4",
+    "training": "1 GPU, fp16 autocast, torch 2.5.1+cu121, transformers 4.56.0, pytorch-crf 0.7.2"
+  },
+  "teacher": {
+    "model": "qwen3:14b",
+    "ollama_digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+    "quantization": "Q4_K_M"
+  },
+  "encoder": {
+    "model": "google/muril-base-cased",
+    "revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "note": "pytorch_model.bin converted once to safetensors (torch.load weights_only=True) because transformers 4.56 refuses torch.load on torch < 2.6"
+  },
+  "settings": {
+    "N_PER_LANG": 200,
+    "PARTS": 2,
+    "seed": 42,
+    "AMBIG_ROUNDS": 2,
+    "ESENSE_PER_WORD": 40,
+    "EPOCHS": 5,
+    "batch_size": 16,
+    "lr_encoder": 3e-05,
+    "lr_head": 0.001,
+    "val_frac": 0.05,
+    "step3_8_execution": "one process per word on both GPUs; ambiguous round 1 ids tagged r000, round 2 r001; English-sense words 20 with seeds 3..13, then topped up to 40 with seeds 103..113"
+  },
+  "counts": {
+    "messy_hi": 200,
+    "messy_ta": 200,
+    "per_sector": 50,
+    "failed_shards": 0,
+    "duplicate_ids": 0,
+    "contributed_replies_blocked": 100,
+    "contributed_matches_dropped": 0,
+    "ambig_raw": 270,
+    "ambig_final": 386,
+    "esense_raw": 440,
+    "esense_rows_kept": 378,
+    "esense_kept_per_word": {
+      "me": 12,
+      "to": 19,
+      "do": 28,
+      "hi": 40,
+      "par": 39,
+      "mat": 40,
+      "tab": 40,
+      "jab": 40,
+      "din": 40,
+      "lag": 40,
+      "ban": 40
+    },
+    "train_fixed": 586,
+    "mappings_v6_hi": 976,
+    "mappings_v9_hi_ta": 2310,
+    "gold_pairs": {
+      "hi": 200,
+      "ta": 200
+    }
+  },
+  "auto_fixes": {
+    "review_v5_hi": {
+      "H>E": 51
+    },
+    "review_v5_ta": {
+      "ENT": 7
+    },
+    "relabel_E_to_H": {
+      "me": 45,
+      "to": 13,
+      "din": 11,
+      "jab": 7,
+      "mat": 6,
+      "par": 4,
+      "do": 1,
+      "tab": 1
+    },
+    "relabel_H_to_E": {
+      "ban": 2,
+      "do": 1
+    }
+  },
+  "results": {
+    "labeller_v2_best_val_token_acc": 0.9734,
+    "labeller_v4_best_val_token_acc": 0.993,
+    "labeller_v4_val_rows": 115,
+    "labeller_v4_train_wall_s": 90,
+    "gold_pairs_xlit": "on: fine-tuned IndicXlit CT2 ct2_ft_v1 (fairseq checkpoint_best.pt, epoch 39, val loss 0.423) + newest reranker + hi_bigram_mix30.pkl; gold_v4_xlit/ 200 hi + 200 ta, 0 errors",
+    "known_probe_error": "'kal tak mil jayega': mil labelled E"
+  },
   "sha256": {
     "Labeller_v4/encoder/model.safetensors": "2fda43a8884c96282aef3f8622b0f003b91af1b526ea2dbd20ca8025a63cb5d4",
     "Labeller_v4/head.pt": "014cf83a899b84ceddc862ccc3e935cc82b1e1ff1a5ba7e2c05774fb93706381",
@@ -33,8 +103,22 @@
     "ambig_final.jsonl": "c29a24639c7b109719f554926edbc9dbfd4a3b99cf536ff805e2e933134989a7",
     "esense_raw.jsonl": "251e71fec06d4fecbb7b55a074bcb1f62e6e833eb0480f3ce5ef267e7df1c512",
     "gold_v4/pairs_finetuned_v4_hi.jsonl": "ec0f9b6a784c1983dd1ced46d020f526bc2e097416ff19e49b484fbe1cd81439",
-    "gold_v4/pairs_finetuned_v4_ta.jsonl": "da75ccfb0563dc43cbbdfd6a97b8d9340ae8158ab0c12ea74faa845db6cd4137"
+    "gold_v4/pairs_finetuned_v4_ta.jsonl": "da75ccfb0563dc43cbbdfd6a97b8d9340ae8158ab0c12ea74faa845db6cd4137",
+    "indicxlit_ct2_finetune/ct2_ft_v1/model.bin": "ae8c1c3a29c9a754f7177e163b2a967d050bb75f241bc39c6372e60f8e48461c",
+    "indicxlit_ct2_finetune/ct2_ft_v1/config.json": "3e732fbc16f7155d1354f96e746092f95f290d6b0a0cac56e9e4a1dd7ddb13d2",
+    "indicxlit_ct2_finetune/ct2_ft_v1/source_vocabulary.json": "354e407d6708ddfb75c9797020e5301a9f7f4b0ec6281f470e92584bd13493d5",
+    "indicxlit_ct2_finetune/ct2_ft_v1/target_vocabulary.json": "873a08419f7177c78eb6c742b22bc8fd3d0047a8bb51d3e197e796a5e088cabf",
+    "reranker/hi_bigram_mix30.pkl": "fd0b3e684ffdd5505cda77fcd580b81bc92f3ff856b7b939cd4c01852c206f09",
+    "gold_v4_xlit/pairs_finetuned_v4_hi.jsonl": "707a57f21efa91140ddaabd5c7e81a38068538f01f68a6a8679af6e830bb5d25",
+    "gold_v4_xlit/pairs_finetuned_v4_ta.jsonl": "c88708fe1cb8436afbded573f54a36a13c6e7cd1640e3a0f0d127f82b974b579"
   },
-  "locations": {"weights": "cluster /run/user/1002/p3lab/run/Labeller_v4 (RAM disk, volatile); not in Git",
-                "outputs_and_logs": "runs/part3_reader/labeller_v4_cluster_200_full (git-ignored)"}
+  "locations": {
+    "weights": "cluster /run/user/1002/p3lab/run/Labeller_v4 (RAM disk, volatile); not in Git",
+    "outputs_and_logs": "runs/part3_reader/labeller_v4_cluster_200_full (git-ignored)"
+  },
+  "indicxlit": {
+    "run_folder_path": "indicxlit_ct2_finetune/ct2_ft_v1",
+    "reranker_tables": "src/rime/part3_reader/labeller/reranker/hi_bigram_mix30.pkl (not in Git)",
+    "command": "python -B scripts/data/gold_labels_finetuned_v4.py --work <run folder> --n 200 --seed 42 --out-dir gold_v4_xlit"
+  }
 }
