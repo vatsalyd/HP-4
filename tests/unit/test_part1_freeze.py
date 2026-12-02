@@ -152,6 +152,8 @@ class Part1FreezeDocumentTests(unittest.TestCase):
             ROOT / "configs/omnivoice/cfg_lora_gpu0.json",
             ROOT / "configs/omnivoice/cfg_full_gpu1.json",
             ROOT / "configs/omnivoice/data_config_37h.json",
+            ROOT / "configs/omnivoice/cfg_lora_baseline.json",
+            ROOT / "configs/omnivoice/data_config_baseline.json",
             ROOT / "scripts/run_part1.sh",
             ROOT / "scripts/evaluation/select_part1_eval.py",
             ROOT / "scripts/evaluation/build_probe_items.py",
@@ -187,6 +189,8 @@ class Part1FreezeDocumentTests(unittest.TestCase):
             "configs/part1_data/part1_voice_raw.json": hashlib.sha256((ROOT / "configs/part1_data/part1_voice_raw.json").read_bytes()).hexdigest(),
             "configs/omnivoice/cfg_lora_gpu0.json": hashlib.sha256((ROOT / "configs/omnivoice/cfg_lora_gpu0.json").read_bytes()).hexdigest(),
             "configs/omnivoice/data_config_37h.json": hashlib.sha256((ROOT / "configs/omnivoice/data_config_37h.json").read_bytes()).hexdigest(),
+            "configs/omnivoice/cfg_lora_baseline.json": hashlib.sha256((ROOT / "configs/omnivoice/cfg_lora_baseline.json").read_bytes()).hexdigest(),
+            "configs/omnivoice/data_config_baseline.json": hashlib.sha256((ROOT / "configs/omnivoice/data_config_baseline.json").read_bytes()).hexdigest(),
             "scripts/run_part1.sh": hashlib.sha256((ROOT / "scripts/run_part1.sh").read_bytes()).hexdigest(),
             "scripts/data/prepare_omnivoice_37h_jsonl.py": hashlib.sha256((ROOT / "scripts/data/prepare_omnivoice_37h_jsonl.py").read_bytes()).hexdigest(),
             "scripts/training/export_standalone_models.sh": hashlib.sha256((ROOT / "scripts/training/export_standalone_models.sh").read_bytes()).hexdigest(),
@@ -256,6 +260,53 @@ class Part1FreezeDocumentTests(unittest.TestCase):
         found_angles = set(re.findall(r"<[^>\n]+>", p1_only))
         unexpected = found_angles - allowed_angles
         self.assertEqual(unexpected, set(), f"Unexpected template placeholders before [P2-SYSTEM]: {unexpected}")
+
+
+class Part1VoiceGainBaselineConfigTests(unittest.TestCase):
+    """The P1-VOICE-GAIN-BASELINE training configs are the trained run's configs with only
+    absolute server paths made relative, and they match the system recipe."""
+    BASE = ROOT / "configs/omnivoice/cfg_lora_baseline.json"
+    BASE_DATA = ROOT / "configs/omnivoice/data_config_baseline.json"
+    SYSTEM = ROOT / "configs/omnivoice/cfg_lora_gpu0.json"
+    # Keys that may differ: paths, run bookkeeping, and defaults the trainer dumps into initial_config.json.
+    ALLOWED_DIFF = {"llm_name_or_path", "init_from_checkpoint", "output_dir", "data_config",
+                    "keep_last_n_checkpoints", "lr_scheduler_type", "use_deepspeed", "deepspeed_config"}
+
+    def test_files_are_relative_and_anonymous(self):
+        for path in (self.BASE, self.BASE_DATA):
+            raw = path.read_bytes()
+            self.assertNotIn(b"\r", raw, path.name)
+            self.assertNotIn(b"/home/", raw, path.name)
+            self.assertIsNone(Part1FreezeDocumentTests.FORBIDDEN_ANON.search(raw.decode("utf-8")), path.name)
+
+    def test_recipe_matches_system_except_paths_and_bookkeeping(self):
+        base = json.loads(self.BASE.read_text(encoding="utf-8"))
+        system = json.loads(self.SYSTEM.read_text(encoding="utf-8"))
+        differing = {k for k in set(base) | set(system) if base.get(k, "<absent>") != system.get(k, "<absent>")}
+        self.assertLessEqual(differing, self.ALLOWED_DIFF, differing - self.ALLOWED_DIFF)
+        self.assertEqual(base["lr_scheduler_type"], "cosine")
+        self.assertFalse(base["use_deepspeed"])
+        self.assertEqual(base["seed"], 42)
+        self.assertTrue(base["use_lora"])
+        self.assertEqual(base["lora_modules_to_save"], ["audio_embeddings", "audio_heads"])
+        self.assertEqual(base["data_config"], "data_config_baseline.json")
+        self.assertEqual(base["llm_name_or_path"], "models/Qwen3-0.6B")
+        self.assertEqual(base["init_from_checkpoint"], "models/OmniVoice")
+
+    def test_data_config_points_at_baseline_tokens_only(self):
+        data = json.loads(self.BASE_DATA.read_text(encoding="utf-8"))
+        self.assertEqual(data["train"][0]["manifest_path"], ["tokens/baseline/train/data.lst"])
+        self.assertEqual(data["dev"][0]["manifest_path"], ["tokens/baseline/dev/data.lst"])
+
+    def test_freeze_records_trained_originals_and_repo_copies(self):
+        for name in ("freeze.txt", "freeze_part1.txt"):
+            text = (ROOT / "submission/endterm" / name).read_text(encoding="utf-8")
+            with self.subTest(doc=name):
+                # Byte hashes of the configs the baseline run actually loaded (kept on the training host).
+                self.assertIn("ac6ee03017d70773010b8dfe44ae13c084c9336b2debbf74371aa55cf70a3a8a", text)
+                self.assertIn("453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d", text)
+                self.assertIn("--train_config configs/omnivoice/cfg_lora_baseline.json", text)
+                self.assertIn("--data_config configs/omnivoice/data_config_baseline.json", text)
 
 
 if __name__ == "__main__":
