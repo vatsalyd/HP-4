@@ -1,9 +1,9 @@
 # End-term submission
 
-Not started. Build the end-term package here, following [submission/README.md](../README.md).
+Part 1 freeze materials are compiled here under `part1/`, [freeze.txt](freeze.txt), and [freeze_part1.txt](freeze_part1.txt), following [submission/README.md](../README.md) and the End-Term Submission Guidelines.
 
-Known so far:
-
-- The mid-term guidelines (§1.1) say the end-term report uses **double-column conference format**.
-- No end-term submission guidelines have been supplied yet. Do not assume the mid-term layout, the file names or the ZIP name carry over. Record any organiser instruction in [discord_clarifications.md](../../docs/references/discord_clarifications.md) first.
-- The mid-term report's revised plan (Table 3 of [the submitted report](../midterm/9984_midterm/report.pdf)) is the starting point for end-term work. [AGENTS.md](../../AGENTS.md) summarises it.
+- **Part 1 manifests (`part1/`):**
+  - `pipeline_manifest.csv` (`582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57`, 22,555 pairs, 37.05 h)
+  - `baseline_pipeline_manifest.csv` (`271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36`, 10,031 pairs, 18.44 h)
+- **Part 1 freeze file:** [freeze.txt](freeze.txt) (mirrored in [freeze_part1.txt](freeze_part1.txt))
+- **End-term package format:** `9984_endterm.zip` (`report.pdf` <= 8 pages double-column + <= 4 pages appendix, `code.zip`, `outputs.zip` matching `outputs_hash.txt`, `evaluation.zip`, `data_manifest.csv`, `demo.mp4`, `summary.md`), using team code `9984` only.

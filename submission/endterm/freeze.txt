@@ -1,0 +1,126 @@
+Team 9984 - Rime Track 1 - freeze.txt (Part 1: Maithili)
+Compiled 2026-12-02 for the End-Term Freeze / Part 1 submission.
+
+== Frozen code commit
+Frozen Part 1 code/config/manifest commit: 63ddcee72781dca201edc516d993a8c8e8bdbe94
+Milestone commits in ancestry on this branch:
+  9b5a498d71b7e89b81eef3837ad339d4abdebf58  Part 1 pipeline code, master script and both manifests
+  3266f4c44e5448ab2f2d18d12c46abd5891fe621  Part 1 voice generation code and initial freeze_part1.txt
+Note: submission/endterm/freeze.txt, submission/endterm/freeze_part1.txt and submission/endterm/README.md are
+committed immediately on top of 63ddcee72781dca201edc516d993a8c8e8bdbe94 on branch part1-freeze (zero changes
+to code, configs, scripts, tests, or manifests after 63ddcee72781dca201edc516d993a8c8e8bdbe94).
+
+== Both complete Part 1 manifests (SHA-256)
+submission/endterm/part1/pipeline_manifest.csv           582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57  22,555 pairs, 37.05 h (37.0492 h; tiers H+ 623 / H 3,840 / A 3,716 / B 14,376; unique sorted segment_id)
+submission/endterm/part1/baseline_pipeline_manifest.csv  271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36  10,031 pairs, 18.44 h (18.4372 h; unique sorted pair_id)
+Verify manifests and frozen intermediates:
+  bash scripts/run_part1.sh verify
+Verification config: configs/part1_data/reproduce_part1.json  d57dbf185cb4655f08a8664b0f53147fb862346da33c4e89f8e4c5958c7e89cc
+
+== Part 1 data pipeline (our system) and precision baseline
+Source data pool: ARTPARK-IISc/Vaani at revision 9e6ed4f94f7060e633cbc500480623ae7521522c, config audio/Maithili.
+Our pipeline command (scripts/run_part1.sh  46d32c08fdcd1edfc1d83af6e30afa50cc12e8106ee3ddbfca1070081a409055):
+  bash scripts/run_part1.sh full <tag>
+Precision-baseline pipeline command (no trained weights; deterministic Clarified PS 7-step baseline):
+  bash scripts/run_part1.sh baseline <new_dir>
+  (invokes baselines/week1/reproduction/notebooks/rime_cli.py build-baseline --output <new_dir>)
+Frozen pipeline settings: RESPIN Maithili-minus-Hindi score >= 0.4, 2.5-15 s speech, 6-20 characters/s,
+clipped fraction <= 0.001, agreement threshold 0.05 (tiers H+/H/A/B), quality gate policy
+configs/part1_data/quality_gate_policy.v1.json (35ee9edae93c51946b64c2dd8a75ee2629511a48041ae6bb4ef53301f5c3488f);
+base pipeline config configs/part1_data/denoising.json (5458d4a90c7d26e16e18927ffdf13a512ed003c6f046e32f7c110f007acb2aa2).
+DeepFilterNet and Vaani-trained KenLM are excluded.
+
+Part 1 pipeline model revisions and weight SHA-256 hashes:
+  pyannote/segmentation-3.0 rev e66f3d3b9eb0873085418a7b813d3b369bf160bb:
+    pytorch_model.bin                 da85c29829d4002daedd676e012936488234d9255e65e86dfab9bec6b1729298
+  ai4bharat/indic-conformer-600m-multilingual rev 2a77d305038dfc502fd9464e7d028b90381976cb (RNN-T):
+    assets/encoder.onnx               566309af834aeea4df55600df42c804cde8a0746dada9592b5f0097ef387122f
+    assets/rnnt_decoder.onnx          e16e1c9db75c3b42dad4b8b791ff257f1866f1d01947c133c230ffded1f6115a
+    assets/joint_enc.onnx             123a28f8442b30241a871f2a34f71f6273653df153ffe40e6cfdecd14aad34b0
+    assets/joint_pred.onnx            54ce89785b9241475662646c2f1ca10e1e627e79661bcb2b80ede8a733495788
+    assets/joint_pre_net.onnx         74f0bc758ef6a467392522726ff7ca1f74e931d962b33a9e92f7bcd7e260d501
+    assets/joint_post_net_mai.onnx    f2b450c2c189e993896ceccd9c21eeb8b59bd7578372be02434bff93fe60ee7d
+  dhasmana/Maithili-w2v-bert-2.0 rev dcb67361b18521ce227d57033f86706c568f8c71 (alpha 0.3, beta 2.0, beam 64):
+    model.safetensors                 06d29eb4c4dd527e286fbdc747561670d7e26f2d2f05f7dd71fb7f73b651d679
+  RESPIN/Language_Model_Maithili rev 178cd5024b58890d762d4f226474cbd5e20709f8:
+    mai.bin                           bd12313e3722a808732d46026dbd25e042af1a152fcf89abcb132d693427c74e
+  RESPIN/Language_Model_Hindi rev 1dde11bdd9fc313378c491c2789e62f585cb31f8:
+    hin.bin                           c1fa024d03a938bac3289c92617c59383f310916876f5370853967479803c65e
+  torchaudio.pipelines.SQUIM_OBJECTIVE:
+    squim_objective_dns2020.pth       2c54586fea83fb5eb5394d710038ee89f55cab7011a5bf730bebed4c8777e828
+
+== Part 1 voice: base model (shared by our system and the baseline)
+k2-fsa/OmniVoice revision c5fdb5ccb189668d56333f77ba2629f4cd7535f4, code commit 08be0b4ccbac3e13e374e86fbfead4b4cac343e2:
+  model.safetensors                   730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa
+  audio_tokenizer/model.safetensors   fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
+  Qwen3-0.6B model.safetensors        f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b
+
+== Part 1 voice: our system (37h pipeline_manifest.csv LoRA, step 4,000)
+Split & tokenization: scripts/data/prepare_omnivoice_37h_jsonl.py (cf2bf25dd4a730cd8fb3817dc43999c2842c083fd372162bf49d5dc65e0c065c)
+on submission/endterm/part1/pipeline_manifest.csv -> 22,355 train / 200 validation pairs = 22,555 total
+(deterministic SHA-256 sort of "dev_selection|" + segment_id; 37.9151 h train / 0.3582 h validation tokenized).
+Config files:
+  configs/omnivoice/cfg_lora_gpu0.json    f2d7008177dcdb8c75eceffa53533195641f02920f7fd1e1943f1b531e89ba55
+  configs/omnivoice/data_config_37h.json  dd9e6197fd38f09f7381fff1d8dbadbe9215c44ac02aa214409424f294518062
+Recipe: LoRA r 16, alpha 32, dropout 0.05, bias none, targets q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj,
+lora_modules_to_save audio_embeddings/audio_heads; learning rate 1e-4 cosine, warmup_ratio 0.01, weight_decay 0.01,
+max_grad_norm 1.0, 5,000 steps (checkpoint 4,000 selected; eval loss 4.1497), batch_tokens 2,048 x gradient_accumulation 4,
+max_sample_tokens 2,000, min_sample_tokens 25, max_batch_size 64, language_ratio 0.8, drop_cond_ratio 0.1,
+prompt_ratio_range [0.0, 0.3], mask_ratio_range [0.0, 1.0], codebook weights 8,8,6,6,4,4,2,2, bf16, sdpa, seed 42.
+Training command:
+  CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train \
+      --train_config configs/omnivoice/cfg_lora_gpu0.json --data_config configs/omnivoice/data_config_37h.json --output_dir <out_dir>
+Step 4,000 checkpoint:
+  adapter_model.safetensors           71d76d34647ef2267b72ef9c1b4ff685b85026174e18b526ce1b008116f3c5e6
+  model.safetensors                   92e37c12a6ec3f1bd3347d1665bfc07f4152419c108252b81cc5d561cc74c8a9
+Merge command (deterministic standalone HF format, scripts/training/export_standalone_models.sh  67afa490fe8d29f3427bbcc29c498eceebb1658ea66eba3011907e3e60c4e858):
+  python -m omnivoice.cli.merge_lora --base_model <OmniVoice dir> --lora_adapter <our checkpoint-4000> --output_dir <our merged dir>
+Merged standalone model:
+  model.safetensors                   c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
+  audio_tokenizer/model.safetensors   fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
+
+== Part 1 voice: voice-gain baseline (18.44h baseline_pipeline_manifest.csv LoRA, step 4,000)
+Split & tokenization: baseline_pipeline_manifest.csv -> 9,936 train / 95 validation pairs = 10,031 total
+(18.2615 h train / 0.1758 h validation tokenized; identical LoRA recipe including lora_modules_to_save,
+identical hyperparameters and seed 42, matched step count 4,000).
+Step 4,000 checkpoint:
+  adapter_model.safetensors           fc2771eb810fbb3b7a5d76b3be55a79f41cf712a4179710dfca35cfc01d7adcf
+  model.safetensors                   5c8f4531acedd64ec05ac00e9a1d6ebf8964ff30a0ba8a8e024614f1c2a62ed4
+Merge command (required before inference so OmniVoice.from_pretrained loads config.json and audio_tokenizer/):
+  python -m omnivoice.cli.merge_lora --base_model <OmniVoice dir> --lora_adapter <baseline checkpoint-4000> --output_dir <baseline merged dir>
+Merged standalone model (verified bitwise deterministic):
+  model.safetensors                   950a528f1ea4dfe40f3884e990207760817adfbf5016f882e2dd998695889788
+  audio_tokenizer/model.safetensors   fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d
+
+== Appendix A selection and Part 1 generation (400 sampled pairs + 30 held-out sentences, both voices)
+Selection & generation scripts and configs:
+  scripts/evaluation/select_part1_eval.py     ead298203bd2be79ba0990dc4ae3b2bdcfb1a2335b15724b438cb75523956320
+  scripts/evaluation/build_probe_items.py      7a3dfdc89e82884fbfb6e7f69bb635d508861d8fbcfad44bb61a926530162ab5
+  scripts/inference/omnivoice_anchor_probe.py  6d69ff128bd414ab82775e14f21433f5929b62bf7d4dbc5d1a19feac86db0e75
+  configs/part1_data/part1_voice_raw.json      b5b093390c5a1c694118aeacc1ae25d78e0c76db01ec834bab8f2afe958f9e4c
+  configs/part2_voice/native_tempo_mai.json    10f145b22f01e939e4734f83152f63aadb36f65bb4323e779c14b2a1213647cc  (kept for dev 160-item set; do not use on 30 items)
+
+1) Select 200 pairs from each frozen manifest using organizer-released <eval_seed> (Appendix A):
+  python -B scripts/evaluation/select_part1_eval.py pairs --seed <eval_seed> --out <selection_dir>
+
+2) Select 30 held-out Maithili sentences and 1 pooled non-Maithili-team speaker (Appendix A):
+  python -B scripts/evaluation/select_part1_eval.py voice --seed <eval_seed> \
+      --sentences <pooled_mai_sentences.csv> --speakers <pooled_speakers.csv> --exclude-team 9984 --out <selection_dir>
+
+3) Transcribe the selected speaker enrollment clip into <enrollment_ref_text.json> using Whisper-large-v3:
+  Model: openai/whisper-large-v3 rev 06f233fe06e710322aca913c1bc4249a0d71fce1, task=transcribe,
+  language=<speaker enrollment language hi|ta|en>, do_sample=False, num_beams=1, max_new_tokens=440, fp16.
+
+4) Build the 30-item manifest and synthesize once per voice (<model> = our merged model or baseline merged model):
+  python -B scripts/evaluation/build_probe_items.py --refs <enrollment_ref_text.json> \
+      --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir>
+  python -B scripts/inference/omnivoice_anchor_probe.py --config configs/part1_data/part1_voice_raw.json \
+      --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <model> --out <out_dir>
+  Outputs used: <out_dir>/raw/ (30 PCM_16 WAV clips).
+
+Generation settings: arm "raw" (unmodified tempo from the enrollment prompt; native_shrink is NOT used for Part 1
+Maithili after listening checks observed dropped short words). OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1,
+layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess; fp16, batch 1, one output per
+sentence, PCM_16 WAV.
+Seed: per item, int(sha256("20261123|<speaker_id>/mai_<sentence_id>")) mod 2^31, set for python.random, numpy.random,
+torch and torch.cuda before each generation (build_probe_items.py --seed 20261123).
