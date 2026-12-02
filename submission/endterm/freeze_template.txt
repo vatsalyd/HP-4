@@ -34,7 +34,7 @@ freeze_time_ist: <YYYY-MM-DD HH:MM IST>
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: e2c57237b1895b0e933859c2024e86bb9a78f3ec  (Part 4 evaluator commit; team lead to confirm the final all-parts commit)
+code_commit: 489daf5e998d48a73be9419dfadf0371bb190f98  (Part 4 evaluator commit; team lead to confirm the final all-parts commit)
 code_commit_clean: <yes = no uncommitted changes at freeze>
 environment_locks:
 ## One line per component environment (they use incompatible stacks).
