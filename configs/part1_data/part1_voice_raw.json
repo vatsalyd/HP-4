@@ -1,0 +1,37 @@
+{
+  "_note": "Part 1 held-out Maithili voice evaluation config (team 9984): 1 pooled Part 2 speaker x 30 held-out Maithili sentences = 30 items, unmodified tempo (arm 'raw'). Native_shrink is intentionally not used for Part 1 because dev listening checks showed it dropped short Maithili words.",
+  "items": {
+    "source": "part1_voice/devtest_manifest.csv",
+    "languages": [
+      "mai"
+    ],
+    "n_expected": 30,
+    "seed_column": "seed"
+  },
+  "model": {
+    "repo_id": "k2-fsa/OmniVoice",
+    "revision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+    "code_commit": "08be0b4ccbac3e13e374e86fbfead4b4cac343e2",
+    "dtype": "float16",
+    "generation": "OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1, layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess"
+  },
+  "arms": [
+    {
+      "name": "raw",
+      "switch_step": 0,
+      "duration_from": "enroll"
+    }
+  ],
+  "base_arm": "raw",
+  "scoring": {
+    "whisper": [
+      "openai/whisper-large-v3",
+      "06f233fe06e710322aca913c1bc4249a0d71fce1"
+    ],
+    "wavlm": [
+      "microsoft/wavlm-base-plus-sv",
+      "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e"
+    ]
+  },
+  "bootstrap_seed": 20261123
+}

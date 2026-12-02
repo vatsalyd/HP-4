@@ -8,9 +8,11 @@
 submission/midterm/source/results.csv text eol=lf
 # Part 1 configs are hash-checked by scripts/data/reproduce_part1.py; keep their bytes identical on every OS.
 configs/part1_data/*.json text eol=lf
-# The Part 1 voice generation scripts are named by hash in submission/endterm/freeze_part1.txt; keep their exact bytes.
+configs/omnivoice/*.json text eol=lf
+# The Part 1 voice generation scripts are named by hash in submission/endterm/freeze*.txt; keep their exact bytes.
 scripts/inference/omnivoice_anchor_probe.py -text
 scripts/evaluation/build_probe_items.py -text
+scripts/evaluation/select_part1_eval.py -text
 *.pdf binary
 *.jpeg binary
 
