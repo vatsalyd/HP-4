@@ -1,0 +1,14 @@
+{
+  "metric": "deear_delivery",
+  "use": "evaluation_only",
+  "validation_status": "failed_listener_validation_EXP-P4-DEEAR-03",
+  "model": "FreedomIntelligence/DeEAR_Base",
+  "max_duration_s": 15.0,
+  "sha256": {
+    "inference.py": "4a091314261e1a71419a191fbb7937e40ba59c3c3e5e7e1c0d9b4e8b26027772",
+    "models/XGBoost/xgboost_model.json": "f982b04fdaeea48b59e85b7f599cbe20cb560b59433b9a8dc9aec7df855b2aef",
+    "models/DeEAR_Base/config.json": "cf05b8545797899fdb1ca9bf54ff48f0799c9476422b4f7d6385285be7a32ddd",
+    "models/DeEAR_Base/model.safetensors": "6404ece3edbea457c6f071f1f453bd0b8347dbc87fbe117bdc9cf8d065670210",
+    "models/DeEAR_Base/preprocessor_config.json": "a2254a5b58f72cd4de3632f8eee64f3f098b7c1402128d2f419e7d00ae13e335"
+  }
+}

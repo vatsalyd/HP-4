@@ -15,11 +15,11 @@ contributed/part_3/
 │   ├── readings_hi.jsonl            (50 rows, one per reply, with per-entity accepted readings)
 │   ├── readings_ta.jsonl            (50 rows, same)
 │   └── names/
-│       └── <slug>.wav               (17 files, recorded 12 Nov 2026)
+│       └── <slug>.wav               (v5: 50 names; 17 recorded 12 Nov 2026, 33 recorded 30 Nov 2026)
 └── internal/                        (never packaged)
     ├── reference_readings_hi.jsonl  (one full-sentence reading per reply, for QA only)
     ├── reference_readings_ta.jsonl
-    └── names_to_record.csv          (17 names, their spellings, WAV paths and the replies that use them)
+    └── names_to_record.csv          (50 names, their spellings, WAV paths, the replies that use them, status)
 ```
 
 ### Why the reference readings are not in `answers/`
@@ -32,7 +32,19 @@ The PS (p.10) says `answers/` holds "the accepted readings and name recordings",
 
 They stay in `internal/` as a QA aid. They must not be used to train or tune our Part 3 system, because the PS forbids training on our own contributed test set.
 
-### Shared name pool (v2)
+### Name pool v5: 50 names (30 Nov 2026)
+
+The mid-term feedback said "More name recordings, 17 is thin". The organisers allowed a repaired `test_set.zip` until 30 Nov 2026, 11:59 PM IST ([DC-36](../../docs/references/discord_clarifications.md#dc-36)). At the user's request the pool grew from 17 to **50 names**, in two steps (40, then 50). **Only names changed**: 67 replies got a new name at the start of the text, in the name entity's `surface` and `name_recording_path`, and at the head of the internal reference reading. Nothing else in any reply or answer changed. The proof-check compared every reply with the v3 commit.
+
+- **Every name is used exactly twice** (100 name slots, 50 names). The original 17 are kept; they used to appear in up to 8 replies.
+- **28 shared names**, each used once in a Hindi and once in a Tamil reply, so every shared recording is tested in both scripts. New: Sanjay, Imran, Varun, Naveen, Anjali, Shreya, Lakshmi, Pallavi, Harish, Salman, Manoj, Nisha, Yamini. As in v2, shared names avoid sounds one script cannot write, so one recording matches both spellings. They add `ksh` (Lakshmi), `shr` (Shreya), retroflex `ṇ` (Varun) and geminate `ll` (Pallavi).
+- **11 Hindi-only names** carry what Tamil script cannot: aspirates (Saurabh, Bhavna, Abhishek, Dhruv, Siddharth, Rishabh, Chhavi, Khushi, Megha), vocalic ऋ (Rishabh), nukta ज़ (Zoya), and a Punjabi name (Gurpreet). Each fits its reply's honorific: male names after *bhai/sir*, female after *behen/ma'am*, any after *ji*.
+- **11 Tamil-only names** carry Tamil sounds the Hindi pool lacks: ழ (Ezhil, Kuzhali, Tamilselvi, Thenmozhi), ள (Valli), ண (Kannan, Pandian), ற (Vetri), alveolar ன (Iniya), ந்த (Senthil) and voiced intervocalic க (Murugan).
+- **Restored:** `ta_004` had lost its name (மீரா) in reviewer commit `4850c09`, while its answers and reference reading kept it. Graders would have been asked about a name that was not in the reply. The name is back in the text.
+- **Recording status:** all 50 names are `recorded` in `internal/names_to_record.csv` (the 33 new ones on 30 Nov 2026, mono 16 kHz 16-bit like the first 17). The packager refuses to build a ZIP while any name is missing, and the tests check that each `recorded` row has its WAV.
+- **Accepted:** posted as `9984_test_set.zip` on 30 Nov 2026; the organisers confirmed it replaces our mid-term set ([DC-37](../../docs/references/discord_clarifications.md#dc-37)). v5 is now the frozen Part 3 set.
+
+### Shared name pool (v2, superseded by v5 above)
 
 All 100 replies draw their name from a pool of 15 pan-Indian first names whose pronunciation is the same in Hindi and Tamil: Rahul, Priya, Arjun, Meera, Vikram, Divya, Rohan, Ananya, Rajesh, Kavya, Suresh, Deepa, Amit, Karthik, Pooja (8 male / 7 female; 2–3 syllables; clusters `kr/vy/rj/rth/pr`, long vowels `ee/oo/aa`, sibilants `sh`, the medial `h` of Rahul/Rohan). The pool deliberately avoids sounds that one of the two scripts cannot write (aspirates like `bh`, Tamil `ழ`), because one shared recording must match both spellings. Tamil spellings follow the recorded pronunciation: `ராகுல்` (not `ரகுல்`, which Tamil readers say as "Ragul") and `ராஜேஷ்`. Reply *i* uses name *i mod 15*, so each shared name appears in 2–4 Hindi and 3–4 Tamil replies (5–8 in total).
 

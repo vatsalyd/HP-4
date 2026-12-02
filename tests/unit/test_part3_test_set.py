@@ -178,7 +178,15 @@ class Part3Answers(unittest.TestCase):
 
 
 class Part3NamePool(unittest.TestCase):
-    """Names are a shared pan-Indian pool: one WAV serves both languages."""
+    """v5 (30 Nov 2026, mid-term feedback "17 is thin"): 50 names, each used exactly twice.
+
+    28 shared names (one WAV serves both scripts), 11 Hindi-only names
+    (aspirates, vocalic r, nukta: sounds Tamil script cannot write) and
+    11 Tamil-only names (zha, retroflex l/n, trilled r, alveolar n). The original 17 are kept.
+    """
+
+    ORIGINAL_17 = {"rahul", "priya", "arjun", "meera", "vikram", "divya", "rohan", "ananya", "rajesh",
+                   "kavya", "suresh", "deepa", "amit", "karthik", "pooja", "saurabh", "bhavna"}
 
     def _name_paths(self) -> dict[str, set[str]]:
         out: dict[str, set[str]] = {}
@@ -190,31 +198,75 @@ class Part3NamePool(unittest.TestCase):
             }
         return out
 
-    def test_tamil_names_are_the_shared_pool_used_in_hindi_too(self) -> None:
-        paths = self._name_paths()
-        self.assertEqual(len(paths["ta"]), 15)
-        self.assertTrue(paths["ta"] <= paths["hi"])
+    def _slugs(self, paths: set[str]) -> set[str]:
+        return {p.split("/")[-1][:-4] for p in paths}
 
-    def test_hindi_only_names_test_aspirated_sounds(self) -> None:
+    def test_pool_has_fifty_names_and_keeps_the_original_seventeen(self) -> None:
         paths = self._name_paths()
-        self.assertEqual(paths["hi"] - paths["ta"], {"names/saurabh.wav", "names/bhavna.wav"})
+        all_slugs = self._slugs(paths["hi"] | paths["ta"])
+        self.assertEqual(len(all_slugs), 50)
+        self.assertTrue(self.ORIGINAL_17 <= all_slugs)
 
-    def test_total_recordings_are_seventeen(self) -> None:
+    def test_shared_names_are_used_once_in_each_language(self) -> None:
+        for r in _load_csv(INTERNAL / "names_to_record.csv"):
+            if r["languages"] == "hi-en;ta-en":
+                with self.subTest(name=r["name_slug"]):
+                    used = r["used_in_replies"].split(";")
+                    self.assertEqual(sorted(u[:2] for u in used), ["hi", "ta"])
+
+    def test_shared_hindi_only_and_tamil_only_split(self) -> None:
         paths = self._name_paths()
-        self.assertEqual(len(paths["hi"] | paths["ta"]), 17)
+        hi, ta = self._slugs(paths["hi"]), self._slugs(paths["ta"])
+        self.assertEqual(len(hi & ta), 28)
+        self.assertEqual(len(hi - ta), 11)
+        self.assertEqual(len(ta - hi), 11)
+        self.assertTrue({"saurabh", "bhavna"} <= hi - ta, "aspirated Hindi-only names stay Hindi-only")
+
+    def test_every_name_is_used_exactly_twice(self) -> None:
+        for r in _load_csv(INTERNAL / "names_to_record.csv"):
+            with self.subTest(name=r["name_slug"]):
+                used = r["used_in_replies"].split(";")
+                self.assertEqual(len(used), 2)
+                self.assertEqual(int(r["used_in_replies_count"]), len(used))
+
+    def test_every_name_entity_appears_in_its_reply_once_at_the_start(self) -> None:
+        """Catches the ta_004 defect: an answers name that the reply text did not contain."""
+        for lang in ("hi", "ta"):
+            texts = {r["reply_id"]: r["text"] for r in _load_csv(INPUTS / f"replies_{lang}.csv")}
+            for row in _load_jsonl(ANSWERS / f"readings_{lang}.jsonl"):
+                names = [e for e in row["entities"] if e["type"] == "name"]
+                with self.subTest(reply=row["reply_id"]):
+                    self.assertEqual(len(names), 1)
+                    text = texts[row["reply_id"]]
+                    self.assertTrue(text.startswith(names[0]["surface"]), text[:30])
+                    self.assertEqual(text.count(names[0]["surface"]), 1)
 
     def test_every_referenced_name_wav_is_in_the_recording_manifest(self) -> None:
         manifest = {r["planned_wav_path"] for r in _load_csv(INTERNAL / "names_to_record.csv")}
         paths = self._name_paths()
         self.assertEqual(paths["hi"] | paths["ta"], manifest)
 
-    def test_shared_names_are_tested_in_both_languages(self) -> None:
+    def test_recorded_status_matches_the_wav_files(self) -> None:
+        """'recorded' rows have their WAV; 'to_record' rows are the open recording list."""
+        for r in _load_csv(INTERNAL / "names_to_record.csv"):
+            with self.subTest(name=r["name_slug"]):
+                wav = ANSWERS / r["planned_wav_path"]
+                self.assertIn(r["status"], {"recorded", "to_record"})
+                if r["status"] == "recorded":
+                    self.assertTrue(wav.is_file(), f"{wav} missing")
+                if wav.is_file():
+                    self.assertEqual(r["status"], "recorded", "a WAV exists; mark the row recorded")
+
+    def test_languages_column_matches_where_the_name_is_used(self) -> None:
         for r in _load_csv(INTERNAL / "names_to_record.csv"):
             replies = r["used_in_replies"].split(";")
             with self.subTest(name=r["name_slug"]):
-                self.assertTrue(any(x.startswith("hi_") for x in replies))
-                if r["languages"] == "hi-en;ta-en":
-                    self.assertTrue(any(x.startswith("ta_") for x in replies))
+                langs = {x[:2] for x in replies}
+                self.assertEqual(r["languages"], ";".join(f"{l}-en" for l in ("hi", "ta") if l in langs))
+                if "hi" in langs:
+                    self.assertTrue(r["devanagari"])
+                if "ta" in langs:
+                    self.assertTrue(r["tamil"])
 
 
 class Part3SubmissionLayout(unittest.TestCase):

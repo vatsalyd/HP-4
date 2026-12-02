@@ -1,18 +1,51 @@
 name_slug,say_it_as,devanagari,tamil,languages,planned_wav_path,used_in_replies_count,used_in_replies,status
-rahul,Rahul,राहुल,ராகுல்,hi-en;ta-en,names/rahul.wav,8,hi_001;hi_016;hi_031;hi_046;ta_001;ta_016;ta_031;ta_046,recorded
-priya,Priya,प्रिया,பிரியா,hi-en;ta-en,names/priya.wav,8,hi_002;hi_017;hi_032;hi_047;ta_002;ta_017;ta_032;ta_047,recorded
-arjun,Arjun,अर्जुन,அர்ஜுன்,hi-en;ta-en,names/arjun.wav,8,hi_003;hi_018;hi_033;hi_048;ta_003;ta_018;ta_033;ta_048,recorded
-meera,Meera,मीरा,மீரா,hi-en;ta-en,names/meera.wav,8,hi_004;hi_019;hi_034;hi_049;ta_004;ta_019;ta_034;ta_049,recorded
-vikram,Vikram,विक्रम,விக்ரம்,hi-en;ta-en,names/vikram.wav,8,hi_005;hi_020;hi_035;hi_050;ta_005;ta_020;ta_035;ta_050,recorded
-divya,Divya,दिव्या,திவ்யா,hi-en;ta-en,names/divya.wav,5,hi_021;hi_036;ta_006;ta_021;ta_036,recorded
-rohan,Rohan,रोहन,ரோஹன்,hi-en;ta-en,names/rohan.wav,6,hi_007;hi_022;hi_037;ta_007;ta_022;ta_037,recorded
-ananya,Ananya,अनन्या,அனன்யா,hi-en;ta-en,names/ananya.wav,6,hi_008;hi_023;hi_038;ta_008;ta_023;ta_038,recorded
-rajesh,Rajesh,राजेश,ராஜேஷ்,hi-en;ta-en,names/rajesh.wav,5,hi_009;hi_039;ta_009;ta_024;ta_039,recorded
-kavya,Kavya,काव्या,காவ்யா,hi-en;ta-en,names/kavya.wav,6,hi_010;hi_025;hi_040;ta_010;ta_025;ta_040,recorded
-suresh,Suresh,सुरेश,சுரேஷ்,hi-en;ta-en,names/suresh.wav,6,hi_011;hi_026;hi_041;ta_011;ta_026;ta_041,recorded
-deepa,Deepa,दीपा,தீபா,hi-en;ta-en,names/deepa.wav,5,hi_012;hi_027;ta_012;ta_027;ta_042,recorded
-amit,Amit,अमित,அமித்,hi-en;ta-en,names/amit.wav,5,hi_028;hi_043;ta_013;ta_028;ta_043,recorded
-karthik,Karthik,कार्तिक,கார்த்திக்,hi-en;ta-en,names/karthik.wav,5,hi_014;hi_044;ta_014;ta_029;ta_044,recorded
-pooja,Pooja,पूजा,பூஜா,hi-en;ta-en,names/pooja.wav,5,hi_015;hi_030;ta_015;ta_030;ta_045,recorded
-saurabh,Saurabh,सौरभ,,hi-en,names/saurabh.wav,3,hi_006;hi_024;hi_042,recorded
-bhavna,Bhavna,भावना,,hi-en,names/bhavna.wav,3,hi_013;hi_029;hi_045,recorded
+rahul,Rahul,राहुल,ராகுல்,hi-en;ta-en,names/rahul.wav,2,hi_001;ta_001,recorded
+priya,Priya,प्रिया,பிரியா,hi-en;ta-en,names/priya.wav,2,hi_002;ta_002,recorded
+arjun,Arjun,अर्जुन,அர்ஜுன்,hi-en;ta-en,names/arjun.wav,2,hi_003;ta_003,recorded
+meera,Meera,मीरा,மீரா,hi-en;ta-en,names/meera.wav,2,hi_004;ta_004,recorded
+vikram,Vikram,विक्रम,விக்ரம்,hi-en;ta-en,names/vikram.wav,2,hi_005;ta_005,recorded
+divya,Divya,दिव्या,திவ்யா,hi-en;ta-en,names/divya.wav,2,hi_021;ta_021,recorded
+rohan,Rohan,रोहन,ரோஹன்,hi-en;ta-en,names/rohan.wav,2,hi_007;ta_007,recorded
+ananya,Ananya,अनन्या,அனன்யா,hi-en;ta-en,names/ananya.wav,2,hi_008;ta_008,recorded
+rajesh,Rajesh,राजेश,ராஜேஷ்,hi-en;ta-en,names/rajesh.wav,2,hi_009;ta_009,recorded
+kavya,Kavya,काव्या,காவ்யா,hi-en;ta-en,names/kavya.wav,2,hi_040;ta_040,recorded
+suresh,Suresh,सुरेश,சுரேஷ்,hi-en;ta-en,names/suresh.wav,2,hi_011;ta_011,recorded
+deepa,Deepa,दीपा,தீபா,hi-en;ta-en,names/deepa.wav,2,hi_012;ta_012,recorded
+amit,Amit,अमित,அமித்,hi-en;ta-en,names/amit.wav,2,hi_028;ta_028,recorded
+karthik,Karthik,कार्तिक,கார்த்திக்,hi-en;ta-en,names/karthik.wav,2,hi_014;ta_014,recorded
+pooja,Pooja,पूजा,பூஜா,hi-en;ta-en,names/pooja.wav,2,hi_015;ta_015,recorded
+saurabh,Saurabh,सौरभ,,hi-en,names/saurabh.wav,2,hi_006;hi_024,recorded
+bhavna,Bhavna,भावना,,hi-en,names/bhavna.wav,2,hi_013;hi_045,recorded
+sanjay,Sanjay,संजय,சஞ்சய்,hi-en;ta-en,names/sanjay.wav,2,hi_016;ta_016,recorded
+imran,Imran,इमरान,இம்ரான்,hi-en;ta-en,names/imran.wav,2,hi_031;ta_031,recorded
+varun,Varun,वरुण,வருண்,hi-en;ta-en,names/varun.wav,2,hi_018;ta_018,recorded
+naveen,Naveen,नवीन,நவீன்,hi-en;ta-en,names/naveen.wav,2,hi_020;ta_020,recorded
+anjali,Anjali,अंजलि,அஞ்சலி,hi-en;ta-en,names/anjali.wav,2,hi_017;ta_017,recorded
+shreya,Shreya,श्रेया,ஷ்ரேயா,hi-en;ta-en,names/shreya.wav,2,hi_032;ta_032,recorded
+lakshmi,Lakshmi,लक्ष्मी,லக்ஷ்மி,hi-en;ta-en,names/lakshmi.wav,2,hi_019;ta_019,recorded
+pallavi,Pallavi,पल्लवी,பல்லவி,hi-en;ta-en,names/pallavi.wav,2,hi_034;ta_034,recorded
+abhishek,Abhishek,अभिषेक,,hi-en,names/abhishek.wav,2,hi_033;hi_039,recorded
+siddharth,Siddharth,सिद्धार्थ,,hi-en,names/siddharth.wav,2,hi_037;hi_044,recorded
+dhruv,Dhruv,ध्रुव,,hi-en,names/dhruv.wav,2,hi_035;hi_042,recorded
+rishabh,Rishabh,ऋषभ,,hi-en,names/rishabh.wav,2,hi_041;hi_043,recorded
+khushi,Khushi,खुशी,,hi-en,names/khushi.wav,2,hi_010;hi_027,recorded
+chhavi,Chhavi,छवि,,hi-en,names/chhavi.wav,2,hi_025;hi_030,recorded
+zoya,Zoya,ज़ोया,,hi-en,names/zoya.wav,2,hi_023;hi_036,recorded
+gurpreet,Gurpreet,गुरप्रीत,,hi-en,names/gurpreet.wav,2,hi_026;hi_029,recorded
+ezhil,Ezhil (zh as in Tamil ழ),,எழில்,ta-en,names/ezhil.wav,2,ta_022;ta_041,recorded
+kuzhali,Kuzhali (zh as in Tamil ழ),,குழலி,ta-en,names/kuzhali.wav,2,ta_023;ta_042,recorded
+valli,"Valli (retroflex ll, ள்ள)",,வள்ளி,ta-en,names/valli.wav,2,ta_025;ta_043,recorded
+tamilselvi,Tamizhselvi (zh as in Tamil ழ),,தமிழ்செல்வி,ta-en,names/tamilselvi.wav,2,ta_030;ta_044,recorded
+senthil,Senthil,,செந்தில்,ta-en,names/senthil.wav,2,ta_035;ta_048,recorded
+kannan,"Kannan (retroflex nn, ண்ண)",,கண்ணன்,ta-en,names/kannan.wav,2,ta_036;ta_039,recorded
+vetri,Vetri (ற்ற as in Tamil),,வெற்றி,ta-en,names/vetri.wav,2,ta_037;ta_038,recorded
+harish,Harish,हरीश,ஹரீஷ்,hi-en;ta-en,names/harish.wav,2,hi_046;ta_046,recorded
+salman,Salman,सलमान,சல்மான்,hi-en;ta-en,names/salman.wav,2,hi_048;ta_033,recorded
+manoj,Manoj,मनोज,மனோஜ்,hi-en;ta-en,names/manoj.wav,2,hi_050;ta_050,recorded
+nisha,Nisha,निशा,நிஷா,hi-en;ta-en,names/nisha.wav,2,hi_047;ta_047,recorded
+yamini,Yamini,यामिनी,யாமினி,hi-en;ta-en,names/yamini.wav,2,hi_049;ta_049,recorded
+megha,Megha (aspirated gh),मेघा,,hi-en,names/megha.wav,2,hi_022;hi_038,recorded
+murugan,Murugan (g as in Tamil முருகன்),,முருகன்,ta-en,names/murugan.wav,2,ta_006;ta_024,recorded
+pandian,"Pandian (retroflex nd, ண்ட)",,பாண்டியன்,ta-en,names/pandian.wav,2,ta_010;ta_026,recorded
+thenmozhi,Thenmozhi (zh as in Tamil ழ),,தேன்மொழி,ta-en,names/thenmozhi.wav,2,ta_013;ta_027,recorded
+iniya,"Iniya (alveolar n, ன)",,இனியா,ta-en,names/iniya.wav,2,ta_029;ta_045,recorded
