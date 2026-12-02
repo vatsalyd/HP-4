@@ -1,0 +1,105 @@
+{
+ "_note": "Maithili two-way native tempo (1 Dec). With LoRA + pad + tail the Maithili speed followed each speaker's own speed (dev: English-enrollment speakers 3.4-3.7 syllables/s, Tamil-enrollment speakers 6.5-6.7, native 4.51). This arm moves the length toward the native rate in BOTH directions, limited to 0.85x..1.35x of the enrollment-based length (milder shortening than 0.75x, because Maithili dropped words when shortened), keeps the word floor, pad 0.2 and tail 0.3. Values fixed before output. Listening only, same 20 items. Maithili dev listening with the final pipeline (1 Dec): short SraVaani prompt (<= 10 s, from native_tempo_v6) and tail_s 0.3. Same 20 items as listen_pack_mai5 (configs/part2_voice/mai_r20_item_ids.txt). Listening only. Maithili listening set for native_tempo_v5 arms (same floor and pad, fixed before output). Native-tempo probe for Maithili targets (23 Nov; development only, not a PS measure). Same method as native_tempo_v3 (native_shrink: generation length moved toward the native rate, shortened only, clamp 0.75x..1.0x). Maithili native rate 4.51 syllables per speech second = mean of 200 Tier A/B clips of the 37 h quality-gated Part 1 manifest (sha 582b22a2, seed 20261123, scripts/evaluation/native_rate.py); these are conversational Vaani clips, not read speech. speech_seconds_per_token for mai is ASSUMED equal to Hindi's (same script; not yet measured on Maithili output). Items: 8 dev speakers x Maithili dev sentences mai_081-mai_100 = the last 20 of the 100-sentence draft, chosen by the team (configs/part2_voice/mai_dev20_sentences.csv; scripts/evaluation/build_probe_items.py), never the contributed 100-sentence set. Generation and listening only: the PS-style scorer here has no Maithili ASR/LID.",
+ "items": {
+  "source": "mai_dev/devtest_manifest.csv",
+  "languages": [
+   "mai"
+  ],
+  "n_expected": 20,
+  "seed_column": "seed"
+ },
+ "model": {
+  "repo_id": "k2-fsa/OmniVoice",
+  "revision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+  "code_commit": "08be0b4ccbac3e13e374e86fbfead4b4cac343e2",
+  "dtype": "float16",
+  "generation": "OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1, layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess"
+ },
+ "native_tempo": {
+  "rate": {
+   "mai": 4.51
+  },
+  "speech_seconds_per_token": {
+   "mai": 0.03578
+  }
+ },
+ "arms": [
+  {
+   "name": "native_two_way_floor_pad_tail",
+   "switch_step": 0,
+   "duration_from": "native",
+   "clamp": [
+    0.85,
+    1.35
+   ],
+   "floor": {
+    "min_word_s": 0.25,
+    "pause_s": 0.15
+   },
+   "pad_duration": 0.2,
+   "tail_s": 0.3
+  }
+ ],
+ "base_arm": "raw",
+ "raw_must_match": "devtest_v2/out/A (audio_sha256 of every item)",
+ "scoring": {
+  "whisper": [
+   "openai/whisper-large-v3",
+   "06f233fe06e710322aca913c1bc4249a0d71fce1"
+  ],
+  "wavlm": [
+   "microsoft/wavlm-base-plus-sv",
+   "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e"
+  ],
+  "lid": [
+   "facebook/mms-lid-126",
+   "53da6e311f3ce48f324fe335924216187e3109a4"
+  ],
+  "lid_labels": {
+   "hi": "hin",
+   "ta": "tam",
+   "en": "eng"
+  },
+  "utmos": [
+   "SpeechMOS",
+   "ed25eacbfa42b99156c36ebec67a733b5dbb9b79",
+   "utmos22_strong_step7459_v1.pt"
+  ],
+  "cer": "rime.common.ps_scoring.cer (PS normalization: NFC, lowercase, punctuation removed, whitespace collapsed)",
+  "similarity": "cosine(output, enrollment clip), PS definition",
+  "lid_source": "MMS-LID probability of the speaker's enrollment language on the output (accent-leakage proxy; lower is better)",
+  "tempo": "rime.common.tempo.syllables / output duration"
+ },
+ "bootstrap_seed": 20261123,
+ "rules": {
+  "tempo_arms": [
+   "native_shrink"
+  ],
+  "tempo": [
+   {
+    "measure": "speaker_similarity",
+    "bound": "ci_lo",
+    "op": ">=",
+    "value": -0.015
+   },
+   {
+    "measure": "cer",
+    "bound": "ci_hi",
+    "op": "<=",
+    "value": 0.005
+   },
+   {
+    "measure": "utmos",
+    "bound": "ci_lo",
+    "op": ">=",
+    "value": -0.05
+   },
+   {
+    "measure": "lid_source",
+    "bound": "ci_hi",
+    "op": "<=",
+    "value": 0.01
+   }
+  ]
+ }
+}

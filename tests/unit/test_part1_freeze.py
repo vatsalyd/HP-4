@@ -25,8 +25,8 @@ def load_script(name: str, rel_path: str):
     return module
 
 
-probe_cli = load_script("omnivoice_anchor_probe", "scripts/inference/omnivoice_anchor_probe.py")
-build_items_cli = load_script("build_probe_items", "scripts/evaluation/build_probe_items.py")
+probe_cli = load_script("omnivoice_anchor_probe", "scripts/inference/omnivoice_anchor_probe_p1.py")
+build_items_cli = load_script("build_probe_items", "scripts/evaluation/build_probe_items_p1.py")
 select_p1_cli = load_script("select_part1_eval", "scripts/evaluation/select_part1_eval.py")
 
 
@@ -156,8 +156,8 @@ class Part1FreezeDocumentTests(unittest.TestCase):
             ROOT / "configs/omnivoice/data_config_baseline.json",
             ROOT / "scripts/run_part1.sh",
             ROOT / "scripts/evaluation/select_part1_eval.py",
-            ROOT / "scripts/evaluation/build_probe_items.py",
-            ROOT / "scripts/inference/omnivoice_anchor_probe.py",
+            ROOT / "scripts/evaluation/build_probe_items_p1.py",
+            ROOT / "scripts/inference/omnivoice_anchor_probe_p1.py",
             ROOT / "scripts/data/prepare_omnivoice_37h_jsonl.py",
             ROOT / "scripts/training/run_all.sh",
             ROOT / "scripts/training/run_stage0_tokenize_train.sh",
@@ -194,8 +194,8 @@ class Part1FreezeDocumentTests(unittest.TestCase):
             "scripts/run_part1.sh": hashlib.sha256((ROOT / "scripts/run_part1.sh").read_bytes()).hexdigest(),
             "scripts/data/prepare_omnivoice_37h_jsonl.py": hashlib.sha256((ROOT / "scripts/data/prepare_omnivoice_37h_jsonl.py").read_bytes()).hexdigest(),
             "scripts/training/export_standalone_models.sh": hashlib.sha256((ROOT / "scripts/training/export_standalone_models.sh").read_bytes()).hexdigest(),
-            "scripts/inference/omnivoice_anchor_probe.py": hashlib.sha256((ROOT / "scripts/inference/omnivoice_anchor_probe.py").read_bytes()).hexdigest(),
-            "scripts/evaluation/build_probe_items.py": hashlib.sha256((ROOT / "scripts/evaluation/build_probe_items.py").read_bytes()).hexdigest(),
+            "scripts/inference/omnivoice_anchor_probe_p1.py": hashlib.sha256((ROOT / "scripts/inference/omnivoice_anchor_probe_p1.py").read_bytes()).hexdigest(),
+            "scripts/evaluation/build_probe_items_p1.py": hashlib.sha256((ROOT / "scripts/evaluation/build_probe_items_p1.py").read_bytes()).hexdigest(),
             "scripts/evaluation/select_part1_eval.py": hashlib.sha256((ROOT / "scripts/evaluation/select_part1_eval.py").read_bytes()).hexdigest(),
             "configs/part2_voice/native_tempo_mai.json": hashlib.sha256((ROOT / "configs/part2_voice/native_tempo_mai.json").read_bytes()).hexdigest(),
         }

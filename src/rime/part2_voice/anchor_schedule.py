@@ -87,7 +87,8 @@ def validate(switch_step: int, num_step: int, duration_from: str, has_anchor: bo
 def generate_scheduled(model: Any, text: str, language: str, enroll_prompt: Any, anchor_prompt: Any = None,
                        switch_step: int = 0, duration_from: str = "enroll", gen_config: Any = None,
                        keep_layers: int = 0, target_tokens: int | None = None,
-                       target_clamp: tuple[float, float] | None = None):
+                       target_clamp: tuple[float, float] | None = None, tail_s: float = 0.0,
+                       instruct: str | None = None):
     """Generate one item. Returns (audio float32 array, diagnostics dict).
 
     Runs entirely under torch.inference_mode(), as the upstream OmniVoice.generate() does (preprocessing, the
@@ -96,7 +97,8 @@ def generate_scheduled(model: Any, text: str, language: str, enroll_prompt: Any,
 
     with torch.inference_mode():
         return _generate_scheduled(model, text, language, enroll_prompt, anchor_prompt, switch_step,
-                                   duration_from, gen_config, keep_layers, target_tokens, target_clamp)
+                                   duration_from, gen_config, keep_layers, target_tokens, target_clamp, tail_s,
+                                   instruct)
 
 
 def clamp_tokens(target: int, enroll_len: int, clamp: tuple[float, float] | None) -> int:
@@ -111,7 +113,8 @@ def clamp_tokens(target: int, enroll_len: int, clamp: tuple[float, float] | None
 
 
 def _generate_scheduled(model, text, language, enroll_prompt, anchor_prompt, switch_step, duration_from,
-                        gen_config, keep_layers=0, target_tokens=None, target_clamp=None):
+                        gen_config, keep_layers=0, target_tokens=None, target_clamp=None, tail_s=0.0,
+                        instruct=None):
     import torch
     from omnivoice.models.omnivoice import OmniVoiceGenerationConfig, _get_time_steps
 
@@ -122,7 +125,7 @@ def _generate_scheduled(model, text, language, enroll_prompt, anchor_prompt, swi
     if keep_layers >= C:
         raise ValueError(f"keep_layers must be < {C} codebooks, got {keep_layers}")
     task = model._preprocess_all(text=text, language=language, voice_clone_prompt=enroll_prompt,
-                                 preprocess_prompt=cfg.preprocess_prompt)
+                                 preprocess_prompt=cfg.preprocess_prompt, instruct=instruct)  # e.g. "indian accent"
     t_len = enroll_len = task.target_lens[0]
     if target_clamp is not None and duration_from != "native":
         raise ValueError("target_clamp applies only to duration_from='native'")
@@ -135,6 +138,8 @@ def _generate_scheduled(model, text, language, enroll_prompt, anchor_prompt, swi
         if not target_tokens or target_tokens < 1:
             raise ValueError("duration_from='native' needs target_tokens >= 1")
         t_len = clamp_tokens(int(target_tokens), enroll_len, target_clamp)
+    if tail_s:  # end margin: the last word was cut when the length ran out (test-set listening, 30 Nov); unused
+        t_len += int(round(tail_s * model.audio_tokenizer.config.frame_rate))  # margin is trimmed as silence
     threshold = int(cfg.audio_chunk_threshold * model.audio_tokenizer.config.frame_rate)
     if t_len > threshold:
         raise ValueError(f"target of {t_len} tokens exceeds the short-item threshold {threshold}; "

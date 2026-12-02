@@ -143,6 +143,22 @@ def score_squim_shard(shard_path, out_path, audio_root, device_str, shard_idx):
     return shard_idx, len(out_rows)
 
 
+def gpu_ids():
+    """GPUs for SQUIM, from GATE_GPUS (default "0,1", the cluster's two V100s; "0" on a one-GPU server)."""
+    ids = [int(g) for g in os.environ.get("GATE_GPUS", "0,1").split(",") if g.strip()]
+    if not ids:
+        raise ValueError("GATE_GPUS names no GPU")
+    return ids
+
+
+def gpu_plan(n_shards, gpus):
+    """Shard indices per GPU, round robin: 4 shards on GPUs 0,1 -> {0: [0, 2], 1: [1, 3]}."""
+    plan = {g: [] for g in gpus}
+    for i in range(n_shards):
+        plan[gpus[i % len(gpus)]].append(i)
+    return {g: idxs for g, idxs in plan.items() if idxs}
+
+
 def gpu_worker_task(gpu_id, shard_items, squim_out_dir, audio_root):
     results = []
     for s_idx, s_path in shard_items:
@@ -197,7 +213,7 @@ def run_pipeline(manifest_path, clip_table_path, policy_path, out_dir, audio_roo
             print(f"  Shard {idx} base features done ({count} rows)")
 
     # 3. SQUIM scoring across 2 GPUs (GPU 0: shard 0 & 1; GPU 1: shard 2 & 3)
-    print(f"[3/6] Scoring SQUIM on 2 GPUs (GPU 0 & GPU 1)...")
+    print(f"[3/6] Scoring SQUIM on GPUs {gpu_ids()}...")
     progress["stage"] = "squim_scoring"
     update_progress(progress)
 
@@ -205,12 +221,11 @@ def run_pipeline(manifest_path, clip_table_path, policy_path, out_dir, audio_roo
     squim_out_dir.mkdir(parents=True, exist_ok=True)
 
     squim_shards = []
-    items_gpu0 = [(0, shards[0][0]), (1, shards[1][0])]
-    items_gpu1 = [(2, shards[2][0]), (3, shards[3][0])]
-    with ProcessPoolExecutor(max_workers=2) as executor:
-        f0 = executor.submit(gpu_worker_task, 0, items_gpu0, squim_out_dir, audio_root)
-        f1 = executor.submit(gpu_worker_task, 1, items_gpu1, squim_out_dir, audio_root)
-        for fut in as_completed([f0, f1]):
+    plan = gpu_plan(len(shards), gpu_ids())
+    with ProcessPoolExecutor(max_workers=len(plan)) as executor:
+        futs = [executor.submit(gpu_worker_task, gpu, [(i, shards[i][0]) for i in idxs], squim_out_dir, audio_root)
+                for gpu, idxs in plan.items()]
+        for fut in as_completed(futs):
             for idx, count in fut.result():
                 squim_shards.append(squim_out_dir / f"squim_shard_{idx}.csv")
                 progress["processed_clips"] += count

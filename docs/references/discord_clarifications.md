@@ -419,6 +419,30 @@ Ankit advises that mid-term test-set quality is scored, with top marks requiring
 - Everything **inside** the ZIP is unchanged: `report.pdf`, `results.csv`, `test_set.zip`, with the folder layout and file formats of the guidelines.
 - Our interpretation, not stated by the organisers: "companyname" is the problem-statement company, Rime; the exact capitalisation was not specified.
 
+<a id="dc-36"></a>
+### DC-36 — Post-mid-term test-set repairs: full `test_set.zip` by 30 Nov, 11:59 PM IST
+
+**Status:** confirmed organiser instruction, supplied by the user on 30 November 2026 as a screenshot (author, posting time and permalink not supplied).
+
+> "Test-set repairs: if your mid-term feedback asks you to fix your contributed test set, post the full updated test_set.zip in your own thread by 30 Nov, 11:59 PM IST, with a short list of what changed. If it's too big for Discord, post a download link that opens without signing in. A set that isn't fixed by then is used as submitted."
+
+- **Applies to us:** our mid-term feedback said "More name recordings, 17 is thin" (Part 3).
+- **What to post:** the **full** `test_set.zip` (all four parts), not just Part 3, plus a short changelog. Ours is about 105 MB, so it will likely need a public download link that opens without signing in.
+- **Deadline:** 30 Nov 2026, 11:59 PM IST. After that the submitted set is used unchanged.
+- The instruction does not mention a password; the mid-term ZIP password applied to the outer submission ZIP only.
+
+<a id="dc-37"></a>
+### DC-37 — Our repaired test set is accepted and replaces the mid-term set
+
+**Status:** confirmed organiser reply from Ankit in our Discord thread, supplied by the user on 2 December 2026 (posted "Yesterday at 1:22 PM", i.e. 1 December 2026; permalink not supplied).
+
+> "Hi! Received, thanks. It replaces your mid-term set. The ZIP name is fine, and so is the mid-term password."
+
+- **Our official contributed test set is now `9984_test_set.zip`**, posted under DC-36 and kept as [submission/endterm/9984_test_set.zip](../../submission/endterm/README.md) with its folder `submission/endterm/9984_test_set/`. The mid-term `test_set.zip` inside `submission/midterm/` is superseded but stays as the frozen record of what was uploaded.
+- Parts 1, 2 and 4 are byte-identical to the mid-term set. Part 3 has 50 names and 50 name recordings ([CHANGES.md](../../submission/endterm/CHANGES.md)).
+- The ZIP name `9984_test_set.zip` and protection with the mid-term password are both accepted.
+- The no-training rule and the no-edit rule now apply to this set.
+
 <a id="track-2-context"></a>
 ## Track 2 context only — confirmed replies retained from the supplied extract
 
@@ -509,3 +533,13 @@ The previously asked Part 4 answer-release, reference-language and mixed-speech 
 ## Adding future messages
 
 Record the question, original organiser answer, author, displayed date/time/timezone if known and permalink/screenshot if supplied. Distinguish **confirmed**, **suggested**, **superseded**, **historical administration** and **unanswered**. Preserve context when one answer changes an earlier instruction. Link separate PDFs for rule lookup; do not copy their contents here as supposed Discord messages.
+
+<a id="dc-35"></a>
+### DC-35 — End-term dates moved: code freeze 2 Dec, final submission 6 Dec
+
+**Status:** organiser (OC) message, supplied by the user on 29 November 2026 (author shown as "OC"; time and permalink not supplied).
+
+> "We will keep the code freeze on 2nd dec and final submission on 6th dec."
+
+- This **supersedes two dates** in §3 of the End-Term Submission Guidelines: the Freeze (`freeze.txt`) moves from 30 Nov to **2 Dec 2026**, and the end-term submission moves from 4 Dec to **6 Dec 2026**.
+- Not stated by the message: whether the inputs release (1 Dec), outputs lock (2 Dec) and answers release (3 Dec) also move, and the time of day (the guidelines use 11:59 PM IST). Do not assume; confirm with the organisers before planning around them.

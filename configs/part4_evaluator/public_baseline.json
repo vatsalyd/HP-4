@@ -1,0 +1,48 @@
+{
+  "task_id": "P4-01",
+  "input_contract": [
+    "clip_id",
+    "audio_path",
+    "language",
+    "text",
+    "reference_audio_path",
+    "target_word",
+    "contrast"
+  ],
+  "accepted_language_values": ["hi", "hindi", "ta", "tamil", "hinglish"],
+  "output_contract": ["clip_id", "criterion", "score", "predicted_word"],
+  "criteria": ["naturalness", "pronunciation", "speaker_similarity"],
+  "score_scale": "normalized 0..1; model transforms documented in evaluator_protocol.json",
+  "missing_reference_policy": {
+    "naturalness_and_pronunciation": "continue scoring when reference_audio_path is blank",
+    "speaker_similarity": "emit the required criterion row with an empty score; never substitute zero",
+    "diagnostics": "write <output_stem>_diagnostics.csv with status=unavailable and the reason",
+    "scoring_limit": "an empty score is a missing official measure and does not satisfy the complete Part 4 output requirement"
+  },
+  "audio_input_normalization": {
+    "accepted_input_sample_rates": "any positive integer rate readable by SoundFile",
+    "target_sample_rate_hz": 16000,
+    "channels": 1,
+    "conversion": "downmix channels to mono, then resample with torchaudio; use SciPy polyphase resampling if torchaudio resampling fails",
+    "pace": "preserve elapsed time; no time stretching or speed matching"
+  },
+  "models": {
+    "naturalness": {
+      "implementation": "tarepan/SpeechMOS UTMOS22Strong",
+      "revision": "ed25eacbfa42b99156c36ebec67a733b5dbb9b79",
+      "checkpoint": "utmos22_strong_step7459_v1.pt",
+      "transform": "clip((UTMOS22-1)/4, 0, 1)"
+    },
+    "speaker_similarity": {
+      "implementation": "microsoft/wavlm-base-plus-sv",
+      "revision": "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e",
+      "transform": "clip((cosine+1)/2, 0, 1)"
+    },
+    "pronunciation": {
+      "implementation": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "transform": "1-min(character_error_rate, 1); disclosed ASR proxy, not human-calibrated phonetic score"
+    },
+    "minimal_pair_word": "Whisper transcript candidate match; output candidate only when exactly one candidate is present, otherwise unclear"
+  }
+}

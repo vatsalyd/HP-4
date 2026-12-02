@@ -70,9 +70,35 @@ def reclone_prompt(model, src_dir: Path, stem: str, text: str):
     return prompt, dict(pass1_arm=src_dir.name, pass1_audio_sha256=src["audio_sha256"])
 
 
-def native_tokens(text: str, language: str, native_tempo: dict) -> int:
-    return native_target_tokens(tempo.syllables(text), native_tempo["rate"][language],
-                                native_tempo["speech_seconds_per_token"][language])
+BREAKS = ",;:।?!"
+
+
+def phone_units(word: str) -> int:
+    """Rough phone count of one word: consonants + vowel nuclei for Indic script (त्र = t, r, a -> 3), letters for
+    Latin. Used to scale the per-word floor with word length."""
+    if tempo._LATIN_WORD.search(word):
+        return sum(c.isalpha() for c in word)
+    cons = sum(1 for c in word if (o := tempo._offset(c)) is not None and tempo._is_consonant(o))
+    return cons + tempo.syllables(word)
+
+
+def native_tokens(text: str, language: str, native_tempo: dict, floor: dict | None = None) -> int:
+    """Native-rate length; with a floor, never shorter than every word getting its minimum time plus pause_s per
+    inner break mark. Minimum per word: min_word_s (flat), or min_phone_s x phone_units(word) (proportional to word
+    length: a flat 0.25 s made a lone short word such as 'त्र' sound slow, PS-lead review 30 Nov); never less than the
+    word's native-rate time. Short isolated words were dropped when a whole sentence was shortened (29 Nov)."""
+    rate, spt = native_tempo["rate"][language], native_tempo["speech_seconds_per_token"][language]
+    n = native_target_tokens(tempo.syllables(text), rate, spt)
+    if not floor:
+        return n
+    words = [w for w in tempo._strip_punctuation(text).split() if w]
+    breaks = sum(text.rstrip(BREAKS + " '\"").count(b) for b in BREAKS)
+    if "min_phone_s" in floor:
+        least = lambda w: floor["min_phone_s"] * phone_units(w)  # noqa: E731
+    else:
+        least = lambda w: floor["min_word_s"]  # noqa: E731
+    sec = sum(max(least(w), tempo.syllables(w) / rate) for w in words) + floor["pause_s"] * breaks
+    return max(n, round(sec / spt))
 
 
 def check_arms(arms: list[dict], have_anchors: bool, native_tempo: dict | None = None,
@@ -109,6 +135,20 @@ def check_arms(arms: list[dict], have_anchors: bool, native_tempo: dict | None =
             validate(arm["switch_step"], 32, arm["duration_from"], True, arm.get("keep_layers", 0))
         except ValueError as e:
             sys.exit(f"STOP: arm {arm['name']}: {e}")
+        fl = arm.get("floor")
+        if fl is not None and (arm["duration_from"] != "native" or not isinstance(fl, dict)
+                               or set(fl) not in ({"min_word_s", "pause_s"}, {"min_phone_s", "pause_s"})
+                               or not all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in fl.values())):
+            sys.exit(f"STOP: arm {arm['name']}: floor needs duration_from 'native', pause_s and one of min_word_s / min_phone_s, all in [0, 1]")
+        if "accent_instruct" in arm and (arm.get("instruct") is not None or not isinstance(arm["accent_instruct"], str)
+                                         or not arm["accent_instruct"].strip() or arm["switch_step"] or arm.get("keep_layers")):
+            sys.exit(f"STOP: arm {arm['name']}: accent_instruct needs a non-empty string, no instruct, no switch/two-pass")
+        if "tail_s" in arm and (arm.get("instruct") is not None or not isinstance(arm["tail_s"], (int, float))
+                                or not 0 <= arm["tail_s"] <= 1):
+            sys.exit(f"STOP: arm {arm['name']}: tail_s needs a number of seconds in [0, 1] and no instruct")
+        if "pad_duration" in arm and (arm.get("instruct") is not None or not isinstance(arm["pad_duration"], (int, float))
+                                      or not 0 <= arm["pad_duration"] <= 1):
+            sys.exit(f"STOP: arm {arm['name']}: pad_duration needs a number of seconds in [0, 1] and no instruct")
         if arm.get("instruct") is not None and arm.get("keep_layers"):
             sys.exit(f"STOP: arm {arm['name']}: instruct and two-pass cannot be combined")
 
@@ -117,12 +157,23 @@ def generate_arm(model, text: str, language: str, arm: dict, enroll_prompt, anch
                  target_tokens: int | None = None):
     """One item for one arm. Returns (audio, diagnostics dict)."""
     if arm.get("instruct") is None:
+        extra = {}
+        if "pad_duration" in arm:   # silence OmniVoice adds after its 0.1 s fade (default 0.1 s per side)
+            from omnivoice.models.omnivoice import OmniVoiceGenerationConfig
+            extra["gen_config"] = OmniVoiceGenerationConfig(pad_duration=float(arm["pad_duration"]))
         return generate_scheduled(model, text, language, enroll_prompt, anchor_prompt,
                                   switch_step=arm["switch_step"], duration_from=arm["duration_from"],
                                   keep_layers=arm.get("keep_layers", 0), target_tokens=target_tokens,
-                                  target_clamp=tuple(arm["clamp"]) if "clamp" in arm else None)
+                                  target_clamp=tuple(arm["clamp"]) if "clamp" in arm else None,
+                                  tail_s=float(arm.get("tail_s", 0.0)), instruct=arm.get("accent_instruct"), **extra)
     y = model.generate(text=text, language=language, voice_clone_prompt=enroll_prompt, instruct=arm["instruct"])[0]
     return y, dict(instruct=arm["instruct"])
+
+
+def prompt_wav(dt_dir: Path, enr_dir: Path, ref: dict) -> Path:
+    """Voice prompt audio: the short prompt piece if the refs file names one (relative to the refs folder), else
+    the full enrollment clip."""
+    return dt_dir / ref["prompt_path"] if ref.get("prompt_path") else enr_dir / ref["enrollment_path"]
 
 
 def set_seed(seed: int) -> None:
@@ -158,7 +209,9 @@ def main(argv: list[str] | None = None) -> None:
     anchors = load_anchors(a.anchors) if a.anchors else {}
 
     model = OmniVoice.from_pretrained(a.model, device_map="cuda:0", dtype=torch.float16)
-    prompts = {sid: model.create_voice_clone_prompt(ref_audio=str(a.enr_dir / r["enrollment_path"]),
+    # prompt_path (enrollment_transcripts.py --prompt-max-s): a short leading piece of the enrollment with its own
+    # transcript; OmniVoice continues >20 s references into the output (test-set listening, 30 Nov)
+    prompts = {sid: model.create_voice_clone_prompt(ref_audio=str(prompt_wav(a.dt_dir, a.enr_dir, r)),
                                                     ref_text=r["ref_text"]) for sid, r in refs.items()}
     sr = model.sampling_rate
 
@@ -208,7 +261,7 @@ def main(argv: list[str] | None = None) -> None:
                 if "reclone_from" in arm:
                     prompt, extra = reclone_prompt(model, out_dir.parent / arm["reclone_from"], stem, it["text"])
                 set_seed(seed)
-                tt = (native_tokens(it["text"], it["target_language"], cfg["native_tempo"])
+                tt = (native_tokens(it["text"], it["target_language"], cfg["native_tempo"], arm.get("floor"))
                       if arm["duration_from"] == "native" else None)
                 y, diag = generate_arm(model, it["text"], it["target_language"], arm, prompt,
                                        prompts[anchor_id] if needs_anchor else None, target_tokens=tt)
