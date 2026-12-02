@@ -1,0 +1,40 @@
+{
+  "_note": "Arm B: a new LoRA from base OmniVoice on the full quality-gated Maithili set (37 h) plus Indian English, one recipe. Hindi/Tamil rehearsal is not included (no licensed set prepared in time); the base model's Hindi/Tamil is protected only by LoRA's small update. Same recipe and overrides as arm A.",
+  "arm": "B",
+  "arm_dir": "~/arms/B",
+  "init_model": "~/models_standalone/1_base_omnivoice",
+  "base_train_config": "configs/part2_voice/omnivoice_lora_train_v100.json",
+  "seed": 20261128,
+  "train_overrides": {
+    "steps": 3000,
+    "batch_tokens": 2048,
+    "gradient_accumulation_steps": 4,
+    "mixed_precision": "bf16",
+    "eval_steps": 250,
+    "save_steps": 250,
+    "num_workers": 2
+  },
+  "data": {
+    "en": {
+      "language_id": "en",
+      "repeat": 1,
+      "pool_dir": "~/p1_english/pool_v1",
+      "dev_clips": 150
+    },
+    "mai": {
+      "language_id": "mai",
+      "repeat": 1,
+      "train": {
+        "data_lst": "~/HP-4/omnivoice_ft/data/tokens/train/data.lst",
+        "keep_manifest": "~/omnivoice_rates/manifest_quality_gated.csv",
+        "keep_id_col": "audio_sha256",
+        "keep_id_prefix": "mai_",
+        "text_fallback": true,
+        "max_items": null
+      },
+      "dev": {
+        "data_lst": "~/HP-4/omnivoice_ft/data/tokens/dev/data.lst"
+      }
+    }
+  }
+}

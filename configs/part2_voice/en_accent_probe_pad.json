@@ -1,0 +1,101 @@
+{
+ "_note": "English accent probe (1 Dec; development only). A test-set listener heard the English output of a Hindi-enrollment speaker as 'totally American'. Dev evidence agrees: the short voice prompt (v6) lowered source-language leakage in English (0.059 -> 0.029), i.e. less of the speaker's Indian accent. Candidate fixes are compared on the 50 dev English items (Hindi/Tamil speakers), never on the test set: (1) short prompt, LoRA + pad (current); (2) the same + OmniVoice instruct 'indian accent'; (3) full-length SraVaani prompt, LoRA + pad; (4) arm B model (trained with Indian English), short prompt, LoRA + pad. Fixed before output; decided by blind listening plus CER/similarity. Run 2 (model C, full-length prompt) and run 3 (arm B model, short prompt) use this arm.",
+ "items": {
+  "source": "devtest_v2/devtest_manifest.csv",
+  "languages": [
+   "en"
+  ],
+  "n_expected": 50,
+  "seed_column": "seed"
+ },
+ "model": {
+  "repo_id": "k2-fsa/OmniVoice",
+  "revision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+  "code_commit": "08be0b4ccbac3e13e374e86fbfead4b4cac343e2",
+  "dtype": "float16",
+  "generation": "OmniVoice defaults: 32 steps, guidance 2.0, t_shift 0.1, layer penalty 5.0, position temperature 5.0, greedy tokens, denoise, postprocess"
+ },
+ "native_tempo": {
+  "rate": {
+   "hi": 5.48,
+   "ta": 6.22,
+   "en": 3.56
+  },
+  "speech_seconds_per_token": {
+   "hi": 0.03578,
+   "ta": 0.03158,
+   "en": 0.0338
+  }
+ },
+ "arms": [
+  {
+   "name": "en_pad",
+   "switch_step": 0,
+   "duration_from": "enroll",
+   "pad_duration": 0.2
+  }
+ ],
+ "base_arm": "raw",
+ "raw_must_match": "devtest_v2/out/A (audio_sha256 of every item)",
+ "scoring": {
+  "whisper": [
+   "openai/whisper-large-v3",
+   "06f233fe06e710322aca913c1bc4249a0d71fce1"
+  ],
+  "wavlm": [
+   "microsoft/wavlm-base-plus-sv",
+   "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e"
+  ],
+  "lid": [
+   "facebook/mms-lid-126",
+   "53da6e311f3ce48f324fe335924216187e3109a4"
+  ],
+  "lid_labels": {
+   "hi": "hin",
+   "ta": "tam",
+   "en": "eng"
+  },
+  "utmos": [
+   "SpeechMOS",
+   "ed25eacbfa42b99156c36ebec67a733b5dbb9b79",
+   "utmos22_strong_step7459_v1.pt"
+  ],
+  "cer": "rime.common.ps_scoring.cer (PS normalization: NFC, lowercase, punctuation removed, whitespace collapsed)",
+  "similarity": "cosine(output, enrollment clip), PS definition",
+  "lid_source": "MMS-LID probability of the speaker's enrollment language on the output (accent-leakage proxy; lower is better)",
+  "tempo": "rime.common.tempo.syllables / output duration"
+ },
+ "bootstrap_seed": 20261123,
+ "rules": {
+  "tempo_arms": [
+   "native_floor_pad",
+   "native_floor_pad_tail"
+  ],
+  "tempo": [
+   {
+    "measure": "speaker_similarity",
+    "bound": "ci_lo",
+    "op": ">=",
+    "value": -0.015
+   },
+   {
+    "measure": "cer",
+    "bound": "ci_hi",
+    "op": "<=",
+    "value": 0.005
+   },
+   {
+    "measure": "utmos",
+    "bound": "ci_lo",
+    "op": ">=",
+    "value": -0.05
+   },
+   {
+    "measure": "lid_source",
+    "bound": "ci_hi",
+    "op": "<=",
+    "value": 0.01
+   }
+  ]
+ }
+}
