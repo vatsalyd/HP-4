@@ -51,7 +51,7 @@ Before coding: identify the task ID, inputs, output artifacts, dependencies, dow
 - **Preserve pipeline contracts**: stable IDs, manifest columns, language codes, audio rates, hashes, and the P1 matched data-only control vs pre-P3 voice checkpoint distinction. Add a tested adapter instead of silently changing a consumer's input. Never join shuffled review rows by position.
 - **Distinguish missing work, processing failure, and deliberate rejection.** Denoising failures cannot silently fall back to original audio.
 - **Keep `inputs/` vs `answers/` split intact under `contributed/part_*/`.** Final scoring answers and hidden source metadata are not inference features.
-- **Do not train/tune on contributed held-out material.** The contributed test sets were frozen at the mid-term. Do not edit them, and never modify files that reviewers changed. Report a failing check instead.
+- **Do not train/tune on contributed held-out material.** The contributed test sets are frozen as `9984_test_set.zip` (30 Nov 2026 repair, accepted as the replacement for the mid-term set, [DC-36](docs/references/discord_clarifications.md#dc-36)). Do not edit them, and never modify files that reviewers changed. Report a failing check instead.
 - **`submission/midterm/` is the frozen record of what was uploaded.** Never edit it or rebuild into it. Verify it by rebuilding to a scratch folder and diffing. New submission work goes in `submission/endterm/`. A submitted package holds only the files the guidelines name, with everything else in `extra_files/`.
 - **Submission ZIPs are git-ignored** (`submission/**/*.zip`, over 100 MB). **Never write a submission password** into any file, commit, README or log.
 - The prescribed baseline branch always bypasses denoising and retains original audio.
@@ -125,7 +125,7 @@ The report is LaTeX compiled on Overleaf by the user; there is no TeX toolchain 
 - `scripts/{data,training,inference,evaluation,release}/` — thin CLI entry points; `data/` and `release/` are live.
 - `environments/<component>/` — component-specific dependency notes/locks (kept separate because components need incompatible stacks).
 - `tests/{unit,integration,fixtures}/` — repository/reference contracts, Part 1 preparation/CLI, Part 2 dev sets, contributed test sets, packager and results-sheet tests.
-- `contributed/part_1…4/` — our contributed test sets (inputs and answers), frozen at the mid-term. Parts 1–3 are tracked in Git; the Part 4 delivery is not (size). Its submitted form is in `submission/midterm/9984_midterm/test_set/part4/`.
+- `contributed/part_1…4/` — our contributed test sets (inputs and answers), frozen as the accepted 30 Nov 2026 set. Parts 1–3 are tracked in Git; the Part 4 delivery is not (size). The official packaged set is `submission/endterm/9984_test_set/` (Part 4 unchanged from `submission/midterm/9984_midterm/test_set/part4/`).
 - `submission/` — `midterm/` (frozen submitted record + report/results sources) and `endterm/` (next submission).
 - `data/{raw,interim,processed,manifests}/`, `runs/`, `checkpoints/`, `evaluation/` — runtime output locations; contents gitignored, `.gitkeep` markers tracked.
 - `baselines/week1/` — frozen submission + reproduction snapshot; read-only. `recovered_from_ssh/` is the only writable path and only for byte-exact new transfers.

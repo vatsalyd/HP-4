@@ -18,7 +18,7 @@ Start with [AGENTS.md](AGENTS.md) (its *State after the mid-term* section summar
 | `data/` | Empty raw/interim/processed/manifest locations; runtime contents excluded from Git |
 | `runs/`, `checkpoints/` | Empty runtime output locations; contents excluded from Git |
 | `evaluation/` | Empty development/internal-test/released-input/locked-output locations |
-| `contributed/` | Our Part 1–4 contributed test sets (inputs and answers), frozen at the mid-term; answers are never inference features |
+| `contributed/` | Our Part 1–4 contributed test sets (inputs and answers), frozen as the accepted 30 Nov 2026 set (`submission/endterm/9984_test_set/`); answers are never inference features |
 | [submission/](submission/README.md) | `midterm/`: the frozen record of the submitted mid-term package and its report/results sources; `endterm/`: the next submission |
 | [archived/](archived/README.md) | Historical plans, audits and packaging tools; not the current implementation |
 | [docs/maintenance/](docs/maintenance/Repository_Cleanup_Report.md) | Cleanup report, original file inventory, move/deletion records and verification |

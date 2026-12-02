@@ -697,6 +697,11 @@ def zip_name(team_code: str, company: str = "Rime") -> str:
     return f"{team_code}_{company}.zip"
 
 
+def test_set_zip_name(team_code: str | None) -> str:
+    """Name of the test set posted alone (DC-35 repair): <teamcode>_test_set.zip, or test_set.zip."""
+    return f"{team_code}_test_set.zip" if team_code else "test_set.zip"
+
+
 def _zip_entry(z, arcname: str, data: bytes, compress: bool = True) -> None:
     import zipfile
 
@@ -704,6 +709,59 @@ def _zip_entry(z, arcname: str, data: bytes, compress: bool = True) -> None:
     info.compress_type = zipfile.ZIP_DEFLATED if compress else zipfile.ZIP_STORED
     info.external_attr = 0o644 << 16
     z.writestr(info, data)
+
+
+def _test_set_zip_bytes(test_set: Path) -> tuple[bytes, list[Path], list[str]]:
+    """test_set.zip bytes: part1/ to part4/ at the root, explicit folder entries, fixed timestamps."""
+    import io
+    import zipfile
+
+    if sorted(p.name for p in test_set.iterdir()) != ["part1", "part2", "part3", "part4"]:
+        raise ValueError(f"test_set must hold exactly part1-part4: {sorted(p.name for p in test_set.iterdir())}")
+    files = sorted(p for p in test_set.rglob("*") if p.is_file())
+    rels = [p.relative_to(test_set).as_posix() for p in files]
+    for rel in rels:
+        if any(part.startswith(".") or part in ("__MACOSX", "Thumbs.db", "desktop.ini") for part in rel.split("/")):
+            raise ValueError(f"hidden or system file in test_set: {rel}")
+    folders = sorted({"/".join(r.split("/")[:i]) + "/" for r in rels for i in range(1, r.count("/") + 1)})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for folder in folders:
+            info = zipfile.ZipInfo(folder, date_time=ZIP_DATE)
+            info.external_attr = (0o40755 << 16) | 0x10
+            z.writestr(info, b"")
+        for p, rel in zip(files, rels):
+            _zip_entry(z, rel, p.read_bytes())
+    return buf.getvalue(), files, rels
+
+
+def make_test_set_zip(test_set: Path, out_zip: Path, password: str | None = None) -> Path:
+    """Write test_set.zip alone (DC-35: post-mid-term repairs are posted as the full test_set.zip).
+
+    Without a password: the same layout and bytes as the test_set.zip inside the
+    submission ZIP. With one: the same entries in the same order, encrypted by
+    protect_zip. Either way the result is reopened and compared with the folder
+    before it replaces out_zip, so it holds part1/ to part4/ and nothing else.
+    """
+    import zipfile
+
+    data, files, rels = _test_set_zip_bytes(test_set)
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_zip.with_name(out_zip.name + (".plain" if password else ".partial"))
+    tmp.write_bytes(data)
+    with zipfile.ZipFile(tmp) as t:
+        ok = t.testzip() is None and [n for n in t.namelist() if not n.endswith("/")] == rels
+        ok = ok and all(t.read(r) == p.read_bytes() for p, r in zip(files, rels))
+    if not ok:
+        tmp.unlink()
+        raise RuntimeError("written test_set.zip does not match the folder")
+    if not password:
+        tmp.replace(out_zip)
+        return out_zip
+    try:
+        return protect_zip(tmp, out_zip, password, expected=None, compression="deflate")
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def make_zip(package: Path, out_zip: Path) -> Path:
@@ -724,22 +782,7 @@ def make_zip(package: Path, out_zip: Path) -> Path:
         raise ValueError(f"package is incomplete: missing {missing or ['test_set/']}")
     if sorted(p.name for p in package.iterdir()) != ["report.pdf", "results.csv", "test_set"]:
         raise ValueError(f"unexpected items in {package}: {sorted(p.name for p in package.iterdir())}")
-    files = sorted(p for p in test_set.rglob("*") if p.is_file())
-    rels = [p.relative_to(test_set).as_posix() for p in files]
-    for rel in rels:
-        if any(part.startswith(".") or part in ("__MACOSX", "Thumbs.db", "desktop.ini") for part in rel.split("/")):
-            raise ValueError(f"hidden or system file in test_set: {rel}")
-    folders = sorted({"/".join(r.split("/")[:i]) + "/" for r in rels for i in range(1, r.count("/") + 1)})
-
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as z:
-        for folder in folders:
-            info = zipfile.ZipInfo(folder, date_time=ZIP_DATE)
-            info.external_attr = (0o40755 << 16) | 0x10
-            z.writestr(info, b"")
-        for p, rel in zip(files, rels):
-            _zip_entry(z, rel, p.read_bytes())
-    inner = buf.getvalue()
+    inner, files, rels = _test_set_zip_bytes(test_set)
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_zip.with_name(out_zip.name + ".partial")
@@ -778,13 +821,17 @@ def _bsdtar() -> str | None:
     return None
 
 
-def protect_zip(plain_zip: Path, out_zip: Path, password: str) -> Path:
-    """Re-pack a ZIP written by make_zip with a password (ZipCrypto, stored entries).
+def protect_zip(plain_zip: Path, out_zip: Path, password: str, expected: list[str] | None = TOP_LEVEL,
+                compression: str = "store") -> Path:
+    """Re-pack a ZIP with a password (ZipCrypto; entries stored, or deflated with compression="deflate").
 
-    ZipCrypto is used because Windows Explorer and the macOS Archive Utility open it
-    without extra software. Entry order is kept. The result is decrypted with the
-    password and compared byte for byte with the plain ZIP before it replaces out_zip;
-    a wrong password must fail to read it.
+    By default plain_zip must be the submission ZIP from make_zip (exactly TOP_LEVEL);
+    expected=None accepts any entries, such as the test set posted alone (part1/ to
+    part4/ with folder entries). ZipCrypto is used because Windows Explorer and the
+    macOS Archive Utility open it without extra software. Entries and their order are
+    kept, folders included. The result is decrypted with the password and compared
+    byte for byte with the plain ZIP before it replaces out_zip; a wrong password
+    must fail to read it.
     """
     import subprocess
     import tempfile
@@ -792,29 +839,46 @@ def protect_zip(plain_zip: Path, out_zip: Path, password: str) -> Path:
 
     if not password:
         raise ValueError("empty password")
+    if compression not in ("store", "deflate"):
+        raise ValueError(f"unknown compression: {compression}")
     tar = _bsdtar()
     if tar is None:
         raise RuntimeError("no libarchive tar found to write an encrypted ZIP")
     with zipfile.ZipFile(plain_zip) as z:
         names = z.namelist()
-        if names != TOP_LEVEL:
+        if expected is not None and names != expected:
             raise ValueError(f"unexpected entries in {plain_zip}: {names}")
+        files = [n for n in names if not n.endswith("/")]
+        if not files:
+            raise ValueError(f"no files in {plain_zip}")
+        if sum(len(n) + 3 for n in names) > 30000:
+            raise ValueError("too many entries to pass to tar on one command line")
         with tempfile.TemporaryDirectory() as tmp:
             for n in names:
-                (Path(tmp) / n).write_bytes(z.read(n))
+                target = Path(tmp) / n
+                if n.endswith("/"):
+                    target.mkdir(parents=True, exist_ok=True)
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(z.read(n))
             partial = out_zip.with_name(out_zip.name + ".partial")
             partial.unlink(missing_ok=True)
             out_zip.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run([tar, "--format", "zip", "--options", "zip:encryption=zipcrypt,zip:compression=store",
-                            "--passphrase", password, "-cf", str(partial.resolve()), *names],
+            # -n: no recursion, so the archive holds exactly the listed entries in this order.
+            # Folders are named without their slash (bsdtar cannot visit "a/") and stored as "a/".
+            subprocess.run([tar, "--format", "zip", "--options", f"zip:encryption=zipcrypt,zip:compression={compression}",
+                            "--passphrase", password, "-n", "-cf", str(partial.resolve()),
+                            *(n.rstrip("/") for n in names)],
                            cwd=tmp, check=True, capture_output=True, timeout=600)
         with zipfile.ZipFile(partial) as e:
-            ok = e.namelist() == names and all(i.flag_bits & 1 for i in e.infolist())
-            ok = ok and all(e.read(n, pwd=password.encode("utf-8")) == z.read(n) for n in names)
+            ok = e.namelist() == names and all(i.flag_bits & 1 for i in e.infolist() if not i.is_dir())
+            ok = ok and all(e.read(n, pwd=password.encode("utf-8")) == z.read(n) for n in files)
             # ZipCrypto's one-byte password check lets about 1 in 256 wrong
             # passwords through; the CRC check then rejects the garbage (BadZipFile).
+            # A non-empty probe, so a lucky header byte cannot "decrypt" an empty file.
+            probe = "results.csv" if "results.csv" in files else max(files, key=lambda n: z.getinfo(n).file_size)
             try:
-                e.read(names[1], pwd=(password + "x").encode("utf-8"))
+                e.read(probe, pwd=(password + "x").encode("utf-8"))
                 ok = False
             except (RuntimeError, zipfile.BadZipFile):
                 pass

@@ -29,7 +29,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
-from rime.pipeline.midterm_package import FAIL, OK, PENDING, build, make_zip, protect_zip, zip_name  # noqa: E402
+from rime.pipeline.midterm_package import (  # noqa: E402
+    FAIL, OK, PENDING, build, make_test_set_zip, make_zip, protect_zip, test_set_zip_name, zip_name,
+)
 
 
 def main() -> int:
@@ -42,10 +44,20 @@ def main() -> int:
     ap.add_argument("--zip", type=Path, default=None, metavar="DIR",
                     help="also write <team_code>_Rime.zip into DIR, only if no check FAILs "
                          "(organisers' naming, docs/references/discord_clarifications.md DC-34)")
+    ap.add_argument("--test-set-zip", type=Path, default=None, metavar="DIR",
+                    help="also write DIR/<team_code>_test_set.zip alone (DC-35 test-set repairs), "
+                         "only if no check FAILs")
     ap.add_argument("--password-env", metavar="VAR", default=None,
-                    help="with --zip: protect the ZIP with the password held in environment variable VAR "
-                         "(kept out of the command line and shell history)")
+                    help="with --zip or --test-set-zip: protect the ZIP with the password held in environment "
+                         "variable VAR (kept out of the command line and shell history)")
     args = ap.parse_args()
+
+    password = None
+    if args.password_env:
+        password = os.environ.get(args.password_env, "")
+        if not password:
+            print(f"no ZIP written: environment variable {args.password_env} is empty or unset")
+            return 1
 
     package, findings = build(REPO, args.out, args.team_code, args.part4_source)
     for level in (FAIL, PENDING, OK):
@@ -56,19 +68,19 @@ def main() -> int:
     pending = sum(f.level == PENDING for f in findings)
     print(f"\n{package}\n{fails} failing, {pending} pending")
     if fails or (args.final and pending):
-        if args.zip:
+        if args.zip or args.test_set_zip:
             print("no ZIP written: fix the findings above first")
         return 1
+    if args.test_set_zip:
+        out = make_test_set_zip(package / "test_set", args.test_set_zip / test_set_zip_name(args.team_code), password)
+        kind = " (password-protected, ZipCrypto)" if password else ""
+        print(f"test set ZIP{kind}: {out} ({out.stat().st_size / 1e6:.1f} MB)")
     if args.zip:
         if not args.team_code:
             print("no ZIP written: --team-code is required")
             return 1
         out_zip = args.zip / zip_name(args.team_code)
-        if args.password_env:
-            password = os.environ.get(args.password_env, "")
-            if not password:
-                print(f"no ZIP written: environment variable {args.password_env} is empty or unset")
-                return 1
+        if password:
             plain = make_zip(package, out_zip.with_name(out_zip.name + ".plain"))
             try:
                 protect_zip(plain, out_zip, password)

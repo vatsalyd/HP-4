@@ -105,12 +105,12 @@ Source: [the submitted mid-term report](submission/midterm/9984_midterm/report.p
 - **Part 3 Tamil conversion:** MixLID labels, then rule-based ITRANS.
 - **Part 3 training data:** synthetic replies from a local open LLM (Qwen3-14B). The PS requires open models for this data.
 
-### Contributed test sets (frozen at the mid-term)
+### Contributed test sets (frozen at the 30 Nov 2026 repair)
 
-The sources are under [contributed/](contributed/), and the packager renames folders only in its output. Do not train or tune on them, and do not edit them to make a check pass.
+The official set is `9984_test_set.zip`, posted on 30 Nov 2026 and accepted by the organisers as the replacement for the mid-term set ([DC-36](docs/references/discord_clarifications.md#dc-36)). It is kept in [submission/endterm/](submission/endterm/README.md) as `9984_test_set/` and the git-ignored ZIP. The sources are under [contributed/](contributed/), and the packager renames folders only in its output. Do not train or tune on them, and do not edit them to make a check pass.
 - **Part 1:** 100 Maithili sentences.
 - **Part 2:** 3 consenting speakers (Hindi, Tamil and English enrollment), 60 reference recordings.
-- **Part 3:** 50 + 50 replies with accepted readings and 17 name recordings.
+- **Part 3:** 50 + 50 replies with accepted readings and 50 name recordings, each name used exactly twice. The mid-term set had 17 names; only names changed ([CHANGES.md](submission/endterm/CHANGES.md)).
 - **Part 4:** 144 clips per language from DhVaani-0.5, IndicF5, our Part 2 system and human readers, with 80 minimal-pair clips per language.
 
 The 20 Part 1 voice-check sentences came from our own contributed set and were used for evaluation only. The report discloses this.
