@@ -68,7 +68,10 @@ from rime.part3_reader.labeller.utils import _ta_int_to_words
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
 LABELLER_PATH = str(HP4_DIR / "Labeller_v4")
-FINETUNED_CT2 = str(HP4_DIR / "indicxlit_ct2_finetune" / "finetuned_ct2_v2")
+FINETUNED_CT2 = str(HP4_DIR / "indicxlit_ct2_finetune" / "ct2_ft_v1")   # relative to the run folder
+# reranker/: the run folder's copy if present, else the one shipped in this package (tables *.pkl sit next to it)
+_RERANK_HOME = HP4_DIR if (HP4_DIR / "reranker" / "hi_xlit.py").exists() else Path(__file__).resolve().parent
+sys.path.insert(0, str(_RERANK_HOME))
 MESSY_HI      = str(HP4_DIR / "data" / "messy_hi_v5.jsonl")
 MESSY_TA      = str(HP4_DIR / "data" / "messy_ta_v5.jsonl")
 OUT_DIR       = str(HP4_DIR)
@@ -127,8 +130,8 @@ def _load_xlit_hi(ct2_dir: str = FINETUNED_CT2, use_variants: bool = True, beam:
     if not os.path.isdir(ct2_dir):
         print(f"  [xlit] {ct2_dir} not found — H tokens stay Roman.")
         return None
-    if not (HP4_DIR / "reranker" / "hi_xlit.py").exists():
-        print(f"  [xlit] {HP4_DIR / 'reranker'} not found — H tokens stay Roman.")
+    if not (_RERANK_HOME / "reranker" / "hi_xlit.py").exists():
+        print(f"  [xlit] {_RERANK_HOME / 'reranker'} not found — H tokens stay Roman.")
         return None
     try:
         import ctranslate2
