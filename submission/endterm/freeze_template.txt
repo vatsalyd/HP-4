@@ -1,0 +1,163 @@
+## =====================================================================
+## freeze.txt TEMPLATE (Team 9984, Track 1). Template v1, 2 Dec 2026.
+##
+## Required content (End-Term Guidelines 1.8; PS "Order of the final window", step 1):
+##   - the code commit hash
+##   - the SHA-256 of every model checkpoint
+##   - the exact generation command and seed, for our system AND every scored baseline,
+##     including the Part 1 precision-baseline pipeline and the Part 1 voice-gain baseline
+##   - the SHA-256 of both complete Part 1 manifests
+##   - Part 3: the voice checkpoint from before Part 3 training, with its own hash
+##   - Part 3: the checkpoint, prompt and inference settings of every LLM that generated
+##     Part 3 training data, and its size
+##
+## How to fill it:
+##   - Replace every <...>. Write "none" only when a field truly does not apply, and say why.
+##   - SHA-256 is 64 lowercase hex characters, from `sha256sum <file>`, one line per FILE
+##     (weights, tokenizer, config, processor, LoRA adapter, vocoder...). A Hugging Face
+##     revision is a 40-hex Git commit; it does not replace the file hashes.
+##   - Commands are single lines, copy-pasteable, run from the repo root, with RELATIVE paths.
+##     No home directories, host names, user names or institute names anywhere.
+##   - Every downloaded model is pinned to a revision; nothing may fetch a moving `main`.
+##   - The official seed is released AFTER the freeze. Write it as {OFFICIAL_SEED} in commands;
+##     every other seed is a fixed number written here.
+##   - Delete every line that starts with "##" before submitting. Keep the rest.
+## =====================================================================
+
+FREEZE — Team 9984 — Rime, Track 1
+team_code: 9984
+track: 1
+part1_language: Maithili (mai)
+lead_part: 3
+freeze_time_ist: <YYYY-MM-DD HH:MM IST>
+
+---------------------------------------------------------------------
+1. CODE
+---------------------------------------------------------------------
+code_commit: <40-hex git commit that code.zip is built from>
+code_commit_clean: <yes = no uncommitted changes at freeze>
+environment_locks:
+## One line per component environment (they use incompatible stacks).
+  - <environments/part1_data/requirements.lock>  sha256:<64-hex>
+  - <environments/part2_voice/requirements.lock>  sha256:<64-hex>
+  - <environments/part3_reader/requirements.lock>  sha256:<64-hex>
+  - <environments/part4_evaluator/requirements.lock>  sha256:<64-hex>
+python: <3.x.y>   torch: <x.y.z+cuXXX>   cuda: <xx.x>   gpu: <type>
+
+---------------------------------------------------------------------
+2. PART 1 MANIFESTS (complete, unchanged, sorted by pair_id; both go in code.zip)
+---------------------------------------------------------------------
+pipeline_manifest.csv           sha256:<64-hex>  rows:<n>  hours:<h.hh>
+baseline_pipeline_manifest.csv  sha256:<64-hex>  rows:<n>  hours:<h.hh>
+## pipeline_manifest.csv must be exactly the Part 1 data the final system trained on.
+
+---------------------------------------------------------------------
+3. SEEDS AND SELECTION
+---------------------------------------------------------------------
+official_seed: {OFFICIAL_SEED}  (released by the organisers with the inputs; used only for Appendix A selection)
+selection_and_bootstrap_code: <path>  sha256:<64-hex>
+selection_command: <command that runs Appendix A selection for all parts with {OFFICIAL_SEED}>
+## Appendix A: SHA-256 of seed|selection|item_id, 1,000 replicates, CI endpoints at positions 24 and 974.
+
+---------------------------------------------------------------------
+4. SYSTEMS AND BASELINES
+---------------------------------------------------------------------
+## Same block layout for every entry. One "checkpoint" line per file.
+## checkpoint: <role/file>  sha256:<64-hex>  source:<hf_repo@40-hex-revision | trained:<run_id>>
+
+[P1-PRECISION-BASELINE]  baseline pipeline -> baseline_pipeline_manifest.csv  (scored baseline)
+definition: PS Part 1 seven-step baseline manifest, unchanged
+pool: ARTPARK-IISc/Vaani@<40-hex>  audio/Maithili/
+checkpoints: <none, or one line per model the steps use>
+command: <exact command that builds baseline_pipeline_manifest.csv>
+seed: <n or "none: deterministic">
+output: baseline_pipeline_manifest.csv  sha256:<same as section 2>
+
+[P1-PIPELINE]  our pipeline -> pipeline_manifest.csv  (system)
+pool: ARTPARK-IISc/Vaani@<40-hex>  audio/Maithili/
+checkpoints:
+  - <vad>  sha256:<64-hex>  source:<repo@rev>
+  - <asr: IndicConformer encoder + RNN-T decoder files>  sha256:<64-hex>  source:<repo@rev>
+  - <second recogniser: Maithili w2v-BERT 2.0 files>  sha256:<64-hex>  source:<repo@rev>
+  - <any other gate model, e.g. SNR / language-ID>  sha256:<64-hex>  source:<repo@rev>
+command: <exact command, end to end, that produces pipeline_manifest.csv>
+settings: <gate thresholds file path + sha256>
+seed: <n>
+output: pipeline_manifest.csv  sha256:<same as section 2>
+
+[P1-VOICE-SYSTEM]  final system reading the 30 held-out Maithili sentences in the pooled speaker's voice  (system)
+checkpoints: <one line per file of the final voice system>
+command: <exact command; inputs = selected sentences + pooled enrollment clip>
+seed: <n>
+settings: <precision, batch size, decoding/sampling settings>
+
+[P1-VOICE-GAIN-BASELINE]  same TTS recipe trained on baseline_pipeline_manifest.csv  (reported baseline)
+## Differs from P1-VOICE-SYSTEM ONLY in Part 1 training data: same starting checkpoint,
+## other data, seeds, hyperparameters, training steps, checkpoint selection, inference
+## settings and any later training.
+starting_checkpoint: <same as system>  sha256:<64-hex>  source:<repo@rev>
+trained_on: baseline_pipeline_manifest.csv  steps:<n>  (system steps:<n>; must match)
+checkpoints: <one line per file of the trained voice-gain voice>
+training_command: <exact command>
+command: <exact generation command; same settings as P1-VOICE-SYSTEM>
+seed: <n>
+
+[P2-SYSTEM]  cross-lingual voice cloning, Hindi/Tamil/English + Maithili  (system)
+checkpoints: <one line per file>
+enrollment_adaptation: <none | frozen procedure: steps, optimizer, lr, trainable mask, seed>
+command: <exact command; inputs = enrollment clip + sentences>
+seed: <n>
+settings: <precision, batch size, sampling settings, language routing>
+
+[P2-BASELINE]  approved public baseline  (scored baseline)
+definition: <public system as approved on Discord>
+checkpoints: <one line per file, each with source repo@40-hex revision>
+code: <repo@40-hex commit>
+command: <exact command>
+seed: <n>
+settings: <precision, steps, guidance, batch size>
+
+[P3-SYSTEM]  learned reader + final voice  (system)
+reader_checkpoints: <one line per file: fine-tuned tagger, transliterator, tokenizer, config>
+voice_checkpoint: <VOICE_FINAL>  sha256:<64-hex>
+command: <exact command; inputs = selected replies + pooled speaker enrollment>
+seed: <n>
+settings: <precision, batch size, decoding>
+
+[P3-BASELINE]  sarvamai/sarvam-m + Appendix C prompt + pre-Part-3 voice  (scored baseline)
+llm: sarvamai/sarvam-m@01534a53c46f2788e392dbb3d994e0fa8f04d3fd  (24B, Apache-2.0)
+llm_checkpoint_files: <one line per weight/tokenizer/config file>  sha256:<64-hex>
+precision: <4-bit or higher, e.g. bf16>
+prompt_file: <path to the frozen Appendix C prompt>  sha256:<64-hex>
+llm_settings: one user message, no system message, original chat template, thinking off, <decoding>, max_new_tokens:<n>
+voice_pre_p3_checkpoint: <VOICE_PRE_P3>  sha256:<64-hex>
+## If our Part 3 work does not change voice weights, VOICE_PRE_P3 == VOICE_FINAL (same hash).
+command: <exact command: rewrite with sarvam-m, then synthesise with VOICE_PRE_P3>
+seed: <n>
+
+[P3-TRAINING-DATA-LLMS]  every LLM that generated Part 3 training data
+## One block per LLM (open models only).
+llm: <repo@40-hex revision>  size:<params>  precision:<...>
+llm_checkpoint_files: <one line per file>  sha256:<64-hex>
+prompt_file: <path>  sha256:<64-hex>
+settings: <temperature, top_p, max_new_tokens, seed, ...>
+
+[P4-SYSTEM]  our evaluator  (system)
+checkpoints: <one line per file, incl. any trained head, calibration, thresholds>
+command: <exact command; writes clip_id, criterion, score, predicted_word>
+seed: <n>
+
+[P4-BASELINE]  existing public evaluator per criterion  (scored baseline)
+naturalness: <repo@rev, file>  sha256:<64-hex>
+pronunciation: <repo@rev, file>  sha256:<64-hex>
+speaker_similarity: <repo@rev, file>  sha256:<64-hex>
+command: <exact command>
+seed: <n or "none: deterministic">
+
+---------------------------------------------------------------------
+5. FIXED SCORING TOOLS (Track 1 automatic measures)
+---------------------------------------------------------------------
+cer: openai/whisper-large-v3@<40-hex>  files sha256:<64-hex>  (language forced to the sentence's language;
+     NFC, lowercase, punctuation removed, whitespace collapsed)
+speaker_similarity: microsoft/wavlm-base-plus-sv@<40-hex>  files sha256:<64-hex>
+scoring_command: <exact command>
