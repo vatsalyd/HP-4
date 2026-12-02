@@ -8,14 +8,14 @@ freeze_time_ist: 2026-12-02 23:00 IST
 ---------------------------------------------------------------------
 1. CODE
 ---------------------------------------------------------------------
-code_commit: e55db2d42558d0ff8143a94da8ca70d8f595b194
-code_commit_clean: yes (doc-only commit immediately on top adds submission/endterm/freeze.txt, submission/endterm/freeze_part1.txt, submission/endterm/README.md; zero changes to code, configs, env locks, tests or manifests)
+code_commit: f02627e37d351c414f6f9fca9e0ff15cf7daa6c6
+code_commit_clean: yes; later commits change only submission/endterm/freeze.txt and submission/endterm/freeze_part1.txt
 environment_locks:
   - environments/data/requirements-p1-asr.txt  sha256:8662518c19a7840bd381f4e3ce86e1d0bfa1c06e7757b2c2fc700ab86f7c47d4
   - environments/data/requirements-p1-vad.txt  sha256:8761779950d770db405e2bc166e81c0dc9a5e94faefd931d83bdbfb172bc6317
   - environments/voice/requirements-omnivoice.lock  sha256:05a0abe6f9e20b016f8b6286b4715f5c247913d91435824cca652d2e27396f30
-  - <environments/part2_voice/requirements.lock>  sha256:<PENDING_PART_2>
-  - <environments/part3_reader/requirements.lock>  sha256:<PENDING_PART_3>
+  - environments/part2_voice/requirements.txt  sha256:9e6e5b44cc64b7bcd0f606d8dad71763585fd9600825be19735571db05221d86
+  - environments/reader/labeller_v4_requirements.txt  sha256:7826f7539e24b6ac20543f4d1e6f6bf0a40080c64804a8afc6d118e14a3d609e
   - environments/evaluator/requirements.txt  sha256:fabc5d0c2f0db5ef3cdaa132d93574d78627eea0eb823751e3735597e97733b1
 python: 3.11.17   torch: 2.5.1+cu121 (P1 pipeline) / 2.8.0+cu126 (P1 voice)   cuda: 12.1 / 12.6   gpu: Tesla V100-PCIE-32GB (P1 pipeline & 37h P1 voice) / NVIDIA GeForce RTX 3060 (P1 baseline 10k voice)
 
@@ -30,19 +30,19 @@ verify_config: configs/part1_data/reproduce_part1.json  sha256:d57dbf185cb4655f0
 ---------------------------------------------------------------------
 3. SEEDS AND SELECTION
 ---------------------------------------------------------------------
-official_seed: {OFFICIAL_SEED}  (released by the organisers with the inputs; used only for Appendix A selection)
+official_seed: {OFFICIAL_SEED}  (released by the organisers with the inputs; used for item selection and bootstrap resampling)
 selection_and_bootstrap_code: scripts/evaluation/select_part1_eval.py  sha256:ead298203bd2be79ba0990dc4ae3b2bdcfb1a2335b15724b438cb75523956320 ; src/rime/common/protocol.py  sha256:d70d0d791ba2aeecefaa8b52d6d2c80346417ed91458c85fa6d9802bbb88b458
-selection_command: python -B scripts/evaluation/select_part1_eval.py pairs --seed {OFFICIAL_SEED} --out <selection_dir> && python -B scripts/evaluation/select_part1_eval.py voice --seed {OFFICIAL_SEED} --sentences <pooled_mai_sentences.csv> --speakers <pooled_speakers.csv> --exclude-team 9984 --out <selection_dir> ; <PENDING_PART_2_3_4_SELECTION>
+selection_command: python -B scripts/evaluation/select_part1_eval.py pairs --seed {OFFICIAL_SEED} --out outputs/selection && python -B scripts/evaluation/select_part1_eval.py voice --seed {OFFICIAL_SEED} --sentences inputs/part1/sentences.csv --speakers inputs/part2/speakers.csv --exclude-team 9984 --out outputs/selection ; <PENDING_PART_2_3_4_SELECTION>
 
 ---------------------------------------------------------------------
 4. SYSTEMS AND BASELINES
 ---------------------------------------------------------------------
 
 [P1-PRECISION-BASELINE]  baseline pipeline -> baseline_pipeline_manifest.csv  (scored baseline)
-definition: PS Part 1 seven-step baseline manifest, unchanged
+definition: prescribed seven-step baseline manifest, unchanged
 pool: ARTPARK-IISc/Vaani@9e6ed4f94f7060e633cbc500480623ae7521522c  audio/Maithili/
 checkpoints: none (deterministic rules/cleanup/VAD-free Vaani baseline; no ASR or acoustic scorer weights)
-command: bash scripts/run_part1.sh baseline <out_dir>
+command: bash scripts/run_part1.sh baseline outputs/part1/baseline_manifest
 seed: none (deterministic)
 output: submission/endterm/part1/baseline_pipeline_manifest.csv  sha256:271fdc8a630b9fd8b3a90a30622ab00ff51279d68cdee39ce5224909b6629c36
 
@@ -71,7 +71,7 @@ checkpoints:
   - lid_mai/kenlm_models/mt.bin (mai.bin)    sha256:bd12313e3722a808732d46026dbd25e042af1a152fcf89abcb132d693427c74e  source:RESPIN/Language_Model_Maithili@178cd5024b58890d762d4f226474cbd5e20709f8
   - lid_hin/kenlm_models/hi.bin (hin.bin)    sha256:c1fa024d03a938bac3289c92617c59383f310916876f5370853967479803c65e  source:RESPIN/Language_Model_Hindi@1dde11bdd9fc313378c491c2789e62f585cb31f8
   - gate/squim_objective_dns2020.pth         sha256:2c54586fea83fb5eb5394d710038ee89f55cab7011a5bf730bebed4c8777e828  source:torchaudio.pipelines.SQUIM_OBJECTIVE
-command: bash scripts/run_part1.sh full <tag>
+command: bash scripts/run_part1.sh full repro_freeze
 settings: scripts/run_part1.sh sha256:46d32c08fdcd1edfc1d83af6e30afa50cc12e8106ee3ddbfca1070081a409055 ; configs/part1_data/quality_gate_policy.v1.json sha256:35ee9edae93c51946b64c2dd8a75ee2629511a48041ae6bb4ef53301f5c3488f ; configs/part1_data/denoising.json sha256:5458d4a90c7d26e16e18927ffdf13a512ed003c6f046e32f7c110f007acb2aa2 (RESPIN mai-hin >= 0.4, 2.5-15 s, 6-20 chars/s, clip <= 0.001, agreement <= 0.05 tiers H+/H/A/B, w2v LM alpha 0.3 / beta 2.0 / beam 64; DeepFilterNet and Vaani KenLM excluded)
 seed: none (deterministic pipeline)
 output: submission/endterm/part1/pipeline_manifest.csv  sha256:582b22a2299322ef2018ca098bee076ede01213313641097b51fbfae3390cd57
@@ -102,10 +102,10 @@ checkpoints:
   - merged/audio_tokenizer/config.json           sha256:eefb20806f7104e77c9a5277c9df0f9bb8826b08eb1d4e8ab2b9829b6ef9fac1  source:trained:2_omnivoice_lora_merged
   - merged/audio_tokenizer/preprocessor_config.json sha256:ae61eea88558608ee2fa86d2aec9fce8d99a5ff75d09cb7651ccce21ae1d9084 source:trained:2_omnivoice_lora_merged
 trained_on: submission/endterm/part1/pipeline_manifest.csv  split: 22,355 train / 200 validation = 22,555 total (37.9151 h / 0.3582 h tokenized via scripts/data/prepare_omnivoice_37h_jsonl.py sha256:cf2bf25dd4a730cd8fb3817dc43999c2842c083fd372162bf49d5dc65e0c065c; steps:4000; eval loss 4.1497)
-training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config configs/omnivoice/cfg_lora_gpu0.json --data_config configs/omnivoice/data_config_37h.json --output_dir <out_dir> && python -m omnivoice.cli.merge_lora --base_model <omni_base_dir> --lora_adapter <step4000_ckpt_dir> --output_dir <merged_our_dir>
-command: python -B scripts/evaluation/build_probe_items_p1.py --refs <enrollment_ref_text.json> --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir> && python -B scripts/inference/omnivoice_anchor_probe_p1.py --config configs/part1_data/part1_voice_raw.json --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <merged_our_dir> --out <out_dir>
+training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config configs/omnivoice/cfg_lora_gpu0.json --data_config configs/omnivoice/data_config_37h.json --output_dir runs/part1_voice/lora_37h && python -m omnivoice.cli.merge_lora --base_model models/omnivoice_base --lora_adapter models/omnivoice_lora_37h_ckpt4000 --output_dir models/omnivoice_lora_merged
+command: python -B scripts/evaluation/build_probe_items_p1.py --refs <enrollment_ref_text.json> --sentences outputs/selection/selected_30_sentences.csv --lang mai --seed 20261123 --out outputs/part1/voice_items && python -B scripts/inference/omnivoice_anchor_probe_p1.py --config configs/part1_data/part1_voice_raw.json --dt-dir outputs/part1/voice_items --enr-dir inputs/part2 --model models/omnivoice_lora_merged --out outputs/part1/voice_system
 seed: 20261123  (per-item int(sha256("20261123|<speaker_id>/mai_<sentence_id>")) mod 2^31 set for python.random, numpy.random, torch and torch.cuda before each item)
-settings: configs/part1_data/part1_voice_raw.json sha256:b5b093390c5a1c694118aeacc1ae25d78e0c76db01ec834bab8f2afe958f9e4c ; scripts/evaluation/build_probe_items_p1.py sha256:7a3dfdc89e82884fbfb6e7f69bb635d508861d8fbcfad44bb61a926530162ab5 ; scripts/inference/omnivoice_anchor_probe_p1.py sha256:6d69ff128bd414ab82775e14f21433f5929b62bf7d4dbc5d1a19feac86db0e75 ; arm "raw" (unmodified tempo; native_shrink excluded for Part 1 Maithili; configs/part2_voice/native_tempo_mai.json sha256:10f145b22f01e939e4734f83152f63aadb36f65bb4323e779c14b2a1213647cc unused on 30 items); enrollment transcript via openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1 (task=transcribe, language=<speaker_enrollment_lang>, do_sample=False, num_beams=1, max_new_tokens=440, fp16); OmniVoice inference: fp16, batch 1, steps 32, guidance 2.0, t_shift 0.1, layer_penalty 5.0, position_temperature 5.0, greedy tokens, denoise, postprocess, PCM_16 WAV in <out_dir>/raw/ (30 files); training recipe: configs/omnivoice/cfg_lora_gpu0.json sha256:f2d7008177dcdb8c75eceffa53533195641f02920f7fd1e1943f1b531e89ba55 , configs/omnivoice/data_config_37h.json sha256:dd9e6197fd38f09f7381fff1d8dbadbe9215c44ac02aa214409424f294518062 , scripts/training/export_standalone_models.sh sha256:67afa490fe8d29f3427bbcc29c498eceebb1658ea66eba3011907e3e60c4e858 (LoRA r 16, alpha 32, dropout 0.05, bias none, targets q/k/v/o/gate/up/down_proj, lora_modules_to_save audio_embeddings/audio_heads, lr 1e-4 cosine, warmup_ratio 0.01, weight_decay 0.01, max_grad_norm 1.0, batch_tokens 2048 x grad_accum 4, bf16, sdpa, seed 42); omnivoice code commit 08be0b4ccbac3e13e374e86fbfead4b4cac343e2
+settings: configs/part1_data/part1_voice_raw.json sha256:b5b093390c5a1c694118aeacc1ae25d78e0c76db01ec834bab8f2afe958f9e4c ; scripts/evaluation/build_probe_items_p1.py sha256:7a3dfdc89e82884fbfb6e7f69bb635d508861d8fbcfad44bb61a926530162ab5 ; scripts/inference/omnivoice_anchor_probe_p1.py sha256:6d69ff128bd414ab82775e14f21433f5929b62bf7d4dbc5d1a19feac86db0e75 ; arm "raw" (unmodified tempo; native_shrink excluded for Part 1 Maithili; configs/part2_voice/native_tempo_mai.json sha256:10f145b22f01e939e4734f83152f63aadb36f65bb4323e779c14b2a1213647cc unused on 30 items); enrollment transcript via openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1 (task=transcribe, language=<speaker_enrollment_lang>, do_sample=False, num_beams=1, max_new_tokens=440, fp16); OmniVoice inference: fp16, batch 1, steps 32, guidance 2.0, t_shift 0.1, layer_penalty 5.0, position_temperature 5.0, greedy tokens, denoise, postprocess, PCM_16 WAV in outputs/part1/voice_system/raw/ (30 files); training recipe: configs/omnivoice/cfg_lora_gpu0.json sha256:f2d7008177dcdb8c75eceffa53533195641f02920f7fd1e1943f1b531e89ba55 , configs/omnivoice/data_config_37h.json sha256:dd9e6197fd38f09f7381fff1d8dbadbe9215c44ac02aa214409424f294518062 , scripts/training/export_standalone_models.sh sha256:67afa490fe8d29f3427bbcc29c498eceebb1658ea66eba3011907e3e60c4e858 (LoRA r 16, alpha 32, dropout 0.05, bias none, targets q/k/v/o/gate/up/down_proj, lora_modules_to_save audio_embeddings/audio_heads, lr 1e-4 cosine, warmup_ratio 0.01, weight_decay 0.01, max_grad_norm 1.0, batch_tokens 2048 x grad_accum 4, bf16, sdpa, seed 42); omnivoice code commit 08be0b4ccbac3e13e374e86fbfead4b4cac343e2
 
 [P1-VOICE-GAIN-BASELINE]  same TTS recipe trained on baseline_pipeline_manifest.csv  (reported baseline)
 starting_checkpoint: k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4  sha256:730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
@@ -117,14 +117,13 @@ checkpoints:
   - ckpt4000/train_config.json                   sha256:453d0dee64613a49c85b78c40260c6fa7979739c3eef333c36d6ba5d32572a2d  source:trained:ft_baseline10k_lora_step4000
   - merged/model.safetensors                     sha256:950a528f1ea4dfe40f3884e990207760817adfbf5016f882e2dd998695889788  source:trained:ft_baseline10k_lora_merged_step4000
   - merged/audio_tokenizer/model.safetensors     sha256:fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d  source:trained:ft_baseline10k_lora_merged_step4000
-training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config configs/omnivoice/cfg_lora_baseline.json --data_config configs/omnivoice/data_config_baseline.json --output_dir <out_dir> && python -m omnivoice.cli.merge_lora --base_model <omni_base_dir> --lora_adapter <step4000_ckpt_dir> --output_dir <merged_base_dir>
-command: python -B scripts/evaluation/build_probe_items_p1.py --refs <enrollment_ref_text.json> --sentences <selection_dir>/selected_30_sentences.csv --lang mai --seed 20261123 --out <items_dir> && python -B scripts/inference/omnivoice_anchor_probe_p1.py --config configs/part1_data/part1_voice_raw.json --dt-dir <items_dir> --enr-dir <enrollment_dir> --model <merged_base_dir> --out <out_dir>
+training_command: CUDA_VISIBLE_DEVICES=0 python -m accelerate.commands.launch --num_processes 1 -m omnivoice.cli.train --train_config configs/omnivoice/cfg_lora_baseline.json --data_config configs/omnivoice/data_config_baseline.json --output_dir runs/part1_voice/lora_baseline10k && python -m omnivoice.cli.merge_lora --base_model models/omnivoice_base --lora_adapter models/omnivoice_baseline10k_ckpt4000 --output_dir models/omnivoice_baseline10k_merged
+command: python -B scripts/evaluation/build_probe_items_p1.py --refs <enrollment_ref_text.json> --sentences outputs/selection/selected_30_sentences.csv --lang mai --seed 20261123 --out outputs/part1/voice_items && python -B scripts/inference/omnivoice_anchor_probe_p1.py --config configs/part1_data/part1_voice_raw.json --dt-dir outputs/part1/voice_items --enr-dir inputs/part2 --model models/omnivoice_baseline10k_merged --out outputs/part1/voice_gain_baseline
 seed: 20261123
 
 [P2-SYSTEM]  cross-lingual voice cloning, Hindi/Tamil/English + Maithili  (system)
-
 checkpoints:
-  - omnivoice_lora_merged/model.safetensors  sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff  source:trained:omnivoice_lora_37h@step4000 (base k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4 + LoRA, configs/part2_voice/cluster_37h/)
+  - omnivoice_lora_merged/model.safetensors  sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff  source:trained:omnivoice_lora_37h@step4000  base:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
   - omnivoice_lora_merged/config.json  sha256:9ca6c2b54509140ff27d49f4e5025c6311280c2e14d78bd41ae760f5a78cad2a  source:trained:omnivoice_lora_37h@step4000
   - omnivoice_lora_merged/tokenizer.json  sha256:408f669b7e2b045fdf54201d815bd364e6667dbd845115da81239c40bc6dcfd1  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
   - omnivoice_lora_merged/tokenizer_config.json  sha256:0a36b8b56a6090efc92bb08e00b570ac2d2eaa4a8747a28beac1d98f876c7c49  source:k2-fsa/OmniVoice@c5fdb5ccb189668d56333f77ba2629f4cd7535f4
@@ -141,15 +140,13 @@ checkpoints:
   - SraVaani-1.0/tokenizer.model  sha256:0af4086ec53482ac0cef0375369cf4ce7bafaf8b0a7203e97d126d0599ab90a6  source:ARTPARK-IISc/SraVaani-1.0@a7254684e699e464fb70d10ad301e28fa0330cad
 enrollment_adaptation: none (no per-speaker training). Voice prompt = leading pieces of the enrollment (cut at its quietest 20 ms frames, pieces <= 10 s) up to 10 s (hi, ta, mai) or 18 s (en), with the SraVaani-1.0 transcript of those pieces plus a final sentence mark
 command: python -B scripts/inference/part2_generate.py --inputs inputs/part2/inputs.csv --enr-root inputs/part2 --model models/omnivoice_lora_merged --seed {OFFICIAL_SEED} --out outputs/part2
-## inputs.csv columns: item_id, enrollment_path (relative to --enr-root), target_language (hi|ta|en|mai), text. Built from the released pooled inputs.
+inputs_csv: columns item_id, enrollment_path (relative to --enr-root), target_language (hi|ta|en|mai), text; built from the released pooled inputs
 seed: per item int(sha256("{OFFICIAL_SEED}|<item_id>").hexdigest(), 16) % 2**31
 settings: configs/part2_voice/final_system.json sha256:fd6ba342be74def26d4d4ac044d716056cc87b00d8b8ef252a1a115bb1ccf1c8; OmniVoice code k2-fsa/OmniVoice@08be0b4ccbac3e13e374e86fbfead4b4cac343e2; float16; OmniVoice defaults (32 steps, guidance 2.0, t_shift 0.1, denoise, postprocess); batch size 1; language routing: hi/ta = floor (min 0.25 s per word, 0.15 s per break, length 0.75x-1.0x of the prompt-based length) + pad 0.2 s + tail 0.3 s; en = pad 0.2 s + tail 0.3 s; mai = pad 0.2 s + tail 0.3 s; no accent instruct
 code: scripts/inference/part2_generate.py sha256:8b6771065227b232cbe84d2af5fb72436d5c72dd7f5cbc89c2c1c7150b5da9d5; scripts/inference/enrollment_transcripts.py sha256:bb73d3d02abee96993acbcb2464606db36b2a8aee979486627fb10bc4e9cd4fa
 
-
 [P2-BASELINE]  approved public baseline  (scored baseline)
-
-definition: public Indic Parler-TTS (unadapted, fixed female description) renders each sentence, then Seed-VC v1 converts it to the enrollment voice (approved Week-1 baseline)
+definition: public Indic Parler-TTS (unadapted, fixed female description) renders each sentence, then Seed-VC v1 converts it to the enrollment voice (judge-approved baseline)
 checkpoints:
   - indic-parler-tts-pretrained/config.json  sha256:7e016de0088fa43bea9642f8df666f00670116ed2935d3055d27f6ba32b2a96d  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
   - indic-parler-tts-pretrained/generation_config.json  sha256:3bb518e78ea5f32fbbcfc7f0aaed388e7aefede474d2bf4b8cf4502fd6b27a92  source:ai4bharat/indic-parler-tts-pretrained@faa38664b5cd23884dfa2a80ecd36a8c10f606e1
@@ -181,35 +178,42 @@ checkpoints:
   - bigvgan_v2_22khz_80band_256x/bigvgan_generator.pt  sha256:e95ba25972d3de0628d99cd156e9315a9c018899bf739988959ebe3544080ced  source:nvidia/bigvgan_v2_22khz_80band_256x@633ff708ed5b74903e86ff1298cf4a98e921c513
   - bigvgan_v2_22khz_80band_256x/config.json  sha256:88a1f47acf747db0b21e97a389d838566147f7a5464583ff5c8d819d870f03ee  source:nvidia/bigvgan_v2_22khz_80band_256x@633ff708ed5b74903e86ff1298cf4a98e921c513
   - campplus/campplus_cn_common.bin  sha256:3388cf5fd3493c9ac9c69851d8e7a8badcfb4f3dc631020c4961371646d5ada8  source:funasr/campplus@e4b6ede7ce16997aff4ae69fbca1f0175e2afede
-code: github.com/huggingface/parler-tts@d108732cd57788ec86bc857d99a6cabd66663d68 (pip install from this commit, as in Week 1: baselines/week1/reproduction/notebooks/rime_dev.py PARLER_COMMIT); github.com/Plachtaa/seed-vc@51383efd921027683c89e5348211d93ff12ac2a8 (isolated checkout, not inside baselines/); runner scripts/inference/part2_baseline_generate.py sha256:1f179db01197860214bdb685d63da24a9c6fd173bbf30a66f7c94699a513103c
+code: github.com/huggingface/parler-tts@d108732cd57788ec86bc857d99a6cabd66663d68 (pip install from this commit); github.com/Plachtaa/seed-vc@51383efd921027683c89e5348211d93ff12ac2a8 (checkout at vendor/seed-vc); runner scripts/inference/part2_baseline_generate.py sha256:1f179db01197860214bdb685d63da24a9c6fd173bbf30a66f7c94699a513103c
 command: python -B scripts/inference/part2_baseline_generate.py tts --inputs inputs/part2/inputs.csv --out outputs/part2_baseline --model models/indic-parler-tts-pretrained --description-tokenizer models/flan-t5-large --seed 42 && python -B scripts/inference/part2_baseline_generate.py convert --inputs inputs/part2/inputs.csv --enr-root inputs/part2 --out outputs/part2_baseline --seedvc-code vendor/seed-vc --seedvc-weights models/seed-vc --whisper models/whisper-small --vocoder models/bigvgan --campplus models/campplus --seed 42
 environments: TTS stage baselines/week1/reproduction/notebooks/requirements-train.txt sha256:391d20c6189249da6cf399e2beb78916b8fe5e091a30e999a7e660526536f04c (+ baselines/week1/reproduction/notebooks/requirements-data.txt sha256:383e50cc4a09a472df81bf4bbbad781e70a34ab0e047ff1ec560b45a571beb9f); conversion stage baselines/week1/reproduction/notebooks/requirements-seedvc-inference.txt sha256:062b33090afaf3ddaa266a5d4b47b0e6cf9edbf9f9bcd21ad497e797aba37092
-week1_reference_code: baselines/week1/reproduction/notebooks/part2_common.py sha256:d6c710ff8a6a89778331fedbcbdaa4e3c67b024e2bd9c2d15a1a83c3597f2f96; baselines/week1/reproduction/notebooks/part2_tts_sources.py sha256:42344970931bbea2299df40322c170f467ac3edab4746cecbf5cf1ad49fd710f; baselines/week1/reproduction/notebooks/part2_convert.py sha256:3a7f83e8cd41b75d8269fea60f33f370f408fb64b279e7c0d1c2f65f6453633e; baselines/week1/reproduction/notebooks/synthesize_dev.py sha256:a769cb17a3e0909c874e224c59d3e6d4b90ea48c745a8d2aa5c336cabb24cb02
-seed: per item (42 + first 32 bits of sha256(item_id)) mod 2**32 (Week-1 policy), set before both stages
+reference_code: baselines/week1/reproduction/notebooks/part2_common.py sha256:d6c710ff8a6a89778331fedbcbdaa4e3c67b024e2bd9c2d15a1a83c3597f2f96; baselines/week1/reproduction/notebooks/part2_tts_sources.py sha256:42344970931bbea2299df40322c170f467ac3edab4746cecbf5cf1ad49fd710f; baselines/week1/reproduction/notebooks/part2_convert.py sha256:3a7f83e8cd41b75d8269fea60f33f370f408fb64b279e7c0d1c2f65f6453633e; baselines/week1/reproduction/notebooks/synthesize_dev.py sha256:a769cb17a3e0909c874e224c59d3e6d4b90ea48c745a8d2aa5c336cabb24cb02
+seed: per item (42 + first 32 bits of sha256(item_id)) mod 2**32, set before both stages
 settings: Parler sdpa attention, checkpoint generation config (do_sample from the model), max_new_tokens 2048; Seed-VC diffusion_steps 25, inference_cfg_rate 0.7, length_adjust 1.0, f0_condition false, fp16, reference = first 25 s of the enrollment (Seed-VC limit)
 
 [P3-SYSTEM]  learned reader + final voice  (system)
-reader_checkpoints: <PENDING_PART_3>
-voice_checkpoint: <PENDING_PART_3>
-command: <PENDING_PART_3>
-seed: <PENDING_PART_3>
-settings: <PENDING_PART_3>
+reader_checkpoints:
+  - Labeller_v4/encoder/model.safetensors  sha256:2fda43a8884c96282aef3f8622b0f003b91af1b526ea2dbd20ca8025a63cb5d4  source:trained:labeller_v4_run_200  base:google/muril-base-cased@afd9f36c7923d54e97903922ff1b260d091d202f
+  - Labeller_v4/head.pt                    sha256:014cf83a899b84ceddc862ccc3e935cc82b1e1ff1a5ba7e2c05774fb93706381  source:trained:labeller_v4_run_200
+  - Labeller_v4/config.json                sha256:436f575bc601acbd7c8921b1062fae6abc3835a077a041df158efb820f2996e8  source:trained:labeller_v4_run_200
+  - transliterator (Hindi words)           <PENDING_PART_3: fine-tuned IndicXlit checkpoint and reranker are not in the code commit>
+voice_checkpoint: omnivoice_lora_merged (same files as [P2-SYSTEM]); omnivoice_lora_merged/model.safetensors  sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
+command: <PENDING_PART_3: no reader inference entry point (reply -> normalised text -> voice) in the code commit>
+seed: <PENDING_PART_3: set with the inference entry point>
+settings: configs/part3_reader/labeller_v4.json  sha256:00cfd4bef1fd020e65cd2887d843e30d80e026b7db45fcf2f7a7c4f0abdbbffd ; configs/part3_reader/labeller_v4_run_200.json  sha256:638c7c273c65d8ae109f95498a6e0cd6dfbe3a0b245c07f1da8de111f378444f ; labels Abbrev, Amount, Date, E, Email, H, ID, Name, Num, T, Time ; MuRIL + char-CNN + CRF tagger, fp16
 
-[P3-BASELINE]  sarvamai/sarvam-m + Appendix C prompt + pre-Part-3 voice  (scored baseline)
+[P3-BASELINE]  sarvamai/sarvam-m + frozen baseline prompt + pre-Part-3 voice  (scored baseline)
 llm: sarvamai/sarvam-m@01534a53c46f2788e392dbb3d994e0fa8f04d3fd  (24B, Apache-2.0)
-llm_checkpoint_files: <PENDING_PART_3>
-precision: <PENDING_PART_3>
-prompt_file: <PENDING_PART_3>
-llm_settings: one user message, no system message, original chat template, thinking off, <PENDING_PART_3>
-voice_pre_p3_checkpoint: <PENDING_PART_3>
-command: <PENDING_PART_3>
-seed: <PENDING_PART_3>
+llm_checkpoint_files: <PENDING_PART_3: SHA-256 of each sarvam-m weight, tokenizer and config file from the server>
+precision: <PENDING_PART_3: 4-bit or higher; state the precision used>
+prompt_file: configs/part3_reader/sarvam_m_appendix_c_prompt.txt  sha256:1ae0404628f9746b66fa07f4214beba1d1e8f1d90c2f9a048e074af289a28238
+llm_settings: prompt with {reply} replaced by the raw reply as the only user message; no system message; the model's own chat template; thinking off; greedy decoding (temperature 0, 1 beam, no repetition penalty); max_new_tokens 1024; special tokens removed; only the newly generated text goes to the voice, unchanged
+voice_pre_p3_checkpoint: omnivoice_lora_merged, identical to voice_checkpoint of [P3-SYSTEM] (the reader changes no voice weights); omnivoice_lora_merged/model.safetensors  sha256:c52cab76ea8e8b332ede3d44f9f123436fed1a810ed3d4bd162ce561a88daaff
+command: <PENDING_PART_3: no sarvam-m baseline runner in the code commit>
+seed: none for the LLM (greedy); voice <PENDING_PART_3: set with the baseline runner>
 
 [P3-TRAINING-DATA-LLMS]  every LLM that generated Part 3 training data
-llm: <PENDING_PART_3>
-llm_checkpoint_files: <PENDING_PART_3>
-prompt_file: <PENDING_PART_3>
-settings: <PENDING_PART_3>
+llm: qwen3:14b (Ollama 0.34.2, Q4_K_M, 14B parameters, Apache-2.0)
+llm_checkpoint_files: ollama model digest sha256:bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8
+prompt_file: src/rime/part3_reader/labeller/generate_messy_diverse_v4_fast.py  sha256:4a135eca1cfdff663453f1f631291f6ab6194a4164ffcbddb6c3ade728d2eb5d ; src/rime/part3_reader/labeller/generate_ambig_data.py  sha256:e9447c118932f87e34697db2b5429cd6884d4b3f2697634837957c9e0847d470 ; src/rime/part3_reader/labeller/gen_esense.py  sha256:108eeb9ed38d66392227288c531e57045b0f3256d4b0deda2866e6e371fe664b
+settings: think off; replies: temperature uniform 0.70-0.82 (retries 0.55-0.72), top_p 0.95, num_predict 260 (hi) / 110 (ta), per-request seed from random.Random(42 + language offset); ambiguous words: temperature 0.7, num_predict 8192, no seed; English-sense words: temperature 0.9, num_predict 120, seeds 3-13 and 103-113
+command: GPUS=0,1 PARALLEL=4 N_PER_LANG=200 PARTS=2 AMBIG_ROUNDS=2 ESENSE_PER_WORD=40 EPOCHS=5 TRAIN=1 TRAIN_GPU=1 bash scripts/training/part3_labeller_cluster.sh
+code: scripts/training/part3_labeller_cluster.sh  sha256:8da6779b7b375019997054941a810cd8501ed91fd38ab56e1e3ac5bfeec5877d ; src/rime/part3_reader/labeller/make_labeller_v4.sh  sha256:eb81d80c11c4ba911f252dae9b4bffac1b4d389f5e36fdbebc1b084d451392d7
+data: data/messy_hi_v5.jsonl  sha256:0ae9db5703ccee5032d8eca5141826d5310086173a3ccfcc9ae0679055497537 ; data/messy_ta_v5.jsonl  sha256:0af0c25ee54f0e20b366a384f9f29b1e8a9572cbbbae3c23931c36e29f8436c4 ; ambig_final.jsonl  sha256:c29a24639c7b109719f554926edbc9dbfd4a3b99cf536ff805e2e933134989a7 ; esense_raw.jsonl  sha256:251e71fec06d4fecbb7b55a074bcb1f62e6e833eb0480f3ce5ef267e7df1c512 ; mappings_v9_hi_ta.jsonl  sha256:fe58ed19404e3a7165fa733d018a4e8f62fd2990d0e93a6705bf6378b19816d8
 
 [P4-SYSTEM]  our evaluator  (system)
 checkpoints:
@@ -237,14 +241,14 @@ code_files:
   - configs/part4_evaluator/public_baseline.json  sha256:c35d422a6e8e57ba6d1e5d84eaab0c7c67f4f1c823ea745e24704fa97698bfc4
   - environments/evaluator/requirements.txt  sha256:fabc5d0c2f0db5ef3cdaa132d93574d78627eea0eb823751e3735597e97733b1
 transforms: naturalness clip((UTMOS-1)/4,0,1); speaker_similarity clip((cosine+1)/2,0,1); pronunciation 1-min(CER,1)
-command: python -B scripts/evaluation/score_part4.py --manifest <inputs>/manifest.csv --output <out>/score.csv --speechmos <models>/SpeechMOS --utmos-weights <models>/utmos22_strong_step7459_v1.pt --model-cache <models>/hf-cache --device cuda
+command: python -B scripts/evaluation/score_part4.py --manifest inputs/part4/manifest.csv --output outputs/part4/score.csv --speechmos models/SpeechMOS --utmos-weights models/utmos22_strong_step7459_v1.pt --model-cache models/hf-cache --device cuda
 seed: none: deterministic (no sampling; two runs on the same manifest were byte-identical)
 
 [P4-BASELINE]  existing public evaluator per criterion  (scored baseline)
 naturalness: tarepan/SpeechMOS@ed25eacbfa42b99156c36ebec67a733b5dbb9b79, utmos22_strong_step7459_v1.pt  sha256:38aa51ab79e2a4e09a1449758a4b37e9cbb2e8235a49662a732d33a9ba1e9bff
 pronunciation: openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1, model.safetensors  sha256:a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95
 speaker_similarity: microsoft/wavlm-base-plus-sv@feb593a6c23c1cc3d9510425c29b0a14d2b07b1e, pytorch_model.bin  sha256:e906bce2fa42fb497a1d1a9ecf81548adb7e03b12a5644e32d2f42f0d6500fad
-command: same as P4-SYSTEM
+command: python -B scripts/evaluation/score_part4.py --manifest inputs/part4/manifest.csv --output outputs/part4_baseline/score.csv --speechmos models/SpeechMOS --utmos-weights models/utmos22_strong_step7459_v1.pt --model-cache models/hf-cache --device cuda
 seed: none: deterministic
 
 ---------------------------------------------------------------------
@@ -264,4 +268,5 @@ cer: openai/whisper-large-v3@06f233fe06e710322aca913c1bc4249a0d71fce1
   - added_tokens.json          sha256:3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0
   (language forced to sentence's language; NFC, lowercase, punctuation removed, whitespace collapsed)
 speaker_similarity: microsoft/wavlm-base-plus-sv@feb593a6c23c1cc3d9510425c29b0a14d2b07b1e  files sha256: see P4-SYSTEM list above
-scoring_command: same as P4-SYSTEM
+scoring_code: src/rime/common/ps_scoring.py  sha256:0c9438194703ca71fe01d3586f541189e8b87077589ecdf2599f82d00f84c481
+scoring_command: <PENDING_SCORING: no command-line entry point for the Part 2/3 automatic measures in the code commit>
