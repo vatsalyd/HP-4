@@ -727,7 +727,7 @@ class RealContributedTree(unittest.TestCase):
 
         Each is an open, documented violation (no WAV yet). The set shrinks as the
         WAVs are added and the rows are marked recorded, and must be empty before
-        test_set.zip is posted (DC-35).
+        test_set.zip is posted (DC-36).
         """
         p3 = REPO / "contributed" / "part_3"
         with (p3 / "internal" / "names_to_record.csv").open(encoding="utf-8", newline="") as f:
@@ -762,7 +762,7 @@ class RealContributedTree(unittest.TestCase):
         self.assertEqual(len(list((ts / "part2/answers").rglob("*.wav"))), 60)
         self.assertEqual(len(list((ts / "part2/inputs").rglob("*.wav"))), 3)
         self.assertEqual(len(list((ts / "part2/answers/reference_recordings").rglob("*.wav"))), 60)
-        # v5 name pool (DC-35 repair): one WAV per recorded name, never a stray one.
+        # v5 name pool (DC-36 repair): one WAV per recorded name, never a stray one.
         with (REPO / "contributed/part_3/internal/names_to_record.csv").open(encoding="utf-8", newline="") as f:
             recorded = {r["name_slug"] for r in csv.DictReader(f) if r["status"] == "recorded"}
         self.assertEqual({p.stem for p in (ts / "part3/answers/name_recordings").glob("*.wav")}, recorded)

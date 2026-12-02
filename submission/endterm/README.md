@@ -1,8 +1,8 @@
 # End-term work
 
-## Test-set repair (DC-35): accepted, replaces the mid-term set
+## Test-set repair (DC-36): accepted, replaces the mid-term set
 
-The organisers accept a repaired contributed test set as the **full test-set ZIP**, posted in our Discord thread with a short changelog ([DC-35](../../docs/references/discord_clarifications.md#dc-35)). Our mid-term feedback asked for more Part 3 name recordings. We posted `9984_test_set.zip` on 30 Nov 2026, and the organisers confirmed that **it replaces our mid-term set**, and that the ZIP name and the mid-term password are fine ([DC-36](../../docs/references/discord_clarifications.md#dc-36)). This is now our official, frozen contributed test set: do not edit it or rebuild over it.
+The organisers accept a repaired contributed test set as the **full test-set ZIP**, posted in our Discord thread with a short changelog ([DC-36](../../docs/references/discord_clarifications.md#dc-36)). Our mid-term feedback asked for more Part 3 name recordings. We posted `9984_test_set.zip` on 30 Nov 2026, and the organisers confirmed that **it replaces our mid-term set**, and that the ZIP name and the mid-term password are fine ([DC-37](../../docs/references/discord_clarifications.md#dc-37)). This is now our official, frozen contributed test set: do not edit it or rebuild over it.
 
 | Item | Purpose |
 |---|---|

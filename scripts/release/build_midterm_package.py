@@ -45,7 +45,7 @@ def main() -> int:
                     help="also write <team_code>_Rime.zip into DIR, only if no check FAILs "
                          "(organisers' naming, docs/references/discord_clarifications.md DC-34)")
     ap.add_argument("--test-set-zip", type=Path, default=None, metavar="DIR",
-                    help="also write DIR/<team_code>_test_set.zip alone (DC-35 test-set repairs), "
+                    help="also write DIR/<team_code>_test_set.zip alone (DC-36 test-set repairs), "
                          "only if no check FAILs")
     ap.add_argument("--password-env", metavar="VAR", default=None,
                     help="with --zip or --test-set-zip: protect the ZIP with the password held in environment "

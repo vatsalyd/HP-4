@@ -698,7 +698,7 @@ def zip_name(team_code: str, company: str = "Rime") -> str:
 
 
 def test_set_zip_name(team_code: str | None) -> str:
-    """Name of the test set posted alone (DC-35 repair): <teamcode>_test_set.zip, or test_set.zip."""
+    """Name of the test set posted alone (DC-36 repair): <teamcode>_test_set.zip, or test_set.zip."""
     return f"{team_code}_test_set.zip" if team_code else "test_set.zip"
 
 
@@ -736,7 +736,7 @@ def _test_set_zip_bytes(test_set: Path) -> tuple[bytes, list[Path], list[str]]:
 
 
 def make_test_set_zip(test_set: Path, out_zip: Path, password: str | None = None) -> Path:
-    """Write test_set.zip alone (DC-35: post-mid-term repairs are posted as the full test_set.zip).
+    """Write test_set.zip alone (DC-36: post-mid-term repairs are posted as the full test_set.zip).
 
     Without a password: the same layout and bytes as the test_set.zip inside the
     submission ZIP. With one: the same entries in the same order, encrypted by

@@ -107,7 +107,7 @@ Source: [the submitted mid-term report](submission/midterm/9984_midterm/report.p
 
 ### Contributed test sets (frozen at the 30 Nov 2026 repair)
 
-The official set is `9984_test_set.zip`, posted on 30 Nov 2026 and accepted by the organisers as the replacement for the mid-term set ([DC-36](docs/references/discord_clarifications.md#dc-36)). It is kept in [submission/endterm/](submission/endterm/README.md) as `9984_test_set/` and the git-ignored ZIP. The sources are under [contributed/](contributed/), and the packager renames folders only in its output. Do not train or tune on them, and do not edit them to make a check pass.
+The official set is `9984_test_set.zip`, posted on 30 Nov 2026 and accepted by the organisers as the replacement for the mid-term set ([DC-37](docs/references/discord_clarifications.md#dc-37)). It is kept in [submission/endterm/](submission/endterm/README.md) as `9984_test_set/` and the git-ignored ZIP. The sources are under [contributed/](contributed/), and the packager renames folders only in its output. Do not train or tune on them, and do not edit them to make a check pass.
 - **Part 1:** 100 Maithili sentences.
 - **Part 2:** 3 consenting speakers (Hindi, Tamil and English enrollment), 60 reference recordings.
 - **Part 3:** 50 + 50 replies with accepted readings and 50 name recordings, each name used exactly twice. The mid-term set had 17 names; only names changed ([CHANGES.md](submission/endterm/CHANGES.md)).

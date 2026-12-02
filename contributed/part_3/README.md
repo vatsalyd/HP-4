@@ -34,7 +34,7 @@ They stay in `internal/` as a QA aid. They must not be used to train or tune our
 
 ### Name pool v5: 50 names (30 Nov 2026)
 
-The mid-term feedback said "More name recordings, 17 is thin". The organisers allowed a repaired `test_set.zip` until 30 Nov 2026, 11:59 PM IST ([DC-35](../../docs/references/discord_clarifications.md#dc-35)). At the user's request the pool grew from 17 to **50 names**, in two steps (40, then 50). **Only names changed**: 67 replies got a new name at the start of the text, in the name entity's `surface` and `name_recording_path`, and at the head of the internal reference reading. Nothing else in any reply or answer changed. The proof-check compared every reply with the v3 commit.
+The mid-term feedback said "More name recordings, 17 is thin". The organisers allowed a repaired `test_set.zip` until 30 Nov 2026, 11:59 PM IST ([DC-36](../../docs/references/discord_clarifications.md#dc-36)). At the user's request the pool grew from 17 to **50 names**, in two steps (40, then 50). **Only names changed**: 67 replies got a new name at the start of the text, in the name entity's `surface` and `name_recording_path`, and at the head of the internal reference reading. Nothing else in any reply or answer changed. The proof-check compared every reply with the v3 commit.
 
 - **Every name is used exactly twice** (100 name slots, 50 names). The original 17 are kept; they used to appear in up to 8 replies.
 - **28 shared names**, each used once in a Hindi and once in a Tamil reply, so every shared recording is tested in both scripts. New: Sanjay, Imran, Varun, Naveen, Anjali, Shreya, Lakshmi, Pallavi, Harish, Salman, Manoj, Nisha, Yamini. As in v2, shared names avoid sounds one script cannot write, so one recording matches both spellings. They add `ksh` (Lakshmi), `shr` (Shreya), retroflex `ṇ` (Varun) and geminate `ll` (Pallavi).
@@ -42,7 +42,7 @@ The mid-term feedback said "More name recordings, 17 is thin". The organisers al
 - **11 Tamil-only names** carry Tamil sounds the Hindi pool lacks: ழ (Ezhil, Kuzhali, Tamilselvi, Thenmozhi), ள (Valli), ண (Kannan, Pandian), ற (Vetri), alveolar ன (Iniya), ந்த (Senthil) and voiced intervocalic க (Murugan).
 - **Restored:** `ta_004` had lost its name (மீரா) in reviewer commit `4850c09`, while its answers and reference reading kept it. Graders would have been asked about a name that was not in the reply. The name is back in the text.
 - **Recording status:** all 50 names are `recorded` in `internal/names_to_record.csv` (the 33 new ones on 30 Nov 2026, mono 16 kHz 16-bit like the first 17). The packager refuses to build a ZIP while any name is missing, and the tests check that each `recorded` row has its WAV.
-- **Accepted:** posted as `9984_test_set.zip` on 30 Nov 2026; the organisers confirmed it replaces our mid-term set ([DC-36](../../docs/references/discord_clarifications.md#dc-36)). v5 is now the frozen Part 3 set.
+- **Accepted:** posted as `9984_test_set.zip` on 30 Nov 2026; the organisers confirmed it replaces our mid-term set ([DC-37](../../docs/references/discord_clarifications.md#dc-37)). v5 is now the frozen Part 3 set.
 
 ### Shared name pool (v2, superseded by v5 above)
 

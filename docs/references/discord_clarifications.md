@@ -419,8 +419,8 @@ Ankit advises that mid-term test-set quality is scored, with top marks requiring
 - Everything **inside** the ZIP is unchanged: `report.pdf`, `results.csv`, `test_set.zip`, with the folder layout and file formats of the guidelines.
 - Our interpretation, not stated by the organisers: "companyname" is the problem-statement company, Rime; the exact capitalisation was not specified.
 
-<a id="dc-35"></a>
-### DC-35 — Post-mid-term test-set repairs: full `test_set.zip` by 30 Nov, 11:59 PM IST
+<a id="dc-36"></a>
+### DC-36 — Post-mid-term test-set repairs: full `test_set.zip` by 30 Nov, 11:59 PM IST
 
 **Status:** confirmed organiser instruction, supplied by the user on 30 November 2026 as a screenshot (author, posting time and permalink not supplied).
 
@@ -431,14 +431,14 @@ Ankit advises that mid-term test-set quality is scored, with top marks requiring
 - **Deadline:** 30 Nov 2026, 11:59 PM IST. After that the submitted set is used unchanged.
 - The instruction does not mention a password; the mid-term ZIP password applied to the outer submission ZIP only.
 
-<a id="dc-36"></a>
-### DC-36 — Our repaired test set is accepted and replaces the mid-term set
+<a id="dc-37"></a>
+### DC-37 — Our repaired test set is accepted and replaces the mid-term set
 
 **Status:** confirmed organiser reply from Ankit in our Discord thread, supplied by the user on 2 December 2026 (posted "Yesterday at 1:22 PM", i.e. 1 December 2026; permalink not supplied).
 
 > "Hi! Received, thanks. It replaces your mid-term set. The ZIP name is fine, and so is the mid-term password."
 
-- **Our official contributed test set is now `9984_test_set.zip`**, posted under DC-35 and kept as [submission/endterm/9984_test_set.zip](../../submission/endterm/README.md) with its folder `submission/endterm/9984_test_set/`. The mid-term `test_set.zip` inside `submission/midterm/` is superseded but stays as the frozen record of what was uploaded.
+- **Our official contributed test set is now `9984_test_set.zip`**, posted under DC-36 and kept as [submission/endterm/9984_test_set.zip](../../submission/endterm/README.md) with its folder `submission/endterm/9984_test_set/`. The mid-term `test_set.zip` inside `submission/midterm/` is superseded but stays as the frozen record of what was uploaded.
 - Parts 1, 2 and 4 are byte-identical to the mid-term set. Part 3 has 50 names and 50 name recordings ([CHANGES.md](../../submission/endterm/CHANGES.md)).
 - The ZIP name `9984_test_set.zip` and protection with the mid-term password are both accepted.
 - The no-training rule and the no-edit rule now apply to this set.
