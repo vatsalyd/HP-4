@@ -51,6 +51,7 @@ Downstream:
 - Part 1 source preparation (P1-01) and the review pack / dev reselection (P1-02).
 - The Part 2 dev-set builders (`src/rime/part2_voice/dev_set*.py`).
 - The mid-term packager (`src/rime/pipeline/midterm_package.py`).
+- The Part 3 Labeller_v4 data build and trainer (`src/rime/part3_reader/labeller/`, ported from the HP4 workspace; runbook [docs/Part_3_Labeller_Cluster_SSH.md](docs/Part_3_Labeller_Cluster_SSH.md)). Labeller_v4 replaces the fine-tuned MixLID of report Table 3 as the H3b token tagger (user approval, 2 December 2026). First trained on 2 December 2026 on the cluster (200 Hinglish + 200 Tanglish replies; run record [configs/part3_reader/labeller_v4_run_200.json](configs/part3_reader/labeller_v4_run_200.json)). This is after the 30 November freeze, so it is not part of the frozen system. Its validation accuracy is on its own synthetic split and is not an H3b result. The IndicXlit CT2 model and reranker used for Devanagari gold pairs are not here. Gold pairs: `scripts/data/gold_labels_finetuned_v4.py`.
 
 When server code is brought in, commit it with tests before its numbers are cited again. Never describe a scaffold as implemented.
 

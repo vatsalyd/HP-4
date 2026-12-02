@@ -1,0 +1,3 @@
+{"id": "ta_banking_000000", "lang": "ta", "sector": "Banking", "category": "MIXED", "scenario": {"situation": "test fixture", "agent_intent": "test fixture"}, "text": "Kavitha, உங்கள் refund ₹2,750 21/12/2026 அன்று process ஆகும், REF551203 status check பண்ணுங்க."}
+{"id": "ta_travel_000000", "lang": "ta", "sector": "Travel", "category": "MIXED", "scenario": {"situation": "test fixture", "agent_intent": "test fixture"}, "text": "உங்கள் PNR 4821937560 ticket 6:40 PM train-க்கு confirm ஆச்சு, 2 seats ready."}
+{"id": "ta_healthcare_000000", "lang": "ta", "sector": "Healthcare", "category": "MIXED", "scenario": {"situation": "test fixture", "agent_intent": "test fixture"}, "text": "Dinesh, உங்கள் appointment OPD-ல 11:15 AM-க்கு, report email-ல anuradha12@okaxis அனுப்புவோம்."}

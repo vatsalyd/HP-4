@@ -1,0 +1,8 @@
+# Labeller_v4 (src/rime/part3_reader/labeller). Not a tested lock: versions are those the HP4 guide names, unpinned.
+# Record `pip freeze` from the environment that actually trains, next to the run's train.log.
+torch            # CUDA build matching the server driver; fp16 autocast (V100 OK, no bf16 needed)
+transformers     # MuRIL tokenizer/encoder (google/muril-base-cased; set HF_HUB_OFFLINE=1 if cached)
+pytorch-crf      # imports as torchcrf
+english-words    # build_english_words.py word list (MIT)
+ctranslate2      # optional: fine-tuned IndicXlit for create_gold_labels_finetuned_v4.py
+# Data generation also needs an Ollama server with qwen3:14b (not a pip package).
