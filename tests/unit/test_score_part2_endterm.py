@@ -76,5 +76,24 @@ class FormulaTest(unittest.TestCase):
         self.assertGreaterEqual(s["ci_high"], s["points"])
 
 
+class SummaryStageTest(unittest.TestCase):
+    def test_summary_writes_summary_and_means_from_items(self):
+        import csv
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            r = rows({"system": 0.6, "baseline": 0.4}, {"system": 0.1, "baseline": 0.3})
+            with open(d / "part2_items.csv", "w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, list(r[0]))
+                w.writeheader()
+                w.writerows(r)
+            MOD.main(["summary", "--out", str(d), "--seed", "20261203"])
+            m = list(csv.DictReader(open(d / "part2_means.csv", encoding="utf-8")))
+            self.assertEqual(list(m[0]), ["role", "language", "n", "similarity", "reference_similarity", "cer",
+                                          "reference_cer"])
+            self.assertEqual([(x["role"], x["language"], x["n"]) for x in m][:2], [("system", "hi", "4"), ("system", "ta", "4")])
+            self.assertEqual((m[0]["similarity"], m[3]["cer"]), ("0.6", "0.3"))
+            self.assertTrue((d / "part2_summary.csv").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

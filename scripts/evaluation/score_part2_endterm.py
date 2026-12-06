@@ -13,6 +13,7 @@ on its own and the languages averaged; system and baseline use the same draws, s
   features (GPU, omnivoice env): python -B scripts/evaluation/score_part2_endterm.py features --items items.csv \
       --enr-root <inputs/part2> --outputs <outputs.zip unpacked> --answers <answers package dir> --out <dir>
   summary  (CPU):                python -B scripts/evaluation/score_part2_endterm.py summary --out <dir> --seed 20261203
+                                 (writes part2_summary.csv and part2_means.csv from part2_items.csv)
 
 --outputs holds part2/{system,baseline}/<team>/<item>.wav (the locked outputs.zip layout). The answers package layout
 is not known before release, so a reference recording is found by its pooled ID: a .wav under --answers whose path
@@ -168,10 +169,27 @@ def summarize(rows: list[dict], seed: int) -> list[dict]:
     return out
 
 
+MEAN_COLS = ("similarity", "reference_similarity", "cer", "reference_cer")
+
+
+def means(rows: list[dict]) -> list[dict]:
+    """Raw per-language means of the four inputs to the ratios (they show what the [0, 1] cap hides)."""
+    out = []
+    for role in ROLES:
+        for lang in LANGS:
+            x = [r for r in rows if r["role"] == role and r["language"] == lang]
+            out.append(dict(role=role, language=lang, n=len(x),
+                            **{k: round(ps_scoring.mean(r[k] for r in x), 4) for k in MEAN_COLS}))
+    return out
+
+
 def summary(a) -> None:
     with open(a.out / "part2_items.csv", encoding="utf-8", newline="") as f:
-        rows = [dict(r, **{k: float(r[k]) for k in ("similarity", "reference_similarity", "cer", "reference_cer")})
-                for r in csv.DictReader(f)]
+        rows = [dict(r, **{k: float(r[k]) for k in MEAN_COLS}) for r in csv.DictReader(f)]
+    with open(a.out / "part2_means.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, ["role", "language", "n", *MEAN_COLS])
+        w.writeheader()
+        w.writerows(means(rows))
     res = summarize(rows, a.seed)
     cols = ["measure", "role", "points", "ci_low", "ci_high"] + [f"ratio_{lang}" for lang in LANGS]
     with open(a.out / "part2_summary.csv", "w", encoding="utf-8", newline="") as f:

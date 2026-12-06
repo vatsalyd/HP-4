@@ -41,7 +41,7 @@ Run on one RTX 3060 (omnivoice environment, versions in `part2_tools.json`). Thr
 | Speaker similarity (max 2) | 1.944 [1.926, 1.962] | 2.000 [1.996, 2.000] | +0.056 [0.038, 0.074] |
 | Intelligibility (max 1.5) | 1.216 [1.129, 1.292] | 1.451 [1.392, 1.483] | +0.235 [0.162, 0.302] |
 
-Raw means per language (`part2_means.csv`):
+Raw means per language (`part2_means.csv`, written by the `summary` stage from `part2_items.csv`):
 
 | Role | Lang | Similarity | Reference sim. | CER | Reference CER |
 |---|---|---|---|---|---|
@@ -63,5 +63,5 @@ capped at 1 and the points reach the maximum of 2; the raw cosines above show th
 | `part2_summary.csv` | points, 95% CI and per-language ratios for system, baseline and their difference |
 | `part2_means.csv` | raw per-language means of the four inputs to the ratios |
 | `part2_tools.json` | model revisions and library versions of the scoring environment |
-| `scoring.log` | console log of the final run (home-folder paths replaced by `~`) |
+| `scoring.log` | console log of the final `features` + `summary` run (home-folder paths replaced by `~`) |
 | `gpu_runs.csv` | GPU time of every scoring run (start, end, hours, exit code) |
