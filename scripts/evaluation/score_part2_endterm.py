@@ -118,7 +118,9 @@ def features(a) -> None:
                                similarity=round(float((embed(outs[pid, role]) * enr).sum()), 6),
                                reference_similarity=round(ref_sim, 6), cer=round(ps_scoring.cer(r["text"], hyp), 6),
                                reference_cer=round(ps_scoring.cer(r["text"], ref_hyp), 6), asr_text=hyp,
-                               reference_asr_text=ref_hyp, output_file=str(outs[pid, role]), reference_file=str(refs[pid])))
+                               reference_asr_text=ref_hyp,  # paths relative to --outputs / --answers: no host paths
+                               output_file=outs[pid, role].relative_to(a.outputs).as_posix(),
+                               reference_file=refs[pid].relative_to(a.answers).as_posix()))
         print(pid, "scored", flush=True)
     with open(a.out / "part2_items.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, ITEM_COLS)
