@@ -1,3 +1,4 @@
+run,gpu,start,end,hours,exit_code
 part2_scoring_smoke,NVIDIA GeForce RTX 3060,2026-12-06 11:58:43,2026-12-06 12:00:14,0.025,0
 part2_scoring,NVIDIA GeForce RTX 3060,2026-12-06 14:00:29,2026-12-06 14:03:55,0.057,0
 part2_scoring_r2,NVIDIA GeForce RTX 3060,2026-12-06 14:25:07,2026-12-06 14:28:33,0.057,143

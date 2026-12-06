@@ -64,4 +64,4 @@ capped at 1 and the points reach the maximum of 2; the raw cosines above show th
 | `part2_means.csv` | raw per-language means of the four inputs to the ratios |
 | `part2_tools.json` | model revisions and library versions of the scoring environment |
 | `scoring.log` | console log of the final `features` + `summary` run (home-folder paths replaced by `~`) |
-| `gpu_runs.csv` | GPU time of every scoring run (start, end, hours, exit code) |
+| `gpu_runs.csv` | GPU time of every scoring run (start, end, hours, exit code; 0.298 h in all). Exit 143 = the two duplicate runs stopped by hand |
