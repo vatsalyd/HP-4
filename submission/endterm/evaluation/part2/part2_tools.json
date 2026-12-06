@@ -1,0 +1,17 @@
+{
+ "whisper": [
+  "openai/whisper-large-v3",
+  "06f233fe06e710322aca913c1bc4249a0d71fce1"
+ ],
+ "wavlm": [
+  "microsoft/wavlm-base-plus-sv",
+  "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e"
+ ],
+ "python": "3.11.17",
+ "torch": "2.8.0+cu126",
+ "torchaudio": "2.8.0+cu126",
+ "transformers": "5.22.2",
+ "huggingface_hub": "2.4.0",
+ "soundfile": "0.14.0",
+ "numpy": "2.4.6"
+}

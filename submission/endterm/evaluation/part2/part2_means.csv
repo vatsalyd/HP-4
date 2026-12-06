@@ -1,0 +1,7 @@
+role,language,n,similarity,reference_similarity,cer,reference_cer
+system,hi,25,0.9688,0.9554,0.1286,0.1248
+system,ta,25,0.9668,0.9609,0.1612,0.1425
+system,en,25,0.9721,0.9543,0.0956,0.0261
+baseline,hi,25,0.9699,0.9554,0.2754,0.1248
+baseline,ta,25,0.9684,0.9609,0.4193,0.1425
+baseline,en,25,0.874,0.9543,0.0966,0.0261
