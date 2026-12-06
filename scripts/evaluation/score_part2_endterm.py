@@ -43,7 +43,7 @@ def read_items(path: Path) -> list[dict]:
         rows = list(csv.DictReader(f))
     need = {"pooled_id", "target_language", "text", "enrollment_audio"}
     if not rows or need - set(rows[0]):
-        sys.exit(f"STOP: {path} needs columns {sorted(need)}")
+        sys.exit(f"STOP: {path.name} needs columns {sorted(need)}")
     if len({r["pooled_id"] for r in rows}) != len(rows) or {r["target_language"] for r in rows} - set(LANGS):
         sys.exit("STOP: duplicate pooled_id or a target language outside hi/ta/en")
     return rows
@@ -66,6 +66,13 @@ def find_references(answers: Path, ids: list[str]) -> dict[str, Path]:
     return found
 
 
+def tool_versions() -> dict:
+    """Pinned model revisions plus the library versions of this environment."""
+    from importlib.metadata import version
+    libs = ("torch", "torchaudio", "transformers", "huggingface_hub", "soundfile", "numpy")
+    return dict(whisper=WHISPER, wavlm=WAVLM, python=sys.version.split()[0], **{k: version(k) for k in libs})
+
+
 def features(a) -> None:
     import soundfile as sf
     import torch
@@ -76,7 +83,7 @@ def features(a) -> None:
     rows = read_items(a.items)
     refs = find_references(a.answers, [r["pooled_id"] for r in rows])
     outs = {(r["pooled_id"], role): a.outputs / "part2" / role / f"{r['pooled_id']}.wav" for r in rows for role in ROLES}
-    missing = [str(p) for p in outs.values() if not p.is_file()]
+    missing = [p.relative_to(a.outputs).as_posix() for p in outs.values() if not p.is_file()]  # no host paths
     if missing:
         sys.exit(f"STOP: {len(missing)} output files missing, first {missing[0]}")
     dev = torch.device("cuda")
@@ -126,8 +133,7 @@ def features(a) -> None:
         w = csv.DictWriter(f, ITEM_COLS)
         w.writeheader()
         w.writerows(result)
-    (a.out / "part2_tools.json").write_text(json.dumps(dict(whisper=WHISPER, wavlm=WAVLM, torch=torch.__version__),
-                                                       indent=1), encoding="utf-8")
+    (a.out / "part2_tools.json").write_text(json.dumps(tool_versions(), indent=1), encoding="utf-8")
     print("PART2_FEATURES_DONE", len(result))
 
 

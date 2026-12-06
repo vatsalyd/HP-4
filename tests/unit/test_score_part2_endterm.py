@@ -33,6 +33,22 @@ class ReferenceLookupTest(unittest.TestCase):
                 MOD.find_references(d, ["3089/C_hi_09"])
 
 
+class NoHostPathTest(unittest.TestCase):
+    def test_stop_messages_and_tool_versions(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "items.csv").write_text("pooled_id,text\n", encoding="utf-8")
+            with self.assertRaises(SystemExit) as e:
+                MOD.read_items(d / "items.csv")
+            self.assertNotIn(str(d), str(e.exception.code))                   # file name only, no folder
+        from unittest import mock
+        with mock.patch("importlib.metadata.version", lambda name: "9.9"):    # the scoring env has these installed
+            v = MOD.tool_versions()
+        for k in ("transformers", "torch", "huggingface_hub", "python"):
+            self.assertTrue(v[k])
+        self.assertEqual(v["whisper"], MOD.WHISPER)
+
+
 class FormulaTest(unittest.TestCase):
     def test_points_follow_the_instructions(self):
         res = {(r["measure"], r["role"]): r for r in MOD.summarize(
